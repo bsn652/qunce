@@ -1,5 +1,8 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useEditor, type Editor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
@@ -129,9 +132,9 @@ const DOC_SLASH_COMMANDS: SlashCommandItem[] = [
           {
             type: "tableRow",
             content: [
-              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "Column 1" }] }] },
-              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "Column 2" }] }] },
-              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "Column 3" }] }] },
+              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: currentText("Column 1") }] }] },
+              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: currentText("Column 2") }] }] },
+              { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: currentText("Column 3") }] }] },
             ],
           },
           {
@@ -207,6 +210,7 @@ export function useAlookDocEditor({
   getMarkdownRef?: React.RefObject<(() => string) | null>
   onSave: () => void
 }) {
+  const { t } = useLocale()
   const [slash, setSlash] = useState<SlashState | null>(null)
   const [slashIndex, setSlashIndex] = useState(0)
   const [linkDraftOpen, setLinkDraftOpen] = useState(false)
@@ -278,7 +282,7 @@ export function useAlookDocEditor({
     content: initialContent,
     editorProps: {
       attributes: {
-        "aria-label": "Document body",
+        "aria-label": t("Document body"),
         spellcheck: "true",
       },
       handleKeyDown: (_view, event) => {

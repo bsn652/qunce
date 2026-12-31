@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale, type Translator } from "@/i18n/locale"
 
 import { useMemo } from "react"
 import type { AlookServerBotPreference } from "@alook/sdk"
@@ -42,21 +44,21 @@ interface BotVisibilityBotInfo {
   readonly image?: string | null
 }
 
-function formatServerTooltip(server: BotVisibilityServerItem): string {
+function formatServerTooltip(server: BotVisibilityServerItem, t: Translator): string {
   const n = server.botPreferences.length
   const hidden = server.botPreferences.filter((item) => item.hideMyBots).length
   const priv = server.botPreferences.filter((item) => item.allowBotInPrivateWithoutOwner).length
   const visibility =
     n > 0 && hidden > 0 && hidden < n
-      ? `${hidden} of ${n} bots hidden`
+      ? t("{count} of {total} bots hidden", { count: hidden, total: n })
       : (n > 0 ? hidden === n : server.hideMyBots)
-        ? "Bots hidden"
-        : "Bots visible"
+        ? t("Bots hidden")
+        : t("Bots visible")
   const privateText =
     n > 0 && priv > 0 && priv < n
-      ? `Private invites (${priv} of ${n})`
+      ? t("Private invites ({count} of {total})", { count: priv, total: n })
       : (n > 0 ? priv > 0 : server.allowBotInPrivateWithoutOwner)
-        ? "Private invites on"
+        ? t("Private invites on")
         : null
   return privateText
     ? `${server.name} · ${visibility} · ${privateText}`
@@ -86,6 +88,7 @@ export function BotVisibilityPanel({
   pendingBotIds?: ReadonlySet<string>
   onToggle: (serverId: string, toggle: BotServerPreferenceToggle) => void
 }) {
+  const { t } = useLocale()
   const activeServer =
     (selectedServerId ? servers.find((s) => s.id === selectedServerId) : undefined) ?? servers[0]
   const railServers = useMemo<EmbeddedRailServerItem[]>(
@@ -96,16 +99,16 @@ export function BotVisibilityPanel({
         initial: server.initial,
         icon: server.icon,
         official: server.official,
-        tooltip: formatServerTooltip(server),
+        tooltip: formatServerTooltip(server, t),
       })),
-    [servers],
+    [servers, t],
   )
 
   if (!activeServer) {
     return (
       <div className="flex w-full flex-1 flex-col gap-6 pb-6 sm:pb-8">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Choose how your bots appear and join private channels in each server.
+          {t("Choose how your bots appear and join private channels in each server.")}
         </p>
         <div
           data-slot="empty-state"
@@ -118,9 +121,9 @@ export function BotVisibilityPanel({
             <EyeOff className="size-5" aria-hidden />
           </span>
           <div className="flex flex-col gap-1">
-            <h2 className="text-base font-medium text-foreground">No servers yet</h2>
+            <h2 className="text-base font-medium text-foreground">{t("No servers yet")}</h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              Join or create a server to choose how your bots appear there.
+              {t("Join or create a server to choose how your bots appear there.")}
             </p>
           </div>
         </div>
@@ -133,7 +136,7 @@ export function BotVisibilityPanel({
   return (
     <div className="flex w-full flex-1 flex-col gap-5">
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Choose how your bots appear and join private channels in each server. Changes stay synced with Server Settings.
+        {t("Choose how your bots appear and join private channels in each server. Changes stay synced with Server Settings.")}
       </p>
 
       <EmbeddedServerRailShell
@@ -185,6 +188,7 @@ export function BotVisibilityView({
   requestedServerId?: string
   onSelectServer?: (serverId: string) => void
 }) {
+  const { t } = useLocale()
   const serversQuery = useServers()
   const prefsQuery = useAllServerMyPreferences(true)
   const botsQuery = useBots()
@@ -222,7 +226,7 @@ export function BotVisibilityView({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading bot visibility"
+        aria-label={t("Loading bot visibility")}
         className="flex flex-1 flex-col gap-5 pb-6 sm:pb-8"
       >
         <Skeleton className="h-5 w-88 max-w-full rounded" />
@@ -236,7 +240,7 @@ export function BotVisibilityView({
       <div className="pb-6 sm:pb-8">
         <ConversationResolutionErrorFrame
           as="div"
-          title="Could not load your servers."
+          title={t("Could not load your servers.")}
           source="bot_visibility"
           error={serversQuery.error}
           retrying={serversQuery.isFetching}
@@ -251,7 +255,7 @@ export function BotVisibilityView({
       <div className="pb-6 sm:pb-8">
         <ConversationResolutionErrorFrame
           as="div"
-          title="Could not load bot visibility settings."
+          title={t("Could not load bot visibility settings.")}
           source="bot_visibility"
           error={prefsQuery.error}
           retrying={prefsQuery.isFetching}

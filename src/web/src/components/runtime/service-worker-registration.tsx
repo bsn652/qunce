@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client"
+
+import { useLocale, type Translator } from "@/i18n/locale"
 
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, type ErrorInfo, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
@@ -127,27 +130,28 @@ class UpdateOverlayErrorBoundary extends Component<
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-function renderOverlayFallback(phase: "updating" | "failed", showReload: boolean): ReactNode {
+function renderOverlayFallback(t: Translator, phase: "updating" | "failed", showReload: boolean): ReactNode {
   const buttonClass = "inline-flex h-11 items-center justify-center rounded-full border border-input bg-background px-6 text-sm font-medium sm:h-10"
   if (phase === "failed") {
     return (
       <>
-        <p className="text-sm font-medium">Couldn&apos;t finish updating</p>
-        <button type="button" className={buttonClass} onClick={retryBusinessSchemaUpdate}>Try again</button>
+        <p className="text-sm font-medium">{t("Couldn't finish updating")}</p>
+        <button type="button" className={buttonClass} onClick={retryBusinessSchemaUpdate}>{t("Try again")}</button>
       </>
     )
   }
   return (
     <>
-      <p className="text-sm font-medium text-muted-foreground">Updating…</p>
+      <p className="text-sm font-medium text-muted-foreground">{t("Updating…")}</p>
       {showReload && (
-        <button type="button" className={buttonClass} onClick={reloadBusinessSchemaUpdate}>Reload now</button>
+        <button type="button" className={buttonClass} onClick={reloadBusinessSchemaUpdate}>{t("Reload now")}</button>
       )}
     </>
   )
 }
 
 export function ServiceWorkerRegistration() {
+  const { t } = useLocale()
   const pathname = usePathname()
   const update = useSelector(businessSchemaLifecycle, state => state)
   const phase = update.phase
@@ -724,8 +728,8 @@ export function ServiceWorkerRegistration() {
       role={phase === "failed" ? "alert" : "status"}
       aria-busy={phase === "updating"}
     >
-      <UpdateOverlayErrorBoundary fallback={renderOverlayFallback(phase, Boolean(update.budgetExhausted))}>
-        <Suspense fallback={renderOverlayFallback(phase, false)}>
+      <UpdateOverlayErrorBoundary fallback={renderOverlayFallback(t, phase, Boolean(update.budgetExhausted))}>
+        <Suspense fallback={renderOverlayFallback(t, phase, false)}>
           <LazyBusinessSchemaUpdateOverlayContent
             phase={phase}
             ready={Boolean(update.ready)}

@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { english, type Translator } from "@/i18n/locale"
 import { Network, Activity, ChevronDown, Link2, Monitor, MoreVertical, RotateCcw } from "@/components/icons/lucide";
 import { isPresenceOnline } from "@alook/shared"
 import { animateExpandReveal } from "@/hooks/use-surface-continuity-motion"
@@ -15,7 +17,7 @@ import { BotCardView } from "./bot-card-view"
 import { MachineQuotaSummary } from "./bot-quota-summary"
 import type { BotListController, BotMachineGroup } from "./bot-list-types"
 
-function BotActionsMenuTrigger() {
+function BotActionsMenuTrigger({ t }: { t: Translator }) {
   return (
     <Tooltip>
       <DropdownMenuTrigger
@@ -25,7 +27,7 @@ function BotActionsMenuTrigger() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Bot actions"
+                aria-label={t("Bot actions")}
                 className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <MoreVertical className="size-4" />
@@ -34,7 +36,7 @@ function BotActionsMenuTrigger() {
           />
         }
       />
-      <TooltipContent>Bot actions</TooltipContent>
+      <TooltipContent>{t("Bot actions")}</TooltipContent>
     </Tooltip>
   )
 }
@@ -42,6 +44,7 @@ function BotActionsMenuTrigger() {
 export function renderBotMachineGroup(
   { machineId, machine, bots }: BotMachineGroup,
   controller: BotListController,
+  t: Translator = english.t,
 ) {
   const machineOnline = isPresenceOnline(machine?.status)
   const collapsed = controller.collapsedMachines.has(machineId)
@@ -63,7 +66,7 @@ export function renderBotMachineGroup(
             type="button"
             className="flex min-w-0 items-center gap-2 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-expanded={!collapsed}
-            aria-label={`${collapsed ? "Expand" : "Collapse"} ${label}`}
+            aria-label={t(collapsed ? "Expand {name}" : "Collapse {name}", { name: label })}
             onClick={() => {
               const expanding = collapsed
               controller.setCollapsedMachines((current) => {
@@ -101,7 +104,7 @@ export function renderBotMachineGroup(
             onClick={() => controller.setConfirmResetMachine(machineId)}
           >
             <RotateCcw className="size-3.5" />
-            Restart all
+            {t("Restart all")}
           </Button>
         </div>
         <div className="pl-5">
@@ -141,30 +144,30 @@ export function renderBotMachineGroup(
                     }
                   }}
                 >
-                  {bot.isActive ? "Bring online" : "Activate"}
+                  {bot.isActive ? t("Bring online") : t("Activate")}
                 </Button>
               )}
               actions={(
                 <DropdownMenu>
-                  <BotActionsMenuTrigger />
+                  <BotActionsMenuTrigger t={t} />
                   <DropdownMenuContent
                     align="end"
                     className="w-auto min-w-36 max-w-56"
                     onClick={(event) => event.stopPropagation()}
                   >
                     <DropdownMenuItem onClick={() => controller.chatWithBot(bot)}>
-                      <span className="size-4" aria-hidden /> Chat
+                      <span className="size-4" aria-hidden /> {t("Chat")}
                     </DropdownMenuItem>
                     <DropdownMenuItem data-testid={tid.botMembershipsMenu(bot.id)} onClick={() => controller.openMemberships(bot)}>
-                      <Network className="size-4" /> Servers &amp; channels
+                      <Network className="size-4" /> {t("Servers & channels")}
                     </DropdownMenuItem>
                     <DropdownMenuItem data-testid={tid.botWebhooksMenu(bot.id)} onClick={() => controller.openWebhooks(bot)}>
-                      <Link2 className="size-4" /> Triggers
+                      <Link2 className="size-4" /> {t("Triggers")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => controller.openActivity(bot)}
                     >
-                      <Activity className="size-4" /> View activity
+                      <Activity className="size-4" /> {t("View activity")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
@@ -172,13 +175,13 @@ export function renderBotMachineGroup(
                         controller.setEditOpen(true)
                       }}
                     >
-                      <span className="size-4" aria-hidden /> Edit
+                      <span className="size-4" aria-hidden /> {t("Edit")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       data-testid={`bot-reset-session-item`}
                       onClick={() => controller.setConfirmReset(bot)}
                     >
-                      <RotateCcw className="size-4" /> Restart
+                      <RotateCcw className="size-4" /> {t("Restart")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       data-testid={tid.botReportProblemItem}
@@ -187,7 +190,7 @@ export function renderBotMachineGroup(
                         controller.setBugReportOpen(true)
                       }}
                     >
-                      <span className="size-4" aria-hidden /> Report a problem
+                      <span className="size-4" aria-hidden /> {t("Report a problem")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       data-testid={tid.botActive(bot.id)}
@@ -195,13 +198,13 @@ export function renderBotMachineGroup(
                       aria-busy={activePending || undefined}
                       onClick={() => { void controller.setBotActive(bot, !bot.isActive) }}
                     >
-                      <span className="size-4" aria-hidden /> {bot.isActive === undefined ? "Activation unknown" : bot.isActive ? "Deactivate" : "Activate"}
+                      <span className="size-4" aria-hidden /> {bot.isActive === undefined ? t("Activation unknown") : bot.isActive ? t("Deactivate") : t("Activate")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => controller.setConfirmDelete(bot)}
                     >
-                      <span className="size-4" aria-hidden /> Delete
+                      <span className="size-4" aria-hidden /> {t("Delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

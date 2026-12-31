@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import {
@@ -84,7 +87,7 @@ export function formatDeliveryError(error: string | null): string | null {
   if (!error || SILENT_DELIVERY_ERRORS.has(error)) return null
   return (
     DELIVERY_ERROR_LABELS.get(error) ??
-    "Couldn't deliver this event. Check the connection and try again."
+    currentText("Couldn't deliver this event. Check the connection and try again.")
   )
 }
 
@@ -98,7 +101,7 @@ function triggerStateNote(
 ): string | null {
   if (delivery.direction === "outbound") {
     if (category === "email") {
-      if (delivery.status === "pending") return "Waiting for approval"
+      if (delivery.status === "pending") return currentText("Waiting for approval")
       return delivery.status === "failed" ? "Send failed" : "Sent"
     }
     return delivery.status === "failed" ? "Reply failed" : "Replied"
@@ -106,11 +109,11 @@ function triggerStateNote(
   if (isConnectionHandshake(delivery)) return "Connected"
   if (delivery.status === "dispatched") return null
   if (delivery.status === "pending") return delivery.lastError === "machine_offline" ? "Queued · offline" : "Pending"
-  if (delivery.status === "blocked") return "Blocked · not allowed"
+  if (delivery.status === "blocked") return currentText("Blocked · not allowed")
   if (delivery.status === "ignored") {
     return (delivery.lastError && IGNORED_STATE_NOTES.get(delivery.lastError)) || "Skipped"
   }
-  return "Failed"
+  return currentText("Failed")
 }
 
 function triggerDotClass(delivery: Pick<BotWebhookDelivery, "direction" | "status" | "eventType">): string {
@@ -169,28 +172,29 @@ function triggerSubtitle(webhook: BotTriggerDisplayItem): string {
   if (webhook.lastTriggeredAt) {
     const label =
       webhook.category === "im"
-        ? "Last message"
+        ? currentText("Last message")
         : webhook.category === "email"
-          ? "Last email"
-          : "Last triggered"
+          ? currentText("Last email")
+          : currentText("Last triggered")
     parts.push(`${label} ${formatRelativeTime(webhook.lastTriggeredAt)}`)
   }
   return parts.join(" · ")
 }
 
 function TriggerStatusBadge({ webhook }: { webhook: BotTriggerDisplayItem }) {
+  const { t, label } = useLocale()
   if (webhook.connectionStatus === "connected") {
     return webhook.category === "im" || webhook.category === "email" ? (
-      <span aria-label="Connected" title="Connected" className="inline-block size-2 shrink-0 rounded-full bg-status-online" />
+      <span aria-label={t("Connected")} title={t("Connected")} className="inline-block size-2 shrink-0 rounded-full bg-status-online" />
     ) : null
   }
   const badge = CONNECTION_STATUS_BADGE[webhook.connectionStatus]
-  if (!badge.tone) return <Badge variant="outline">{badge.label}</Badge>
+  if (!badge.tone) return <Badge variant="outline">{label(badge.label)}</Badge>
   const isWarning = badge.tone === "warning"
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", isWarning ? "text-warning" : "text-destructive")}>
       <span aria-hidden="true" className={cn("inline-block size-1.5 rounded-full", isWarning ? "bg-warning" : "bg-destructive")} />
-      <span>{badge.label}</span>
+      <span>{label(badge.label)}</span>
     </span>
   )
 }
@@ -214,6 +218,7 @@ export function BotTriggerHistoryList<T extends BotTriggerDisplayItem = BotWebho
   onRefresh?: () => void
   onAllowSender?: (webhook: T, senderId: string) => void | Promise<void>
 }) {
+  const { t, label: localize } = useLocale()
   const meta = BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(webhook)]
   const isIm = webhook.category === "im"
   const isEmail = webhook.category === "email"
@@ -222,14 +227,14 @@ export function BotTriggerHistoryList<T extends BotTriggerDisplayItem = BotWebho
     <div className="space-y-3 rounded-lg bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">
-          {isIm ? "Recent messages" : isEmail ? "Recent emails" : "Recent triggers"}
+          {isIm ? t("Recent messages") : isEmail ? t("Recent emails") : t("Recent triggers")}
         </span>
         <IconButton
           type="button"
           variant="ghost"
           size="icon-sm"
           className="size-8 text-muted-foreground hover:text-foreground"
-          tooltip="Refresh history"
+          tooltip={t("Refresh history")}
           disabled={isRefreshing}
           onClick={() => { onRefresh?.() }}
         >
@@ -237,24 +242,24 @@ export function BotTriggerHistoryList<T extends BotTriggerDisplayItem = BotWebho
         </IconButton>
       </div>
       {isLoading ? (
-        <div className="space-y-2" aria-label="Loading trigger history" role="status">
+        <div className="space-y-2" aria-label={t("Loading trigger history")} role="status">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
       ) : isError ? (
         <div className="flex items-center justify-between gap-2 text-xs text-destructive">
-          <span>Could not load trigger history.</span>
+          <span>{t("Could not load trigger history.")}</span>
           <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => { onRefresh?.() }}>
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       ) : deliveries.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           {isIm
-            ? `No messages yet. Message your bot in ${meta.label} to verify the connection.`
+            ? t("No messages yet. Message your bot in {provider} to verify the connection.", { provider: meta.label })
             : isEmail
-              ? "No emails yet. New messages from allowed senders will appear here."
-              : "No triggers yet. Click Send test to verify it works."}
+              ? t("No emails yet. New messages from allowed senders will appear here.")
+              : t("No triggers yet. Click Send test to verify it works.")}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -308,11 +313,11 @@ export function BotTriggerHistoryList<T extends BotTriggerDisplayItem = BotWebho
                             aria-hidden="true"
                             className={cn("inline-block size-1.5 shrink-0 rounded-full", triggerDotClass(delivery))}
                           />
-                          <span className="truncate font-medium text-foreground/85">{stateNote}</span>
+                          <span className="truncate font-medium text-foreground/85">{localize(stateNote)}</span>
                         </span>
                       ) : null}
                       {errorDetail ? (
-                        <p className="text-xs leading-5 text-muted-foreground">{errorDetail}</p>
+                        <p className="text-xs leading-5 text-muted-foreground">{localize(errorDetail)}</p>
                       ) : null}
                     </div>
                     {isBlockedSender && !alreadyAllowed && senderId ? (
@@ -326,10 +331,10 @@ export function BotTriggerHistoryList<T extends BotTriggerDisplayItem = BotWebho
                         onClick={() => { void onAllowSender?.(webhook, senderId) }}
                       >
                         <UserPlus className="size-3.5" aria-hidden />
-                        {allowingThis ? "Allowing…" : "Allow"}
+                        {allowingThis ? t("Allowing…") : t("Allow")}
                       </Button>
                     ) : alreadyAllowed ? (
-                      <span className="shrink-0 text-xs text-status-online">Allowed</span>
+                      <span className="shrink-0 text-xs text-status-online">{t("Allowed")}</span>
                     ) : null}
                   </div>
                 ) : null}
@@ -415,6 +420,7 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
   renderHistory?: (webhook: T) => ReactNode
   actions?: BotTriggerListActions<T>
 }) {
+  const { t } = useLocale()
   const visibleTriggers =
     activeTab === "im" ? imTriggers : activeTab === "email" ? emailTriggers : webhookTriggers
   const categoryTabs: readonly [BotTriggerCategory, string, number, string][] = [
@@ -427,7 +433,7 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
     <>
       <Tabs value={activeTab} onValueChange={(value) => actions?.onTabChange?.(value as BotTriggerCategory)}>
         <div className="-my-2 max-w-full overflow-x-auto overscroll-x-contain py-2 scroll-fade-x scroll-fade-4 scrollbar-none">
-          <TabsList aria-label="Trigger categories" className="min-w-full w-max max-w-none flex-nowrap sm:min-w-0 sm:w-fit max-sm:justify-between max-sm:gap-0 scrollbar-none">
+          <TabsList aria-label={t("Trigger categories")} className="min-w-full w-max max-w-none flex-nowrap sm:min-w-0 sm:w-fit max-sm:justify-between max-sm:gap-0 scrollbar-none">
             {categoryTabs.map(([value, label, count, noun]) => (
               <TabsTrigger key={value} value={value} data-testid={tid.botTriggersTab(value)} className="max-sm:flex-auto max-sm:px-2 max-sm:text-xs">
                 <span className="inline-flex items-center gap-1 sm:gap-1.5">
@@ -449,26 +455,25 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
               {activeTab === "im"
-                ? `Chat with ${botName} from Telegram, Feishu, Slack, or WeChat.`
+                ? t("Chat with {name} from Telegram, Feishu, Slack, or WeChat.", { name: botName })
                 : activeTab === "email"
-                  ? `Let ${botName} read selected emails, save drafts, and ask before sending.`
-                  : `Let apps like GitHub or Stripe wake ${botName} in the background `
-                    + "to handle events automatically."}
+                  ? t("Let {name} read selected emails, save drafts, and ask before sending.", { name: botName })
+                  : t("Let apps like GitHub or Stripe wake {name} in the background to handle events automatically.", { name: botName })}
             </p>
             <Button
               type="button"
               className="h-11 shrink-0 gap-1.5 sm:h-8"
               data-testid={tid.botWebhooksCreateOpen}
               disabled={atLimit}
-              title={atLimit ? `Maximum of ${BOT_WEBHOOK_MAX_PER_BOT} triggers per bot reached.` : undefined}
+              title={atLimit ? t("Maximum of {count} triggers per bot reached.", { count: BOT_WEBHOOK_MAX_PER_BOT }) : undefined}
               onClick={() => actions?.onOpenCreate?.(activeTab)}
             >
               <Plus className="size-4" aria-hidden />
               {activeTab === "im"
-                ? "Connect messaging"
+                ? t("Connect messaging")
                 : activeTab === "email"
-                  ? "Connect email"
-                  : "Connect an app"}
+                  ? t("Connect email")
+                  : t("Connect an app")}
             </Button>
           </div>
 
@@ -486,9 +491,9 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                   webhook.connectionStatus === "session_expired" ||
                   webhook.connectionStatus === "error")
               const primaryAction = needsQr
-                ? { icon: Smartphone, label: webhook.connectionStatus === "scan_required" ? "Scan QR" : "Re-scan QR", testId: tid.botImRescan(webhook.id), onClick: () => actions?.onOpenQr?.(webhook) }
+                ? { icon: Smartphone, label: webhook.connectionStatus === "scan_required" ? t("Scan QR") : t("Re-scan QR"), testId: tid.botImRescan(webhook.id), onClick: () => actions?.onOpenQr?.(webhook) }
                 : isIm && !isWeChat && webhook.connectionStatus === "pairing_required"
-                  ? { icon: KeyRound, label: "Pair account", testId: tid.botImPairOpen(webhook.id), onClick: () => actions?.onOpenPair?.(webhook) }
+                  ? { icon: KeyRound, label: t("Pair account"), testId: tid.botImPairOpen(webhook.id), onClick: () => actions?.onOpenPair?.(webhook) }
                   : isEmail &&
                     (webhook.connectionStatus === "setup_required" ||
                       webhook.connectionStatus === "session_expired" ||
@@ -497,13 +502,13 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                         icon: KeyRound,
                         label:
                           webhook.connectionStatus === "setup_required"
-                            ? `Connect ${BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(webhook)].label}`
-                            : "Reconnect",
+                            ? t("Connect {name}", { name: BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(webhook)].label })
+                            : t("Reconnect"),
                         testId: undefined,
                         onClick: () => actions?.onEdit?.(webhook),
                       }
                     : webhook.connectionStatus === "setup_required"
-                      ? { icon: KeyRound, label: isIm ? "Finish setup" : "Add key", testId: undefined, onClick: () => actions?.onEdit?.(webhook) }
+                      ? { icon: KeyRound, label: isIm ? t("Finish setup") : t("Add key"), testId: undefined, onClick: () => actions?.onEdit?.(webhook) }
                       : null
 
               return (
@@ -519,7 +524,7 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                       {renderFilterBadges?.(webhook)}
                       {webhook.connectionStatus === "error" && webhook.daemonLastError ? (
                         <p className="text-xs leading-5 text-destructive">
-                          Connection error — edit or reconnect to fix it.
+                          {t("Connection error — edit or reconnect to fix it.")}
                         </p>
                       ) : null}
                     </div>
@@ -527,7 +532,7 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                       data-testid={tid.botWebhookToggle(webhook.id)}
                       checked={webhook.enabled}
                       disabled={togglingWebhookId === webhook.id}
-                      aria-label={webhook.enabled ? `Pause ${webhook.name}` : `Enable ${webhook.name}`}
+                      aria-label={webhook.enabled ? t("Pause {name}", { name: webhook.name }) : t("Enable {name}", { name: webhook.name })}
                       onCheckedChange={(checked) => { void actions?.onToggleEnabled?.(webhook, checked) }}
                     />
                   </div>
@@ -542,7 +547,7 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                     {!isIm && !isEmail ? (
                       <Button type="button" variant="ghost" size="sm" className={cn(ACTION_BTN_CLASS, "text-muted-foreground hover:text-foreground")} data-testid={tid.botWebhookTest(webhook.id)} disabled={testingThis} onClick={() => { void actions?.onSendTest?.(webhook) }}>
                         <Play className="size-3.5" aria-hidden />
-                        {testingThis ? "Sending…" : "Send test"}
+                        {testingThis ? t("Sending…") : t("Send test")}
                       </Button>
                     ) : null}
                     <Button
@@ -555,16 +560,16 @@ export function BotTriggersListPanel<T extends BotTriggerDisplayItem = BotWebhoo
                       onClick={() => actions?.onToggleDeliveries?.(webhook.id)}
                     >
                       <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-150", historyExpanded && "rotate-180")} />
-                      History
+                      {t("History")}
                     </Button>
                     <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                      <TriggerRowIconAction tooltip="Edit" ariaLabel={`Edit ${webhook.name}`} testId={tid.botWebhookEdit(webhook.id)} icon={Pencil} onClick={() => actions?.onEdit?.(webhook)} />
+                      <TriggerRowIconAction tooltip={t("Edit")} ariaLabel={t("Edit {name}", { name: webhook.name })} testId={tid.botWebhookEdit(webhook.id)} icon={Pencil} onClick={() => actions?.onEdit?.(webhook)} />
                       {isWeChat && !needsQr ? (
-                        <TriggerRowIconAction tooltip="Re-scan QR" ariaLabel={`Re-scan QR for ${webhook.name}`} icon={Smartphone} onClick={() => actions?.onOpenQr?.(webhook)} />
+                        <TriggerRowIconAction tooltip={t("Re-scan QR")} ariaLabel={`Re-scan QR for ${webhook.name}`} icon={Smartphone} onClick={() => actions?.onOpenQr?.(webhook)} />
                       ) : canRotateLink ? (
-                        <TriggerRowIconAction tooltip="Reset link" ariaLabel={`Reset link for ${webhook.name}`} testId={tid.botWebhookRotate(webhook.id)} icon={RotateCcw} onClick={() => actions?.onRotate?.(webhook)} />
+                        <TriggerRowIconAction tooltip={t("Reset link")} ariaLabel={t("Reset link for {name}", { name: webhook.name })} testId={tid.botWebhookRotate(webhook.id)} icon={RotateCcw} onClick={() => actions?.onRotate?.(webhook)} />
                       ) : null}
-                      <TriggerRowIconAction tooltip="Delete" ariaLabel={`Delete ${webhook.name}`} testId={tid.botWebhookDelete(webhook.id)} icon={Trash2} destructive onClick={() => actions?.onDelete?.(webhook)} />
+                      <TriggerRowIconAction tooltip={t("Delete")} ariaLabel={t("Delete {name}", { name: webhook.name })} testId={tid.botWebhookDelete(webhook.id)} icon={Trash2} destructive onClick={() => actions?.onDelete?.(webhook)} />
                     </div>
                   </div>
 

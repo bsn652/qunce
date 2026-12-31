@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { useMemo, type ReactNode } from "react"
@@ -190,6 +192,7 @@ function BotUsageDetailDialog({
   initialMetricMode?: UsageMetricMode
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const rollup = useMemo(() => rollupBotUsage(bot.usage, windowDays), [bot.usage, windowDays])
   const defaultMode: UsageMetricMode = initialMetricMode ?? (!rollup.hasKnownData && rollup.hasActiveTimeData ? "active_time" : "tokens")
   const [metricMode, setMetricMode] = useScopedAtom<UsageMetricMode>(`${bot.id}:${windowDays}:${initialMetricMode ?? "auto"}`, defaultMode)
@@ -210,13 +213,13 @@ function BotUsageDetailDialog({
     )
   }, [metricMode, rollup.breakdowns])
 
-  const dialogDescription = [machineLabel, `Last ${windowDays} days`].filter(Boolean).join(" · ")
+  const dialogDescription = [machineLabel, t("Last {days} days", { days: windowDays })].filter(Boolean).join(" · ")
   const isActiveMode = metricMode === "active_time"
 
   return (
     <UsageDetailDialogShell
       testId={tid.botUsageDialog(bot.id)}
-      title={`${bot.name} · ${isActiveMode ? "Agent time" : "Token usage"}`}
+      title={`${bot.name} · ${isActiveMode ? "Agent time" : t("Token usage")}`}
       description={dialogDescription}
       beforeScroll={<DetailMetricTabs value={metricMode} onChange={setMetricMode} />}
       onClose={onClose}
@@ -235,14 +238,14 @@ function BotUsageDetailDialog({
         summaryTestId={tid.botUsageDialogSummary(bot.id)}
         rawDaysByKey={rawDaysByKey}
         ariaLabel={isActiveMode
-          ? `Daily agent time for ${bot.name} over the last ${windowDays} days`
-          : `Daily token usage for ${bot.name} over the last ${windowDays} days`}
+          ? t("Daily agent time for {name} over the last {days} days", { name: bot.name, days: windowDays })
+          : t("Daily token usage for {name} over the last {days} days", { name: bot.name, days: windowDays })}
       />
 
       {sortedBreakdowns.length > 0 && (
         <div className="flex min-w-0 flex-col gap-2 border-t border-border/70 pt-3">
           <span className="text-xs font-medium text-muted-foreground">
-            By agent and model
+            {t("By agent and model")}
           </span>
           <div className="flex min-w-0 flex-col divide-y divide-dashed divide-border/70">
             {sortedBreakdowns.map((entry) => (
@@ -286,6 +289,7 @@ function MachineUsageDetailDialog({
   onSelectBot: (botId: string) => void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const rollup = useMemo(
     () => rollupCollectionUsage(group?.bots ?? [], windowDays),
     [group?.bots, windowDays],
@@ -295,12 +299,12 @@ function MachineUsageDetailDialog({
     <TokenSeriesDetailDialog
       scopeKey={group.machineId}
       testId={tid.machineTokenUsageDetail(group.machineId)}
-      title={`${machineLabel} · Token usage`}
-      description={`Last ${windowDays} days · ${pluralCount(rollup.supportedBotCount, "bot")}`}
+      title={t("{name} · Token usage", { name: machineLabel })}
+      description={t("Last {days} days · {bots}", { days: windowDays, bots: pluralCount(rollup.supportedBotCount, "bot") })}
       windowDays={windowDays}
       series={rollup}
-      ariaLabel={`Daily token usage for ${machineLabel} over the last ${windowDays} days`}
-      listHeading="Bots on this machine"
+      ariaLabel={t("Daily token usage for {name} over the last {days} days", { name: machineLabel, days: windowDays })}
+      listHeading={t("Bots on this machine")}
       rows={botRankDetailRows(rollup.byBot, onSelectBot)}
       onClose={onClose}
     />
@@ -333,6 +337,7 @@ export function BotUsageDetailDialogs({
   breakdowns: BreakdownUsageRollup
   windowDays: UsageWindowDays
 }) {
+  const { t } = useLocale()
   const close = () => onTargetChange(null)
   const openBot = (id: string) => onTargetChange({ kind: "bot", id })
 
@@ -371,12 +376,16 @@ export function BotUsageDetailDialogs({
         scopeKey={agent.backendId}
         testId={tid.botUsageAgentDetail(agent.backendId)}
         titleClassName="flex items-center gap-2"
-        title={<><ProviderBadgeIcon provider={agent.backendId} /><span className="truncate">{agent.label} · Token usage</span></>}
-        description={`Last ${windowDays} days · ${pluralCount(agent.modelCount, "model")} · ${pluralCount(agent.botCount, "bot")}`}
+        title={<><ProviderBadgeIcon provider={agent.backendId} /><span className="truncate">{agent.label} {t("· Token usage")}</span></>}
+        description={t("Last {days} days · {models} · {bots}", {
+          days: windowDays,
+          models: pluralCount(agent.modelCount, "model"),
+          bots: pluralCount(agent.botCount, "bot"),
+        })}
         windowDays={windowDays}
         series={agent}
-        ariaLabel={`Daily token usage for ${agent.label} over the last ${windowDays} days`}
-        listHeading="Models used"
+        ariaLabel={t("Daily token usage for {name} over the last {days} days", { name: agent.label, days: windowDays })}
+        listHeading={t("Models used")}
         rows={agent.byModel.map((item) => ({
           key: item.key,
           label: item.label,
@@ -399,18 +408,22 @@ export function BotUsageDetailDialogs({
         testId={tid.botUsageModelDetail(model.key)}
         titleClassName="flex items-center gap-2"
         title={<><ProviderBadgeIcon provider={modelLogoProvider(model.model, model.backendId)} /><span className="truncate">{model.label}</span></>}
-        description={`Token usage · ${model.backendLabel} · Last ${windowDays} days · ${pluralCount(model.botCount, "bot")}`}
+        description={t("Token usage · {name} · Last {days} days · {bots}", {
+          name: model.backendLabel,
+          days: windowDays,
+          bots: pluralCount(model.botCount, "bot"),
+        })}
         headerExtra={(
           <p className="font-mono text-xs text-muted-foreground">
             {model.pricing
-              ? `Pay-as-you-go rate: ${formatModelRateLine(model.pricing)}`
-              : "No pay-as-you-go price available for this model"}
+              ? t("Pay-as-you-go rate: {rate}", { rate: formatModelRateLine(model.pricing) })
+              : t("No pay-as-you-go price available for this model")}
           </p>
         )}
         windowDays={windowDays}
         series={model}
-        ariaLabel={`Daily token usage for ${model.label} over the last ${windowDays} days`}
-        listHeading="Bots using this model"
+        ariaLabel={t("Daily token usage for {name} over the last {days} days", { name: model.label, days: windowDays })}
+        listHeading={t("Bots using this model")}
         rows={botRankDetailRows(model.byBot, openBot)}
         onClose={close}
       />

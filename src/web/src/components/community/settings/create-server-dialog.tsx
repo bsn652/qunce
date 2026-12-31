@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { overlayLoad } from "@/lib/overlay-load"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
@@ -74,6 +76,7 @@ export function CreateServerDialog({ onClose, onCreateServer, previewName }: {
   previewName?: string
   onCreateServer?: (name: string, icon?: File) => void
 }) {
+  const { t } = useLocale()
   const [draftName, setName] = useAtom(useCreateAtom(""))
   const name = previewName ?? draftName
   const [iconFile, setIconFile] = useAtom(useCreateAtom<File | null>(null))
@@ -138,7 +141,7 @@ export function CreateServerDialog({ onClose, onCreateServer, previewName }: {
         preview={previewName !== undefined}
         dirty={dirty}
         onClose={onClose}
-        title="Create a server"
+        title={t("Create a server")}
         footer={(
           <Button
             size="sm"
@@ -146,7 +149,7 @@ export function CreateServerDialog({ onClose, onCreateServer, previewName }: {
             disabled={!namePreview.slug}
             onClick={submit}
           >
-            Create server
+            {t("Create server")}
           </Button>
         )}
       >
@@ -163,7 +166,7 @@ export function CreateServerDialog({ onClose, onCreateServer, previewName }: {
               ref={avatarRef}
               type="button"
               onClick={pickIcon}
-              aria-label="Upload server icon"
+              aria-label={t("Upload server icon")}
               className="group relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl text-white ring-1 ring-border/40 outline-none transition-[box-shadow,filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]"
             >
               {iconPreview ? (
@@ -197,13 +200,13 @@ export function CreateServerDialog({ onClose, onCreateServer, previewName }: {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.nativeEvent.isComposing) submit()
                 }}
-                placeholder="My community"
+                placeholder={t("My community")}
                 autoFocus={previewName === undefined}
-                aria-label="Server name"
+                aria-label={t("Server name")}
                 data-testid={tid.createServerName}
                 className="w-full rounded-none border-0 border-b border-transparent bg-transparent p-0 text-[1.625rem] font-medium leading-tight tracking-tight shadow-none outline-none placeholder:font-normal placeholder:text-muted-foreground/35 focus-visible:border-ring focus-visible:ring-0"
               />
-              <SlugHint {...namePreview} />
+              <SlugHint t={t} {...namePreview} />
             </div>
           </div>
         </div>

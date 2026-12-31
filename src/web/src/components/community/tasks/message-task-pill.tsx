@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { ArrowUpRight } from "@/components/icons/lucide"
 import { InlineMarkdown } from "@/components/community/messages/markdown/inline-marks"
 import {
@@ -23,6 +25,7 @@ type MessageTaskPillProps = {
 }
 
 export function MessageTaskPill({ task, onOpen, hideSummary = false, className }: MessageTaskPillProps) {
+  const { t } = useLocale()
   const meta = TASK_STATUS_META[task.status]
   const rawNote = task.latestNote?.trim()
   const summary = rawNote ? formatTaskPreviewText(rawNote) : formatTaskTitle(task)
@@ -33,13 +36,13 @@ export function MessageTaskPill({ task, onOpen, hideSummary = false, className }
   const blockerLabel = task.status === "blocked" ? formatTaskBlockerLabel(task.blockedBy) : ""
   const blockerTooltip = task.status === "blocked" ? formatTaskBlockerTooltip(task.blockedBy) : undefined
   const holderLabel = task.status === "hold" ? formatTaskBlockerLabel(task.holdBy) : ""
-  const holderTooltip = task.status === "hold" ? formatTaskBlockerTooltip(task.holdBy, "Held by") : undefined
+  const holderTooltip = task.status === "hold" ? formatTaskBlockerTooltip(task.holdBy, t("Held by")) : undefined
   const actorSuffix = blockerLabel
-    ? `, waiting on ${blockerLabel}`
+    ? t(", waiting on {name}", { name: blockerLabel })
     : holderLabel
-      ? `, held by ${holderLabel}`
+      ? t(", held by {name}", { name: holderLabel })
       : ""
-  const ariaLabel = `${botLabel} task: ${meta.label}${actorSuffix}. ${plainSummary}`
+  const ariaLabel = t("{name} task: {status}{actor}. {summary}", { name: botLabel, status: meta.label, actor: actorSuffix, summary: plainSummary })
 
   return (
     <div data-slot="message-task-pill-wrap" className={cn("@container -mt-0.5 flex w-full min-w-0 items-start", className)}>

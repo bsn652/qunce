@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState, type MouseEvent } from "react"
 import { EyeOff } from "@/components/icons/lucide"
@@ -25,6 +27,7 @@ export function HiddenBotBadge({
   scope?: HiddenBotScope
   className?: string
 }) {
+  const { t } = useLocale()
   const [openMode, setOpenMode] = useState<BadgeOpenMode>("closed")
 
   const handleClick = (event: MouseEvent<HTMLSpanElement>) => {
@@ -65,7 +68,7 @@ export function HiddenBotBadge({
           }
         >
           <EyeOff aria-hidden="true" />
-          <span>Hidden</span>
+          <span>{t("Hidden")}</span>
         </TooltipTrigger>
         <TooltipContent data-touch-allowed="true" side="top" sideOffset={6} className="text-xs">
           {HIDDEN_BOT_TOOLTIP_COPY[scope]}

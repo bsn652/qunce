@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { BOT_WEBHOOK_PROVIDER_META, type BotTriggerRequestPayload } from "@alook/shared"
 import { Badge } from "@/components/ui/badge"
@@ -11,9 +13,10 @@ import { TriggerProposalFilterDetails } from "@/components/community/bots/bot-tr
 import { cn } from "@/lib/utils"
 
 function AllowedSendersList({ senders, emptyLabel }: { senders: readonly string[]; emptyLabel?: string }) {
+  const { t } = useLocale()
   return (
     <div className="space-y-1">
-      <p className="text-muted-foreground">Allowed senders ({senders.length})</p>
+      <p className="text-muted-foreground">{t("Allowed senders (")}{senders.length})</p>
       {senders.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {senders.map((sender) => (
@@ -30,9 +33,10 @@ function AllowedSendersList({ senders, emptyLabel }: { senders: readonly string[
 }
 
 function InstructionBlock({ text, emptyLabel }: { text: string; emptyLabel?: string }) {
+  const { t } = useLocale()
   return (
     <div className="space-y-0.5 rounded-lg bg-muted/40 p-2">
-      <p className="font-medium text-foreground">Instruction</p>
+      <p className="font-medium text-foreground">{t("Instruction")}</p>
       <p className="wrap-anywhere whitespace-pre-wrap leading-5 text-muted-foreground">
         {text || emptyLabel}
       </p>
@@ -60,6 +64,7 @@ export function BotTriggerProposalDetails({
   showEmailAccountRow?: boolean
   showSecretInputs?: boolean
 }) {
+  const { t } = useLocale()
   const meta = BOT_WEBHOOK_PROVIDER_META[request.provider]
 
   if (request.action === "create" && request.create) {
@@ -74,8 +79,8 @@ export function BotTriggerProposalDetails({
       ...(meta.category === "email"
         ? [
             formatEmailOutboundPolicyLabel(spec.outboundPolicy),
-            `Folder: ${formatEmailFolderLabel(spec.folderOrLabel)}`,
-            `Read: ${formatEmailReadScopeLabel(spec.readScope)}`,
+            t("Folder: {folder}", { folder: formatEmailFolderLabel(spec.folderOrLabel) }),
+            t("Read: {scope}", { scope: formatEmailReadScopeLabel(spec.readScope) }),
           ]
         : []),
     ].filter((item): item is string => Boolean(item))
@@ -104,11 +109,11 @@ export function BotTriggerProposalDetails({
         ) : null}
 
         {showFeishuAppIdRow && spec.feishuAppId ? (
-          <dl><KeyValueRow label="App ID" value={spec.feishuAppId} mono /></dl>
+          <dl><KeyValueRow label={t("App ID")} value={spec.feishuAppId} mono /></dl>
         ) : null}
 
         {showEmailAccountRow && spec.accountEmail ? (
-          <dl><KeyValueRow label="Account" value={spec.accountEmail} mono /></dl>
+          <dl><KeyValueRow label={t("Account")} value={spec.accountEmail} mono /></dl>
         ) : null}
 
         {spec.allowedSenders && spec.allowedSenders.length > 0 ? (
@@ -130,49 +135,49 @@ export function BotTriggerProposalDetails({
   if (request.action === "update" && request.update) {
     const u = request.update
     const rows: Array<{ key: string; label: string; value: string; mono?: boolean }> = [
-      u.name !== undefined && { key: "name", label: "Name", value: u.name },
+      u.name !== undefined && { key: "name", label: t("Name"), value: u.name },
       u.enabled !== undefined && {
         key: "enabled",
-        label: "Status",
+        label: t("Status"),
         value: u.enabled ? "Turn on" : "Pause",
       },
-      u.feishuRegion !== undefined && { key: "feishuRegion", label: "Region", value: u.feishuRegion === "global" ? "Lark" : "Feishu" },
-      u.feishuAppId !== undefined && { key: "feishuAppId", label: "App ID", value: u.feishuAppId, mono: true },
+      u.feishuRegion !== undefined && { key: "feishuRegion", label: t("Region"), value: u.feishuRegion === "global" ? "Lark" : "Feishu" },
+      u.feishuAppId !== undefined && { key: "feishuAppId", label: t("App ID"), value: u.feishuAppId, mono: true },
       u.accessPolicy !== undefined && {
         key: "accessPolicy",
-        label: "Access",
+        label: t("Access"),
         value: u.accessPolicy === "anyone" ? "Anyone" : "Approved senders only",
       },
-      u.requireMentionInGroups !== undefined && { key: "requireMentionInGroups", label: "Groups", value: u.requireMentionInGroups ? "@mention only" : "All messages" },
+      u.requireMentionInGroups !== undefined && { key: "requireMentionInGroups", label: t("Groups"), value: u.requireMentionInGroups ? "@mention only" : "All messages" },
       u.requireSecret !== undefined && {
         key: "requireSecret",
-        label: "Security key",
+        label: t("Security key"),
         value: u.requireSecret ? "Enable" : "Disable",
       },
       u.rotateCredentials && {
         key: "rotate",
-        label: "Login details",
+        label: t("Login details"),
         value: "Generate a new link & security key",
       },
       u.updateCredentials && {
         key: "updateCreds",
-        label: "Login details",
+        label: t("Login details"),
         value: meta.category === "email"
           ? "Update Google App Password"
           : showSecretInputs
             ? "Update key (you'll enter it below)"
             : "Update key",
       },
-      u.accountEmail !== undefined && { key: "accountEmail", label: "Account", value: u.accountEmail, mono: true },
-      u.outboundPolicy !== undefined && { key: "outboundPolicy", label: "Sending", value: formatEmailOutboundPolicyLabel(u.outboundPolicy) },
-      u.folderOrLabel !== undefined && { key: "folderOrLabel", label: "Folder", value: formatEmailFolderLabel(u.folderOrLabel) },
-      u.readScope !== undefined && { key: "readScope", label: "Emails it can read", value: formatEmailReadScopeLabel(u.readScope) },
-      u.regeneratePairingCode && { key: "pairing", label: "Pairing", value: "Generate new 6-digit code" },
+      u.accountEmail !== undefined && { key: "accountEmail", label: t("Account"), value: u.accountEmail, mono: true },
+      u.outboundPolicy !== undefined && { key: "outboundPolicy", label: t("Sending"), value: formatEmailOutboundPolicyLabel(u.outboundPolicy) },
+      u.folderOrLabel !== undefined && { key: "folderOrLabel", label: t("Folder"), value: formatEmailFolderLabel(u.folderOrLabel) },
+      u.readScope !== undefined && { key: "readScope", label: t("Emails it can read"), value: formatEmailReadScopeLabel(u.readScope) },
+      u.regeneratePairingCode && { key: "pairing", label: t("Pairing"), value: "Generate new 6-digit code" },
     ].filter((row): row is { key: string; label: string; value: string; mono?: boolean } => Boolean(row))
 
     return (
       <div className="space-y-2 border-t border-border/60 pt-2.5 text-xs">
-        <p className="font-medium text-foreground">Proposed changes</p>
+        <p className="font-medium text-foreground">{t("Proposed changes")}</p>
         {rows.length > 0 ? (
           <dl className="space-y-1.5">
             {rows.map((row) => <KeyValueRow key={row.key} label={row.label} value={row.value} mono={row.mono} />)}
@@ -187,11 +192,11 @@ export function BotTriggerProposalDetails({
         />
 
         {u.allowedSenders !== undefined ? (
-          <AllowedSendersList senders={u.allowedSenders} emptyLabel="Clear approved list" />
+          <AllowedSendersList senders={u.allowedSenders} emptyLabel={t("Clear approved list")} />
         ) : null}
 
         {u.instruction !== undefined ? (
-          <InstructionBlock text={u.instruction} emptyLabel="Clear instruction" />
+          <InstructionBlock text={u.instruction} emptyLabel={t("Clear instruction")} />
         ) : null}
       </div>
     )
@@ -214,8 +219,8 @@ export function BotTriggerProposalDetails({
   if (request.action === "delete" && request.status === "pending") {
     return (
       <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-2.5 text-xs leading-5 text-destructive">
-        Permanently removes <span className="font-medium">{request.targetName}</span>. New{" "}
-        {meta.label} activity will no longer notify this bot.
+        {t("Permanently removes")} <span className="font-medium">{request.targetName}</span>{t(". New")}{" "}
+        {meta.label} {t("activity will no longer notify this bot.")}
       </div>
     )
   }

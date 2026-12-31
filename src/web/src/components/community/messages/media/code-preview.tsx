@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { useEffect, useRef } from "react"
@@ -18,6 +20,7 @@ export function CodePreview({
   content: string
   language: ShikiLanguage | null
 }) {
+  const { t } = useLocale()
   const source = useCommunityViewSource(`code-preview:${language ?? "plain"}:${content}`)
   const query = useCodeHighlightQuery(content, language)
   const highlight: CodeHighlightResult = query.data ?? { kind: "plain", lines: null, reason: null }
@@ -68,7 +71,7 @@ export function CodePreview({
           onClick={() => setWrap((value) => !value)}
         >
           <WrapText className="size-3.5" />
-          Wrap
+          {t("Wrap")}
         </Button>
         <Button
           data-testid={tid.codePreviewCopy}
@@ -76,10 +79,10 @@ export function CodePreview({
           variant="ghost"
           size="sm"
           onClick={() => void copyContent()}
-          aria-label={copyState === "failed" ? "Copy failed" : copyState === "copied" ? "Copied" : "Copy code"}
+          aria-label={copyState === "failed" ? t("Copy failed") : copyState === "copied" ? t("Copied") : t("Copy code")}
         >
           {copyState === "copied" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Retry copy" : "Copy"}
+          {copyState === "copied" ? t("Copied") : copyState === "failed" ? t("Retry copy") : t("Copy")}
         </Button>
       </div>
       <HighlightedCodeScrollArea

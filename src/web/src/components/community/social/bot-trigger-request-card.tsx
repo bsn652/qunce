@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { useId, useState } from "react"
 import {
@@ -53,29 +56,32 @@ function actionEyebrow(request: BotTriggerRequestPayload, providerLabel: string)
     case "create":
       return isEmail
         ? pending
-          ? `New ${providerLabel} email connection`
-          : `${providerLabel} email connection`
+          ? currentText("New {provider} email connection", { provider: providerLabel })
+          : currentText("{provider} email connection", { provider: providerLabel })
         : pending
-          ? `New ${providerLabel} ${isIm ? "chat connection" : "app trigger"}`
+          ? currentText("New {provider} {type}", {
+            provider: providerLabel,
+            type: isIm ? currentText("chat connection") : currentText("app trigger"),
+          })
           : `${providerLabel} ${isIm ? "chat connection" : "app trigger"}`
     case "update":
       return isEmail
         ? pending
-          ? `Update ${providerLabel} connection`
-          : `${providerLabel} connection update`
+          ? currentText("Update {provider} connection", { provider: providerLabel })
+          : currentText("{provider} connection update", { provider: providerLabel })
         : pending
-          ? `Update ${providerLabel} trigger`
-          : `${providerLabel} trigger update`
+          ? currentText("Update {provider} trigger", { provider: providerLabel })
+          : currentText("{provider} trigger update", { provider: providerLabel })
     case "allow_sender":
-      return pending ? `Allow ${providerLabel} sender` : `${providerLabel} sender access`
+      return pending ? currentText("Allow {provider} sender", { provider: providerLabel }) : currentText("{provider} sender access", { provider: providerLabel })
     case "delete":
       return isEmail
         ? pending
-          ? `Delete ${providerLabel} connection`
-          : `${providerLabel} connection removal`
+          ? currentText("Delete {provider} connection", { provider: providerLabel })
+          : currentText("{provider} connection removal", { provider: providerLabel })
         : pending
-          ? `Delete ${providerLabel} trigger`
-          : `${providerLabel} trigger removal`
+          ? currentText("Delete {provider} trigger", { provider: providerLabel })
+          : currentText("{provider} trigger removal", { provider: providerLabel })
   }
 }
 
@@ -87,17 +93,17 @@ function approveButtonLabel(
     request.category === "email" &&
     (request.action === "create" || (request.action === "update" && Boolean(request.update?.updateCredentials)))
   ) {
-    return pending ? "Connecting…" : "Approve & connect"
+    return pending ? "Connecting…" : currentText("Approve & connect")
   }
   switch (request.action) {
     case "create":
-      return pending ? "Creating…" : "Approve & create"
+      return pending ? "Creating…" : currentText("Approve & create")
     case "update":
-      return pending ? "Updating…" : "Approve changes"
+      return pending ? "Updating…" : currentText("Approve changes")
     case "allow_sender":
-      return pending ? "Allowing…" : "Allow sender"
+      return pending ? "Allowing…" : currentText("Allow sender")
     case "delete":
-      return pending ? "Removing…" : "Remove connection"
+      return pending ? "Removing…" : currentText("Remove connection")
   }
 }
 
@@ -153,6 +159,7 @@ export function BotTriggerRequestCard({
   messageId: string
   viewerUserId?: string
 }) {
+  const { t } = useLocale()
   const idPrefix = useId()
   const decide = useBotTriggerDecision()
   const saveExternalSecret = useBotTriggerSaveExternalSecret(request.requesterId)
@@ -292,28 +299,28 @@ export function BotTriggerRequestCard({
 
     if (effectiveRequest.action === "create") {
       if (effectiveRequest.provider === "telegram" && !trimmedBotToken) {
-        setValidationError("Telegram Bot Token is required.")
+        setValidationError(t("Telegram Bot Token is required."))
         return
       }
       if (isFeishuFamilyProvider(effectiveRequest.provider)) {
         if (!trimmedFeishuAppId) {
-          setValidationError(`${meta.label} App ID is required.`)
+          setValidationError(t("{provider} App ID is required.", { provider: meta.label }))
           return
         }
         if (!trimmedFeishuAppSecret) {
-          setValidationError(`${meta.label} App Secret is required.`)
+          setValidationError(t("{provider} App Secret is required.", { provider: meta.label }))
           return
         }
       }
       if (effectiveRequest.provider === "slack") {
         if (trimmedSigningSecret.length < BOT_WEBHOOK_SECRET_MIN_LENGTH) {
           setValidationError(
-            `Slack Signing Secret must be at least ${BOT_WEBHOOK_SECRET_MIN_LENGTH} characters.`,
+            t("Slack Signing Secret must be at least {count} characters.", { count: BOT_WEBHOOK_SECRET_MIN_LENGTH }),
           )
           return
         }
         if (!trimmedBotToken) {
-          setValidationError("Enter your Slack Bot Token (starts with xoxb-).")
+          setValidationError(t("Enter your Slack Bot Token (starts with xoxb-)."))
           return
         }
       }
@@ -324,7 +331,7 @@ export function BotTriggerRequestCard({
         trimmedSigningSecret.length < BOT_WEBHOOK_SECRET_MIN_LENGTH
       ) {
         setValidationError(
-          `Security key must be at least ${BOT_WEBHOOK_SECRET_MIN_LENGTH} characters.`,
+          t("Security key must be at least {count} characters.", { count: BOT_WEBHOOK_SECRET_MIN_LENGTH }),
         )
         return
       }
@@ -334,7 +341,7 @@ export function BotTriggerRequestCard({
         trimmedSigningSecret.length < BOT_WEBHOOK_SECRET_MIN_LENGTH
       ) {
         setValidationError(
-          `Security key must be at least ${BOT_WEBHOOK_SECRET_MIN_LENGTH} characters.`,
+          t("Security key must be at least {count} characters.", { count: BOT_WEBHOOK_SECRET_MIN_LENGTH }),
         )
         return
       }
@@ -348,7 +355,7 @@ export function BotTriggerRequestCard({
           trimmedFeishuEncryptKey,
       )
       if (!anyCredentialProvided && effectiveRequest.update && !hasOtherUpdateFields(effectiveRequest.update)) {
-        setValidationError("Fill in at least one updated field before approving.")
+        setValidationError(t("Fill in at least one updated field before approving."))
         return
       }
     }
@@ -369,7 +376,7 @@ export function BotTriggerRequestCard({
 
     const parsedBody = BotTriggerDecisionSchema.safeParse(decisionBody)
     if (!parsedBody.success) {
-      setValidationError("Check the details you entered and try again.")
+      setValidationError(t("Check the details you entered and try again."))
       return
     }
 
@@ -494,7 +501,7 @@ export function BotTriggerRequestCard({
                 ) : (
                   <X aria-hidden className="size-3" />
                 )}
-                <span>{effectiveRequest.status === "approved" ? "Approved" : "Declined"}</span>
+                <span>{effectiveRequest.status === "approved" ? t("Approved") : t("Declined")}</span>
               </Badge>
             ) : null}
           </div>
@@ -575,8 +582,8 @@ export function BotTriggerRequestCard({
                 id={`${idPrefix}-webhook-secret`}
                 label={
                   isUpdateCredentials
-                    ? "Security key"
-                    : "Security key (optional — or paste after approving)"
+                    ? t("Security key")
+                    : t("Security key (optional — or paste after approving)")
                 }
                 testId={tid.botTriggerSigningSecretInput}
                 value={signingSecret}
@@ -588,7 +595,7 @@ export function BotTriggerRequestCard({
               />
               {!isUpdateCredentials ? (
                 <p className="text-xs leading-5 text-muted-foreground">
-                  Approve first to get the connection link, then paste the security key from {meta.label} below.
+                  {t("Approve first to get the connection link, then paste the security key from")} {meta.label} {t("below.")}
                 </p>
               ) : null}
             </>
@@ -603,7 +610,7 @@ export function BotTriggerRequestCard({
         >
           {revealedUrl || revealedSecret ? (
             <p className="text-xs leading-5 text-muted-foreground">
-              Copy this now to finish setting up {meta.label} — it’s only shown once.
+              {t("Copy this now to finish setting up")} {meta.label} {t("— it’s only shown once.")}
             </p>
           ) : null}
 
@@ -620,7 +627,7 @@ export function BotTriggerRequestCard({
           {revealedSecret ? (
             <CopyableWellField
               id={`${idPrefix}-revealed-secret`}
-              label="Security key"
+              label={t("Security key")}
               value={revealedSecret}
               testId={tid.botTriggerSecretValue}
               compact
@@ -651,7 +658,7 @@ export function BotTriggerRequestCard({
               <DisclosureToggle
                 open={postSetupStepsOpen}
                 onToggle={() => setPostSetupStepsOpen((open) => !open)}
-                label={`Setup steps for ${meta.label}`}
+                label={t("Setup steps for {provider}", { provider: meta.label })}
                 compact
               />
               {postSetupStepsOpen ? (
@@ -691,8 +698,8 @@ export function BotTriggerRequestCard({
             className="space-y-3 border-t border-border/60 pt-3"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-foreground">Link WeChat via QR</p>
-              <span className="text-xs text-muted-foreground">1:1 DMs only</span>
+              <p className="text-xs font-medium text-foreground">{t("Link WeChat via QR")}</p>
+              <span className="text-xs text-muted-foreground">{t("1:1 DMs only")}</span>
             </div>
             <WeChatQrStage
               botId={effectiveRequest.requesterId}
@@ -714,8 +721,8 @@ export function BotTriggerRequestCard({
           <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
             <span className="text-xs text-muted-foreground">
               {effectiveRequest.result?.connectionStatus === "connected"
-                ? "WeChat connected."
-                : "Finish linking WeChat on your phone."}
+                ? t("WeChat connected.")
+                : t("Finish linking WeChat on your phone.")}
             </span>
             <Button
               type="button"
@@ -728,7 +735,7 @@ export function BotTriggerRequestCard({
               }}
             >
               <Smartphone aria-hidden className="size-3.5" />
-              Scan WeChat QR
+              {t("Scan WeChat QR")}
             </Button>
           </div>
         )
@@ -745,7 +752,7 @@ export function BotTriggerRequestCard({
             <div className="flex items-start gap-2 border-t border-border/60 pt-2.5 text-xs">
               <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-status-online" />
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="font-medium text-foreground">{meta.label} connected</p>
+                <p className="font-medium text-foreground">{meta.label} {t("connected")}</p>
                 <p className="wrap-break-word leading-5 text-muted-foreground">
                   {[
                     connectedEmailAddress ??
@@ -798,28 +805,28 @@ export function BotTriggerRequestCard({
                 }}
               >
                 {connectEmail.isPending
-                  ? "Connecting…"
+                  ? t("Connecting…")
                   : postEmailConnectError
-                    ? `Retry ${meta.label} connect`
-                    : `Connect ${meta.label}`}
+                    ? t("Retry {provider} connect", { provider: meta.label })
+                    : t("Connect {name}", { name: meta.label })}
               </Button>
             </div>
           ) : (
             <div className="border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
-              Finish connecting {meta.label} from your computer.
+              {t("Finish connecting")} {meta.label} {t("from your computer.")}
             </div>
           )
         ) : (
           <div className="border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
             {effectiveRequest.action === "delete"
-              ? "Connection removed."
+              ? t("Connection removed.")
               : effectiveRequest.action === "allow_sender"
                 ? effectiveRequest.result?.added === false
-                  ? "Sender was already allowed."
-                  : "Sender added to approved list."
+                  ? t("Sender was already allowed.")
+                  : t("Sender added to approved list.")
                 : effectiveRequest.action === "update"
-                  ? "Changes applied."
-                  : "Connection set up."}
+                  ? t("Changes applied.")
+                  : t("Connection set up.")}
           </div>
         )
       ) : null}
@@ -829,7 +836,7 @@ export function BotTriggerRequestCard({
   return (
     <section
       className="flex w-full max-w-100 min-w-0 flex-col gap-2"
-      aria-label="Bot trigger request"
+      aria-label={t("Bot trigger request")}
       data-testid={tid.botTriggerRequestCard}
       data-message-interactive-surface=""
       data-request-status={effectiveRequest.status}
@@ -874,8 +881,8 @@ export function BotTriggerRequestCard({
               }}
             >
               {decide.isPending && decide.variables?.decision === "decline"
-                ? "Declining…"
-                : "Decline"}
+                ? t("Declining…")
+                : t("Decline")}
             </Button>
           </div>
         </form>
@@ -884,7 +891,7 @@ export function BotTriggerRequestCard({
           {cardBody}
           {pending ? (
             <p role="status" className="text-xs font-medium text-muted-foreground">
-              Waiting for the bot’s owner to approve
+              {t("Waiting for the bot’s owner to approve")}
             </p>
           ) : null}
         </>

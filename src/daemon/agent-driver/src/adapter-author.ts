@@ -1,3 +1,6 @@
+// Modified by Qunce for local HTTP model adapters.
+export { createDiscussionAcp } from "./adapters/discussion-acp/index.js";
+export { createChatModel, type ChatCredential, type ChatProvider } from "./adapters/chat-completions/index.js";
 /** Explicit extension boundary for adapter authors; not part of the consumer root API. */
 export const ADAPTER_AUTHOR_CONTRACT_VERSION = 2 as const;
 

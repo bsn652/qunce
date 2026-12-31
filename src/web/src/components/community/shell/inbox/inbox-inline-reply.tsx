@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState, type KeyboardEvent, type SubmitEvent } from "react"
 import { useAutoReloadBlocker } from "@/hooks/use-auto-reload-blocker"
@@ -42,6 +44,7 @@ export function InboxInlineReply({
   className?: string
   onSend: (content: string, nonce: string) => Promise<InboxInlineReplyOutcome>
 }) {
+  const { t } = useLocale()
   const [value, setValue] = useState("")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -61,7 +64,7 @@ export function InboxInlineReply({
         const outcome = await onSend(payload, nonce)
         if (outcome && outcome.accepted === false) {
           setValue((current) => (current.length === 0 ? payload : current))
-          setErrorMessage(outcome.error ?? "Could not send reply — try again.")
+          setErrorMessage(outcome.error ?? t("Could not send reply — try again."))
         }
       } catch (error) {
         if (isAbortError(error)) return
@@ -125,7 +128,7 @@ export function InboxInlineReply({
         <ComposerSendButton
           type="submit"
           testId={sendTestId}
-          ariaLabel="Send reply"
+          ariaLabel={t("Send reply")}
           disabled={!canSend}
         />
       </div>

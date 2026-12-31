@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { webSdk } from "@/lib/alook-sdk"
@@ -17,6 +19,7 @@ export function usePageInteractiveBridge(opts: {
   iframeRef: React.RefObject<HTMLIFrameElement | null>; allowedOrigin: string | null; pageId: string | null
   sourceMessageId?: string; canWrite: boolean; canSend: boolean; botName: string | null; enabled: boolean
 }) {
+  const { t } = useLocale()
   const { iframeRef, allowedOrigin, pageId, sourceMessageId, canWrite, canSend, botName, enabled } = opts
   const [pendingState, setPendingState] = useState<PendingPageSend | null>(null)
   const [sending, setSending] = useState(false)
@@ -138,9 +141,9 @@ export function usePageInteractiveBridge(opts: {
       await webSdk.pages.send(pageId, cur.text, sourceMessageId)
       setPending(null)
       post({ id: cur.reqId, ok: true, result: { sent: true, cancelled: false } })
-      toast(botName ? `Sent to ${botName}` : "Update sent")
+      toast(botName ? `Sent to ${botName}` : t("Update sent"))
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not send message"
+      const message = e instanceof Error ? e.message : t("Could not send message")
       setPending(null)
       post({ id: cur.reqId, ok: false, error: { code: "SEND_FAILED", message } })
       toast.error(message)
@@ -148,7 +151,7 @@ export function usePageInteractiveBridge(opts: {
       sendingRef.current = false
       setSending(false)
     }
-  }, [botName, pageId, post, setPending, sourceMessageId])
+  }, [t, botName, pageId, post, setPending, sourceMessageId])
 
   return { pendingSend, sending, confirmSend, cancelSend }
 }

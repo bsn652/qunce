@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
@@ -29,11 +31,12 @@ function ToastPortal(props: ToastPrimitive.Portal.Props) {
 }
 
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
+  const { t } = useLocale()
   const { activePackId, effectiveMode } = useThemePack()
   const packClass = useEnsureThemePack(activePackId)?.bodyClass ?? ""
   return (
     <ToastPrimitive.Viewport
-      aria-label="Notifications"
+      aria-label={t("Notifications")}
       data-slot="message-notification-viewport"
       data-alook-theme={activePackId}
       data-theme-mode={effectiveMode}
@@ -202,12 +205,13 @@ function ToastIcon({ toastItem, icon }: { toastItem: ToastPrimitive.Root.ToastOb
 }
 
 function ToastList() {
+  const { t } = useLocale()
   const { toasts } = ToastPrimitive.useToastManager<MessageNotificationData>()
 
   return toasts.map((toastItem) => {
     const icon = resolveToastIcon(toastItem)
     const hasIcon = Boolean(icon)
-    const closeLabel = toastItem.data?.closeLabel ?? "Close notification"
+    const closeLabel = toastItem.data?.closeLabel ?? t("Close notification")
 
     return (
       <Toast

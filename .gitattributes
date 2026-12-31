@@ -1,0 +1,9 @@
+src/storybook/catalog/catalog.json text eol=lf
+src/web/public/alook.svg text eol=lf
+src/web/auth/wrangler.toml text eol=lf
+.github/workflows/*.yml text eol=lf
+assets/alook.svg text eol=lf
+src/web/migrations/0068_dm_to_channel.sql text eol=lf
+src/web/src/components/home/landing-page.module.css text eol=lf
+src/web/src/lib/test-fixtures/query-persister-07fa.ts.txt text eol=lf
+src/web/src/components/community/shell/inbox/community-inbox-popover.module.css text eol=lf

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { Card } from "@/components/ui/card"
@@ -37,10 +39,11 @@ export function BotListSkeleton({
   activeTab?: BotListController["activeTab"]
   usageSlot?: ReactNode
 } = {}) {
+  const { t } = useLocale()
   const showBackBar = reserveBackSlot || Boolean(onBack)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <HomeMobileHeader title="My Bots" reserveBackSlot={showBackBar} />
+      <HomeMobileHeader title={t("My Bots")} reserveBackSlot={showBackBar} />
       <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade-y scroll-fade-4" contentClassName="flex flex-col gap-6 p-6">
         <SkeletonGroup data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-col gap-6`}>
           <header className="flex items-center justify-between gap-4">

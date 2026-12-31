@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { copyTextToClipboard } from "@/lib/clipboard"
@@ -10,6 +12,7 @@ import {
 } from "@/lib/community/media/open-artifact"
 
 export function usePageSharePopover(pageId: string) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const [share, setShare] = useState<PageShareState | null>(null)
   const [loading, setLoading] = useState(false)
@@ -41,12 +44,12 @@ export function usePageSharePopover(pageId: string) {
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
-        setError(err instanceof Error && err.message ? err.message : "Could not load share settings")
+        setError(err instanceof Error && err.message ? err.message : t("Could not load share settings"))
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })
-  }, [loading, pageId, share])
+  }, [t, loading, pageId, share])
 
   const handleToggle = useCallback(async (nextPublic: boolean) => {
     setPending(true)
@@ -54,28 +57,28 @@ export function usePageSharePopover(pageId: string) {
     try {
       const updated = await updatePageShareState(pageId, nextPublic)
       setShare(updated)
-      toast(nextPublic ? "Public link enabled" : "Public link turned off")
+      toast(nextPublic ? t("Public link enabled") : t("Public link turned off"))
     } catch (err) {
-      const message = err instanceof Error && err.message ? err.message : "Could not update share setting"
+      const message = err instanceof Error && err.message ? err.message : t("Could not update share setting")
       setError(message)
       toast.error(message)
     } finally {
       setPending(false)
     }
-  }, [pageId])
+  }, [t, pageId])
 
   const handleCopy = useCallback(async () => {
     if (!share?.shareUrl) return
     try {
       await copyTextToClipboard(share.shareUrl)
       setCopied(true)
-      toast("Link copied")
+      toast(t("Link copied"))
       if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
       copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error("Could not copy link")
+      toast.error(t("Could not copy link"))
     }
-  }, [share?.shareUrl])
+  }, [t, share?.shareUrl])
 
   return {
     open,

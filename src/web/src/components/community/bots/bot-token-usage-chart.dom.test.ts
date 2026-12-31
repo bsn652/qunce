@@ -31,7 +31,8 @@ import { BotTokenUsagePanel } from "./bot-token-usage-chart"
 import { DayTooltipBody } from "./bot-token-usage-series-primitives"
 
 const unavailable = null
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
+// Modified by Qunce. This suite renders English, regardless of the machine locale.
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
 
 function usageDay(
   day: string,

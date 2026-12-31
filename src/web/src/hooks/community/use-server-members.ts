@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useMemo } from "react"
 import { createStore, useSelector } from "@tanstack/react-store"
 import { useInfiniteQuery, useMutationState, useQueryClient, replaceEqualDeep, type InfiniteData, type Query, type QueryKey, type QueryClient } from "@tanstack/react-query"
@@ -390,6 +392,7 @@ export function useServerMemberBase(serverId: string | null): UseServerMembersBa
 }
 
 export function useServerMemberSearch(serverId: string | null, base: UseServerMembersBase): UseServerMembers {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const source = useCommunityViewSource("server-members-search:" + serverId, !!serverId)
   const intent = useMemo(() => createStore({ queryClient, serverId, query: "", debounced: "" }), [queryClient, serverId])
@@ -420,8 +423,8 @@ export function useServerMemberSearch(serverId: string | null, base: UseServerMe
     if (!searchReady || !search.error || search.isFetching) return
     const assertActive = source.tryCapture()
     if (!assertActive) return
-    toastApiError(search.error, "Search failed", assertActive)
-  }, [searchReady, search.error, search.isFetching, source])
+    toastApiError(search.error, t("Search failed"), assertActive)
+  }, [t, searchReady, search.error, search.isFetching, source])
   const searchData = searchReady ? search.data : undefined
   const projectedSearch = useProjectedServerMemberWindow(serverId, searchData, searching, search)
   const assertView = useCallback(() => source.capture()(), [source])

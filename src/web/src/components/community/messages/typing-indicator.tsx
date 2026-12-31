@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Badge } from "@/components/ui/badge"
 import { tid } from "@/lib/community/testids"
@@ -11,12 +13,13 @@ export function TypingIndicator({
   names: string[]
   className?: string
 }) {
+  const { t } = useLocale()
   if (names.length === 0) return null
   const label = names.length === 1
-      ? <><span className="font-medium text-foreground">{names[0]}</span> is typing…</>
+      ? <><span className="font-medium text-foreground">{names[0]}</span> {t("is typing…")}</>
       : names.length <= 3
-        ? <><span className="font-medium text-foreground">{names.slice(0, -1).join(", ")} and {names[names.length - 1]}</span> are typing…</>
-        : <><span className="font-medium text-foreground">{names.length} people</span> are typing…</>
+        ? <><span className="font-medium text-foreground">{names.slice(0, -1).join(", ")} {t("and")} {names[names.length - 1]}</span> {t("are typing…")}</>
+        : <><span className="font-medium text-foreground">{names.length} {t("people")}</span> {t("are typing…")}</>
   return (
     <Badge
       variant="ghost"

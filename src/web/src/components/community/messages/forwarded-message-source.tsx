@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { currentText } from "@/i18n/messages"
 import { useFocusedMessageNavigation } from "@/contexts/community/desktop-tabs"
 import type { ForwardedMessageEmbed } from "@alook/shared"
 import { useChannelRefTarget } from "@/hooks/community/use-channel-ref-target"
@@ -13,10 +15,10 @@ import { useMessagePaneNavigation } from "./message-pane-navigation"
 
 function sourceContextLabel(card: ForwardedMessageEmbed): string {
   if (card.sourceLabel) return card.sourceLabel
-  if (card.sourceKind === "dm") return "Direct Message"
-  if (card.sourceKind === "group_dm") return "Group Chat"
+  if (card.sourceKind === "dm") return currentText("Direct Message")
+  if (card.sourceKind === "group_dm") return currentText("Group Chat")
   if (card.sourceKind === "thread") return "Thread"
-  return "Channel"
+  return currentText("Channel")
 }
 
 function ConnectedForwardedSourceLink({

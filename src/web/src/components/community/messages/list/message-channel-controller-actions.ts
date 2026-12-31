@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { messagePreviewText } from "@alook/shared"
 import { deriveThreadName } from "@alook/shared"
 import { toast } from "sonner"
@@ -117,8 +119,8 @@ export function createMessageActions({
     unpinningIds.add(id)
     try {
       unpinMessageMutate({ channelId, messageId: id, assertActive: original }, {
-        onSuccess: () => { if (current(original)) toast("Message unpinned") },
-        onError: (error) => toastApiError(error, "Failed to unpin message", original),
+        onSuccess: () => { if (current(original)) toast(currentText("Message unpinned")) },
+        onError: (error) => toastApiError(error, currentText("Failed to unpin message"), original),
         onSettled: () => { unpinningIds.delete(id) },
       })
     } catch (error) {
@@ -186,10 +188,10 @@ export function createMessageActions({
       pinMessageMutate({ channelId, messageId: id, assertActive: original }, {
         onSuccess: () => {
           if (!current(original)) return
-          toast("Message pinned")
+          toast(currentText("Message pinned"))
           context.onOpenPinned?.()
         },
-        onError: (error) => toastApiError(error, "Failed to pin message", original),
+        onError: (error) => toastApiError(error, currentText("Failed to pin message"), original),
       })
     },
     onUnpin: unpinMessage,
@@ -206,7 +208,7 @@ export function createMessageActions({
         actionContext.get().onOpenThread?.(data.id)
       } catch (error) {
         failAnalyticsTimer("nav", error, timerToken)
-        toastApiError(error, "Failed to create thread", original)
+        toastApiError(error, currentText("Failed to create thread"), original)
       }
     },
     onCopy: (id, selectedText) => {
@@ -220,9 +222,9 @@ export function createMessageActions({
         try {
           await copyTextToClipboard(content)
           original()
-          toast("Copied to clipboard")
+          toast(currentText("Copied to clipboard"))
         } catch (error) {
-          if (!isAbortError(error)) toastApiError(error, "Failed to copy message", original)
+          if (!isAbortError(error)) toastApiError(error, currentText("Failed to copy message"), original)
         }
       })()
     },
@@ -236,9 +238,9 @@ export function createMessageActions({
           wasPinned: context.pinnedIds.has(id),
           assertActive: original,
         })
-        if (current(original)) toast("Message deleted")
+        if (current(original)) toast(currentText("Message deleted"))
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to delete message", original)
+        if (!isAbortError(error)) toastApiError(error, currentText("Failed to delete message"), original)
         throw error
       }
     },

@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { useState } from "react"
 import {
@@ -60,10 +63,10 @@ export const formatEmailFolderLabel = (raw: string | null | undefined): string =
 }
 
 export const formatEmailOutboundPolicyLabel = (policy: EmailOutboundPolicy | null | undefined): string =>
-  policy === "auto_send" ? "Send automatically" : "Ask before sending"
+  policy === "auto_send" ? "Send automatically" : currentText("Ask before sending")
 
 export const formatEmailReadScopeLabel = (scope: EmailReadScope | null | undefined): string =>
-  scope === "folder" ? "Entire folder" : "Allowed senders only"
+  scope === "folder" ? currentText("Entire folder") : "Allowed senders only"
 
 export function createEmailTriggerDraft(
   webhook?: Pick<BotWebhookSummary, "accountEmail" | "outboundPolicy" | "allowedSenders" | "folderOrLabel" | "readScope">,
@@ -91,22 +94,22 @@ export function validateEmailTriggerDraft(
   options: { isEdit: boolean; alreadyConnected: boolean },
 ): { ok: true; fields: EmailTriggerPayloadFields; connect?: EmailConnectRequest } | { ok: false; error: string } {
   const accountEmail = normalizeStrictEmailAddress(draft.accountEmail)
-  if (!accountEmail) return { ok: false, error: "Enter a valid Gmail address (for example, you@gmail.com)." }
+  if (!accountEmail) return { ok: false, error: currentText("Enter a valid Gmail address (for example, you@gmail.com).") }
 
   const trimmedPassword = draft.appPassword.trim()
   let connect: EmailConnectRequest | undefined
   if (trimmedPassword.length > 0) {
     const normalized = normalizeAppPasswordInput(trimmedPassword)
-    if (!normalized) return { ok: false, error: "Google App Password must be 16 letters (spaces are fine)." }
+    if (!normalized) return { ok: false, error: currentText("Google App Password must be 16 letters (spaces are fine).") }
     connect = { accountEmail, appPassword: normalized }
   } else if (!options.isEdit || !options.alreadyConnected) {
-    return { ok: false, error: "Paste your 16-letter Google App Password to connect Gmail." }
+    return { ok: false, error: currentText("Paste your 16-letter Google App Password to connect Gmail.") }
   }
 
   const allowedSenders: string[] = []
   for (const entry of parseAllowedSendersInput(draft.allowedSendersText)) {
     const normalized = normalizeStrictEmailAddress(entry)
-    if (!normalized) return { ok: false, error: `“${entry}” is not a valid email address.` }
+    if (!normalized) return { ok: false, error: currentText("“{email}” is not a valid email address.", { email: entry }) }
     if (!allowedSenders.includes(normalized)) allowedSenders.push(normalized)
   }
   if (allowedSenders.length === 0) allowedSenders.push(accountEmail)
@@ -114,7 +117,7 @@ export function validateEmailTriggerDraft(
   const trimmedFolder = draft.folderOrLabel.trim()
   const folderOrLabel = !trimmedFolder || trimmedFolder.toLowerCase() === "inbox" ? DEFAULT_EMAIL_FOLDER_OR_LABEL : trimmedFolder
   if (folderOrLabel.length > EMAIL_FOLDER_MAX_LENGTH) {
-    return { ok: false, error: `Mailbox folder or label must be ${EMAIL_FOLDER_MAX_LENGTH} characters or fewer.` }
+    return { ok: false, error: currentText("Mailbox folder or label must be {count} characters or fewer.", { count: EMAIL_FOLDER_MAX_LENGTH }) }
   }
 
   return {
@@ -137,11 +140,11 @@ export function validateEmailCredentials(
 ): { ok: true; credentials: EmailConnectRequest } | { ok: false; error: string } {
   const normalizedEmail = normalizeStrictEmailAddress(accountEmail)
   if (!normalizedEmail) {
-    return { ok: false, error: "Enter a valid Gmail address (for example, you@gmail.com)." }
+    return { ok: false, error: currentText("Enter a valid Gmail address (for example, you@gmail.com).") }
   }
   const normalizedPassword = normalizeAppPasswordInput(appPassword)
   if (!normalizedPassword) {
-    return { ok: false, error: "Google App Password must be 16 letters (spaces are fine)." }
+    return { ok: false, error: currentText("Google App Password must be 16 letters (spaces are fine).") }
   }
   return { ok: true, credentials: { accountEmail: normalizedEmail, appPassword: normalizedPassword } }
 }
@@ -156,7 +159,7 @@ export async function runEmailConnectSafely(
     const res = await connectFn(triggerId, input)
     return res.ok
       ? { ok: true, accountEmail: res.accountEmail }
-      : { ok: false, error: res.error || "Could not verify your Google App Password. Try again." }
+      : { ok: false, error: res.error || currentText("Could not verify your Google App Password. Try again.") }
   } catch (cause) {
     return isAbortError(cause)
       ? { ok: false, aborted: true }
@@ -182,6 +185,7 @@ function PolicyRadioGroup<T extends string>({
   label: string; name: string; value: T; options: readonly PolicyOption<T>[]
   disabled: boolean; testIdFor: (option: T) => string; onChange: (value: T) => void
 }) {
+  const { t, label: localize } = useLocale()
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
@@ -202,10 +206,10 @@ function PolicyRadioGroup<T extends string>({
               <RadioGroupItem value={option.value} disabled={disabled} className="mt-0.5 size-3.5" />
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">
-                  <span>{option.label}</span>
-                  {option.isDefault ? <Badge variant="outline" className="text-xs font-normal">Default</Badge> : null}
+                  <span>{localize(option.label)}</span>
+                  {option.isDefault ? <Badge variant="outline" className="text-xs font-normal">{t("Default")}</Badge> : null}
                 </span>
-                <span className="block text-xs leading-5 text-muted-foreground">{option.description}</span>
+                <span className="block text-xs leading-5 text-muted-foreground">{localize(option.description)}</span>
               </span>
             </FieldLabel>
           )
@@ -224,6 +228,7 @@ export function EmailAccountCredentialInputs({
   isEdit: boolean; alreadyConnected: boolean; disabled: boolean; compact?: boolean
   defaultGuideOpen?: boolean; testIds?: { accountEmail?: string; appPassword?: string }
 }) {
+  const { t } = useLocale()
   const [showPassword, setShowPassword] = useState(false)
   const [guideOpen, setGuideOpen] = useState(defaultGuideOpen ?? false)
   const inputControl = compact ? "h-10 sm:h-8" : control
@@ -233,7 +238,7 @@ export function EmailAccountCredentialInputs({
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
       <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-address`} className={compact ? "text-xs font-medium text-foreground" : undefined}>Gmail address</Label>
+        <Label htmlFor={`${idPrefix}-address`} className={compact ? "text-xs font-medium text-foreground" : undefined}>{t("Gmail address")}</Label>
         <Input
           id={`${idPrefix}-address`} data-testid={testIds?.accountEmail ?? tid.botEmailAddressInput}
           type="email" className={inputControl} value={accountEmail} placeholder="you@gmail.com"
@@ -243,37 +248,37 @@ export function EmailAccountCredentialInputs({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <DisclosureToggle open={guideOpen} onToggle={() => setGuideOpen((open) => !open)} label="How to get a 16-letter Google App Password" compact />
+        <DisclosureToggle open={guideOpen} onToggle={() => setGuideOpen((open) => !open)} label={t("How to get a 16-letter Google App Password")} compact />
         {guideOpen ? <SetupStepsList label={gmailMeta.label} steps={gmailMeta.setupSteps} boxed /> : null}
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-app-password`} className={compact ? "text-xs font-medium text-foreground" : undefined}>
-          {needsPassword ? "Google App Password" : "Google App Password (optional)"}
+          {needsPassword ? t("Google App Password") : t("Google App Password (optional)")}
         </Label>
         <div className="relative flex items-center">
           <Input
             id={`${idPrefix}-app-password`} data-testid={testIds?.appPassword ?? tid.botEmailAppPasswordInput}
             type={showPassword ? "text" : "password"} className={`${inputControl} pr-10 font-mono text-xs tracking-wider`}
             value={appPassword} maxLength={64} autoComplete="new-password" spellCheck={false}
-            placeholder={needsPassword ? "xxxx xxxx xxxx xxxx" : "Leave blank to keep current password"}
+            placeholder={needsPassword ? "xxxx xxxx xxxx xxxx" : t("Leave blank to keep current password")}
             required={needsPassword} disabled={disabled}
             onChange={(event) => onAppPasswordChange(event.target.value)}
           />
           <IconButton
             type="button" variant="ghost" size="icon-sm" disabled={disabled}
-            tooltip={showPassword ? "Hide password" : "Show password"}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            tooltip={showPassword ? t("Hide password") : t("Show password")}
+            aria-label={showPassword ? t("Hide password") : t("Show password")}
             className="absolute right-1 size-9 text-muted-foreground hover:text-foreground sm:size-7"
             onClick={() => setShowPassword((visible) => !visible)}
           >
             {showPassword ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
           </IconButton>
         </div>
-        <p className="text-xs leading-5 text-muted-foreground">Spaces in Google&apos;s 16-letter code are accepted automatically.</p>
+        <p className="text-xs leading-5 text-muted-foreground">{t("Spaces in Google's 16-letter code are accepted automatically.")}</p>
         <p className="text-xs leading-5 text-muted-foreground">
           <Lock className="mr-1.5 inline-block size-3 align-[-0.14em] text-status-online" aria-hidden />
-          Stored only on your computer — never saved to Alook&apos;s servers.
+          {t("Stored only on your computer — never saved to Alook's servers.")}
         </p>
       </div>
     </div>
@@ -286,6 +291,7 @@ export function BotEmailTriggerFields({
   botName: string; draft: EmailTriggerDraft; onChange: (next: EmailTriggerDraft) => void
   isEdit: boolean; alreadyConnected: boolean; disabled: boolean
 }) {
+  const { t } = useLocale()
   return (
     <div className="space-y-7">
       <EmailAccountCredentialInputs
@@ -295,36 +301,36 @@ export function BotEmailTriggerFields({
         isEdit={isEdit} alreadyConnected={alreadyConnected} disabled={disabled}
       />
       <PolicyRadioGroup
-        label={`When ${botName} sends an email`} name="email-outbound-policy"
+        label={t("When {name} sends an email", { name: botName })} name="email-outbound-policy"
         value={draft.outboundPolicy} options={OUTBOUND_OPTIONS} disabled={disabled}
         testIdFor={tid.botEmailOutboundPolicy}
         onChange={(outboundPolicy) => onChange({ ...draft, outboundPolicy })}
       />
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="bot-email-allowed-senders">Allowed senders</Label>
+          <Label htmlFor="bot-email-allowed-senders">{t("Allowed senders")}</Label>
           <Textarea
             id="bot-email-allowed-senders" data-testid={tid.botEmailAllowedSendersInput}
             rows={2} value={draft.allowedSendersText} spellCheck={false} disabled={disabled}
             placeholder={draft.accountEmail.trim() || "you@gmail.com"} className="font-mono text-xs"
             onChange={(event) => onChange({ ...draft, allowedSendersText: event.target.value })}
           />
-          <p className="text-xs leading-5 text-muted-foreground">Defaults to your own Gmail address. Add extra email addresses, one per line.</p>
+          <p className="text-xs leading-5 text-muted-foreground">{t("Defaults to your own Gmail address. Add extra email addresses, one per line.")}</p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="bot-email-folder">Mailbox folder or label</Label>
+          <Label htmlFor="bot-email-folder">{t("Mailbox folder or label")}</Label>
           <Input
             id="bot-email-folder" data-testid={tid.botEmailFolderInput}
             className={control} value={draft.folderOrLabel} maxLength={EMAIL_FOLDER_MAX_LENGTH}
-            placeholder="Inbox" autoComplete="off" disabled={disabled}
+            placeholder={t("Inbox")} autoComplete="off" disabled={disabled}
             onChange={(event) => onChange({ ...draft, folderOrLabel: event.target.value })}
           />
-          <p className="text-xs leading-5 text-muted-foreground">Defaults to Inbox. Enter any Gmail label name to watch a specific folder.</p>
+          <p className="text-xs leading-5 text-muted-foreground">{t("Defaults to Inbox. Enter any Gmail label name to watch a specific folder.")}</p>
         </div>
 
         <PolicyRadioGroup
-          label={`What ${botName} can read`} name="email-read-scope"
+          label={t("What {name} can read", { name: botName })} name="email-read-scope"
           value={draft.readScope} options={READ_SCOPE_OPTIONS} disabled={disabled}
           testIdFor={tid.botEmailReadScope}
           onChange={(readScope) => onChange({ ...draft, readScope })}

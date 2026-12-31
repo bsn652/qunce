@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AppSurface } from "@/components/ui/app-surface"
@@ -32,7 +34,7 @@ export function EmbeddedServerRailShell({
   onSelectServer,
   topSlot,
   railHidden = false,
-  railLabel = "Servers",
+  railLabel,
   railSlot,
   serverSlot,
   serverTestId,
@@ -55,6 +57,7 @@ export function EmbeddedServerRailShell({
   railViewportClassName?: string
   children: ReactNode
 }) {
+  const { t } = useLocale()
   const [railNavNode, setRailNavNode] = useState<HTMLElement | null>(null)
   const [isAtTop, setIsAtTop] = useState(true)
   const navRef = useRef<HTMLElement>(null)
@@ -103,7 +106,7 @@ export function EmbeddedServerRailShell({
           <nav
             ref={attachNavRef}
             data-alook="server-rail"
-            aria-label={railLabel}
+            aria-label={railLabel ?? t("Servers")}
             data-slot={railSlot}
             className={cn(
               "group/rail isolate relative flex min-h-0 w-14 shrink-0 flex-col items-center overflow-visible",

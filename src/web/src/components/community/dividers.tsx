@@ -1,17 +1,21 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { Separator } from "@/components/ui/separator"
 import { tid } from "@/lib/community/testids"
 
 export function DateDivider({ label }: { label: string }) {
+  const { label: localize } = useLocale()
   return (
     <div data-slot="message-date-divider" className="my-2 flex items-center gap-2">
       <Separator className="flex-1 bg-(--message-date-divider,var(--border))" />
-      <span className="text-xs text-muted-foreground" suppressHydrationWarning>{label}</span>
+      <span className="text-xs text-muted-foreground" suppressHydrationWarning>{localize(label)}</span>
       <Separator className="flex-1 bg-(--message-date-divider,var(--border))" />
     </div>
   )
 }
 
 export function NewDivider({ dateLabel }: { dateLabel?: string }) {
+  const { label: localize, locale, t } = useLocale()
   // `data-new-divider` lets `useConversationScroll` locate this element via
   // `querySelector` instead of relying on `[data-msg-id]` — see
   // use-conversation-scroll.ts.
@@ -24,13 +28,13 @@ export function NewDivider({ dateLabel }: { dateLabel?: string }) {
         <Separator className="flex-1 bg-destructive/60" />
         {dateLabel && (
           <>
-            <span className="text-xs font-semibold text-destructive" suppressHydrationWarning>{dateLabel}</span>
+            <span className="text-xs font-semibold text-destructive" suppressHydrationWarning>{localize(dateLabel)}</span>
             <Separator className="flex-1 bg-destructive/60" />
           </>
         )}
       </div>
       <span className="pointer-events-none col-start-1 row-start-1 justify-self-end rounded-sm bg-destructive px-1.5 py-0.5 text-xs font-bold text-white">
-        New
+        {locale === "en" ? t("New") : t("New messages")}
       </span>
     </div>
   )

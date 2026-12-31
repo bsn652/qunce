@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
@@ -186,6 +188,7 @@ function ChannelRouteLayer({ serverParam, channelId, targetHref, routeCommitted 
 }
 
 function ChannelRouteFrame(target: RouteTarget) {
+  const { t } = useLocale()
   const { serverId, serverParam, channelId, searchParams, routeModel, currentUser } = target
   const { navigation, breakpoint } = useCommunityRouteFrame()
   const focusedDesktop = useDesktopSlotId() !== null && breakpoint === "desktop"
@@ -221,7 +224,7 @@ function ChannelRouteFrame(target: RouteTarget) {
           <section
             data-alook={isThread ? "thread-panel" : undefined}
             data-testid={isThread ? tid.threadSplitPanel : undefined}
-            aria-label={isThread ? "Thread" : "Conversation"}
+            aria-label={isThread ? t("Thread") : t("Conversation")}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
           >
             <ConversationActivityContext value={targetActivityActive}>
@@ -286,6 +289,7 @@ function ChannelTargetPane({
   serverId, serverParam, channelId, searchParams, routeCommitted,
   routeModel, anchorSeq, silentAnchorRestore = false, currentUser, breakpoint, navigationRef, onOpenChild,
 }: ChannelTargetPaneProps) {
+  const { t } = useLocale()
   const active = useConversationActivity()
   const presented = useConversationPresentation()
   const uiHandlers = useUiHandlers()
@@ -327,8 +331,8 @@ function ChannelTargetPane({
     childChannelName: isForumPostChild ? null : currentChannelMeta?.name,
     forumListName: null,
     threadListName: null,
-    fallback: isForumPostChild ? "Post" : "channel",
-  }), [channelInServer, currentChannelMeta, resolvedForumOpenerContent, isForumPostChild])
+    fallback: isForumPostChild ? t("Post") : "channel",
+  }), [t, channelInServer, currentChannelMeta, resolvedForumOpenerContent, isForumPostChild])
   const memberViewModel = useChannelMemberViewModel({
     serverId,
     channelId,
@@ -373,8 +377,8 @@ function ChannelTargetPane({
     if (isChildChannel) return
     void renameChannel
       .mutateAsync({ serverId, channelId, botDefaultPermission: permission })
-      .catch((error) => toastApiError(error, "Failed to update bot permissions"))
-  }, [channelId, isChildChannel, renameChannel, serverId])
+      .catch((error) => toastApiError(error, t("Failed to update bot permissions")))
+  }, [t, channelId, isChildChannel, renameChannel, serverId])
   const {
     isReadOnlyChannel,
     canPost: canPostInChannel,
@@ -447,9 +451,9 @@ function ChannelTargetPane({
   ])
   const setNotificationLevel = useCallback((level: ChannelNotifLevel) => {
     setChannelNotif({ channelId, level }, {
-      onError: (error) => toastApiError(error, "Failed to update notification level"),
+      onError: (error) => toastApiError(error, t("Failed to update notification level")),
     })
-  }, [channelId, setChannelNotif])
+  }, [t, channelId, setChannelNotif])
   const openProfile = useCallback<OpenProfile>((name, e, discriminator, userId) => {
     uiHandlers.openProfile?.(name, e, discriminator, userId)
   }, [uiHandlers])

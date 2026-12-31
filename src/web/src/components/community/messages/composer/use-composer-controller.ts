@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { useConversationActivity } from "@/contexts/view-activity"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { useAtom, useCreateAtom, useCreateStore } from "@tanstack/react-store"
@@ -128,7 +130,8 @@ export function useComposerController(
     onJumpToQuote,
   })
   const enterKeyHint = isForumThreadBody || !hoverCapable ? "enter" : "send"
-  const resolvedPlaceholder = placeholder ?? (context === "channel" ? `Message /${channel}` : `Message ${channel}`)
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder ?? t("Message {name}", { name: context === "channel" ? `/${channel}` : channel })
   const attachments = useFileAttachments(isForumThreadBody ? undefined : draftKey)
   const {
     pendingFiles,

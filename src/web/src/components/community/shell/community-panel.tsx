@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import type { Translator } from "@/i18n/locale"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useState } from "react"
 import { MessagesSquare, Users } from "@/components/icons/lucide"
@@ -73,6 +76,7 @@ function CommunityPanelSheet({
   displayed: Exclude<CommunityPanelKind, null>
   onClearRetained: () => void
 }) {
+  const { t } = useLocale()
   const { open, onOpenChange, threads } = props
   const authorIds = useMemo(() => {
     if (displayed === "members") return []
@@ -82,8 +86,8 @@ function CommunityPanelSheet({
   }, [displayed, threads])
   const profilesByUserId = useCanonicalIdentitiesByUserId(authorIds, displayed !== "members" && authorIds.length > 0)
   const { icon: Icon, label } = displayed === "members"
-    ? { icon: Users, label: "Members" }
-    : { icon: MessagesSquare, label: "Threads" }
+    ? { icon: Users, label: t("Members") }
+    : { icon: MessagesSquare, label: t("Threads") }
 
   return (
     <CommunitySheet
@@ -101,7 +105,7 @@ function CommunityPanelSheet({
       bodyViewportClassName={displayed === "members" ? "overflow-hidden" : undefined}
       bodyScrollable={displayed !== "members"}
     >
-      {renderCommunityPanelBody({ ...props, kind: displayed }, displayed === "members" ? EMPTY_PROFILES : profilesByUserId)}
+      {renderCommunityPanelBody({ ...props, kind: displayed }, displayed === "members" ? EMPTY_PROFILES : profilesByUserId, t)}
     </CommunitySheet>
   )
 }
@@ -136,7 +140,7 @@ function renderCommunityPanelBody({
   currentUserId,
   hiddenBotIds,
   hiddenBotScope,
-}: CommunityPanelProps, profilesByUserId: ReadonlyMap<string, CommunityProfile>) {
+}: CommunityPanelProps, profilesByUserId: ReadonlyMap<string, CommunityProfile>, t: Translator) {
   if (kind === "members") {
     return (
       <MemberList
@@ -168,12 +172,12 @@ function renderCommunityPanelBody({
 
   const failure = threadsError ? (
     <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-      <span>Could not {threadsKnown ? "refresh" : "load"} threads.</span>
+      <span>{t(threadsKnown ? "Could not refresh threads." : "Could not load threads.")}</span>
       <Button
-        type="button" variant="ghost" size="sm" aria-label="Retry threads"
+        type="button" variant="ghost" size="sm" aria-label={t("Retry threads")}
         disabled={!onRetryThreads} onClick={() => { void onRetryThreads?.() }}
       >
-        Retry
+        {t("Retry")}
       </Button>
     </div>
   ) : null

@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { documentLocale, translate, type Locale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { createStore, useSelector } from "@tanstack/react-store"
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
@@ -81,16 +84,17 @@ export function buildInviteCreateOptions(
 export function formatInviteLinkSummary(
   invite: { uses?: number; maxUses?: number | null; expiresAt?: string | null },
   nowMs = Date.now(),
+  locale: Locale = documentLocale(),
 ): string {
   const expiryText = invite.expiresAt
     ? (() => {
-        const formatted = formatExpiryTime(invite.expiresAt, nowMs)
-        return formatted === "expired" ? "Expired" : `Expires ${formatted}`
+        const formatted = formatExpiryTime(invite.expiresAt, nowMs, locale)
+        return formatted === translate(locale, "expired") ? translate(locale, "Expired") : translate(locale, "Expires {date}", { date: formatted })
       })()
-    : "Never expires"
+    : translate(locale, "Never expires")
   const usesText = invite.maxUses != null
-    ? `${invite.uses ?? 0} / ${invite.maxUses} ${invite.maxUses === 1 ? "use" : "uses"}`
-    : "Unlimited uses"
+    ? translate(locale, invite.maxUses === 1 ? "{used} / {max} use" : "{used} / {max} uses", { used: invite.uses ?? 0, max: invite.maxUses })
+    : translate(locale, "Unlimited uses")
   return `${expiryText} · ${usesText}`
 }
 
@@ -113,6 +117,7 @@ export const InviteFriendRow = memo(function InviteFriendRow({
   invited: boolean
   onInvite: (friend: Friend) => void
 }) {
+  const { t } = useLocale()
   const directJoin = isSelfBotFriendship(friend.id)
   const ready = directJoin ? friendsReady : tokenReady
   return (
@@ -147,13 +152,13 @@ export const InviteFriendRow = memo(function InviteFriendRow({
         onClick={() => onInvite(friend)}
       >
         {inviting ? (
-          <Loader2 aria-label={directJoin ? "Adding bot" : "Sending invite"} className="size-4 animate-spin" />
+          <Loader2 aria-label={directJoin ? t("Adding bot") : t("Sending invite")} className="size-4 animate-spin" />
         ) : invited ? (
-          directJoin ? "Added" : "Invited"
+          directJoin ? t("Added") : t("Invited")
         ) : directJoin ? (
-          "Add"
+          t("Add")
         ) : (
-          "Invite"
+          t("Invite")
         )}
       </Button>
     </div>
@@ -200,6 +205,7 @@ export function InviteDialog({
   serverId: string
   serverName: string
 }) {
+  const { t, label, locale } = useLocale()
   const currentUser = useCurrentUser()
   const client = useQueryClient()
   const view = useCommunityViewSource("server-invite:" + serverId, open)
@@ -259,7 +265,7 @@ export function InviteDialog({
       onSuccess: (result) => {
         try { assert() } catch { return }
         ui.setState((state) => ({ ...state, resolvedCode: result.token, editingLink: false }))
-        toast("New invite link created")
+        toast(t("New invite link created"))
       },
     })
   }
@@ -279,7 +285,7 @@ export function InviteDialog({
         await addOwnedBot.mutateAsync({ serverId, userId: intent.userId, assertActive: intent.assert })
         intent.assert()
         ui.setState((state) => ({ ...state, invitedUserIds: new Set(state.invitedUserIds).add(intent.userId) }))
-        toast(`${intent.name} joined ${serverName}`)
+        toast(t("{name} joined {server}", { name: intent.name, server: serverName }))
         return
       }
       if (!friendsQuery.isCurrentRead() || !invitesQuery.isCurrentRead()) throw new DOMException("Invite inputs changed", "AbortError")
@@ -294,7 +300,7 @@ export function InviteDialog({
     onError: (error, intent) => {
       try { intent.assert() } catch { return }
       if (!isAbortError(error)) {
-        toast(error instanceof Error ? error.message : intent.kind === "bot-add" ? "Couldn't add bot" : "Couldn't send invite")
+        toast(error instanceof Error ? error.message : intent.kind === "bot-add" ? t("Couldn't add bot") : t("Couldn't send invite"))
       }
     },
   })
@@ -320,9 +326,9 @@ export function InviteDialog({
         },
       )
       assert()
-      toast("Invite link copied")
+      toast(t("Invite link copied"))
     },
-    onError: (_error, intent) => { try { intent.assert(); toast("Couldn't copy — copy manually") } catch {} },
+    onError: (_error, intent) => { try { intent.assert(); toast(t("Couldn't copy — copy manually")) } catch {} },
   })
   const handleOpenChange = (next: boolean) => {
     if (!next) view.retire()
@@ -377,8 +383,8 @@ export function InviteDialog({
         className="flex h-[max(75%,min(32rem,calc(100%-2rem)))] max-h-[calc(100%-2rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-120"
       >
         <PeoplePickerHeader
-          title={`Invite friends to ${serverName}`}
-          subtitle="Send a direct invite or share a link below."
+          title={t("Invite friends to {name}", { name: serverName })}
+          subtitle={t("Send a direct invite or share a link below.")}
         />
 
         <div className="px-5 pt-3 pb-2">
@@ -390,7 +396,7 @@ export function InviteDialog({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for friends"
+              placeholder={t("Search for friends")}
               className="h-10 rounded-xl pl-9.5 text-sm"
             />
           </label>
@@ -409,8 +415,8 @@ export function InviteDialog({
                 <PeoplePickerRowsSkeleton secondaryLine actionClassName="w-16" />
               </div>
             )}
-            errorMessage="Couldn't load friends."
-            emptyMessage={friendsQuery.totalFriends === 0 ? "You don't have any friends to invite yet." : "No friends to invite — everyone you know is already here."}
+            errorMessage={t("Couldn't load friends.")}
+            emptyMessage={friendsQuery.totalFriends === 0 ? t("You don't have any friends to invite yet.") : t("No friends to invite — everyone you know is already here.")}
             retrying={friendsQuery.isFetching}
             refreshFailed={friendsQuery.data !== undefined && friendsQuery.isError}
             onRetry={() => { void friendsQuery.refetch() }}
@@ -450,7 +456,7 @@ export function InviteDialog({
         >
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <Link2 aria-hidden className="size-3.5 shrink-0" />
-            <span>Or, send a server invite link to a friend</span>
+            <span>{t("Or, send a server invite link to a friend")}</span>
           </div>
           {resolveError && !token ? (
             <p className="mt-2 text-xs text-destructive">{resolveError}</p>
@@ -460,16 +466,16 @@ export function InviteDialog({
                 <Input
                   readOnly
                   value={token ? inviteUrl(token) : ""}
-                  placeholder={token ? "" : "Loading…"}
+                  placeholder={token ? "" : t("Loading…")}
                   className="h-9 font-mono text-xs"
                 />
                 <Button size="sm" onClick={copyLink} disabled={!token || isGeneratingCustom}>
-                  Copy
+                  {t("Copy")}
                 </Button>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span data-slot="invite-link-summary" suppressHydrationWarning>
-                  {activeInvite ? formatInviteLinkSummary(activeInvite) : "Loading link…"}
+                  {activeInvite ? formatInviteLinkSummary(activeInvite, Date.now(), locale) : t("Loading link…")}
                 </span>
                 <Button
                   type="button"
@@ -479,7 +485,7 @@ export function InviteDialog({
                   onClick={() => setEditingLink(!editingLink)}
                   className="-mr-1.5 gap-1 text-muted-foreground hover:text-foreground"
                 >
-                  <span>Edit link</span>
+                  <span>{t("Edit link")}</span>
                   <ChevronDown
                     aria-hidden
                     className={`size-3.5 transition-transform ${editingLink ? "rotate-0" : "-rotate-90"}`}
@@ -493,40 +499,40 @@ export function InviteDialog({
                 >
                   <div className="grid grid-cols-2 items-end gap-2 sm:flex">
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="text-xs text-muted-foreground">Expire after</div>
+                      <div className="text-xs text-muted-foreground">{t("Expire after")}</div>
                       <Select
                         value={expiryPreset}
                         onValueChange={(value) => { if (value) setExpiryPreset(value as InviteExpiryPreset) }}
                       >
-                        <SelectTrigger size="sm" aria-label="Expire after" className="min-h-9 w-full text-xs sm:min-h-7">
+                        <SelectTrigger size="sm" aria-label={t("Expire after")} className="min-h-9 w-full text-xs sm:min-h-7">
                           <SelectValue>
-                            {INVITE_EXPIRY_PRESETS.find((preset) => preset.value === expiryPreset)?.label}
+                            {label(INVITE_EXPIRY_PRESETS.find((preset) => preset.value === expiryPreset)?.label ?? "")}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent alignItemWithTrigger={false}>
                           {INVITE_EXPIRY_PRESETS.map((preset) => (
                             <SelectItem key={preset.value} value={preset.value} className="min-h-9 text-xs sm:min-h-7">
-                              {preset.label}
+                              {label(preset.label)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="text-xs text-muted-foreground">Max uses</div>
+                      <div className="text-xs text-muted-foreground">{t("Max uses")}</div>
                       <Select
                         value={maxUsesPreset}
                         onValueChange={(value) => { if (value) setMaxUsesPreset(value as InviteMaxUsesPreset) }}
                       >
-                        <SelectTrigger size="sm" aria-label="Max uses" className="min-h-9 w-full text-xs sm:min-h-7">
+                        <SelectTrigger size="sm" aria-label={t("Max uses")} className="min-h-9 w-full text-xs sm:min-h-7">
                           <SelectValue>
-                            {INVITE_MAX_USES_PRESETS.find((preset) => preset.value === maxUsesPreset)?.label}
+                            {label(INVITE_MAX_USES_PRESETS.find((preset) => preset.value === maxUsesPreset)?.label ?? "")}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent alignItemWithTrigger={false}>
                           {INVITE_MAX_USES_PRESETS.map((preset) => (
                             <SelectItem key={preset.value} value={preset.value} className="min-h-9 text-xs sm:min-h-7">
-                              {preset.label}
+                              {label(preset.label)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -543,10 +549,10 @@ export function InviteDialog({
                       {isGeneratingCustom ? (
                         <>
                           <Loader2 aria-hidden className="size-3.5 animate-spin" />
-                          <span>Generating…</span>
+                          <span>{t("Generating…")}</span>
                         </>
                       ) : (
-                        <span>Generate</span>
+                        <span>{t("Generate")}</span>
                       )}
                     </Button>
                   </div>

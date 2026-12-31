@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useMemo, useRef, useState, type RefObject } from "react"
 import type { MentionType } from "@alook/shared"
 import type { ComposerHandle, ComposerSendMeta } from "@/components/community/messages/composer/composer-types"
@@ -68,6 +70,7 @@ export function useDmMentionGroup({
   clearReplyTo: () => void
   navigateToDm: (href: string) => void
 }) {
+  const { t } = useLocale()
   const communityRuntime = useCommunityRuntime()
   const botsQuery = useBots({ enabled: false })
   const createGroupDm = useCreateGroupDm()
@@ -182,7 +185,7 @@ export function useDmMentionGroup({
         if (isAbortError(err)) {
           setPromptState((cur) => (cur?.id === promptId ? null : cur))
         } else {
-          const message = err instanceof Error && err.message ? err.message : "Couldn’t create group chat. Try again."
+          const message = err instanceof Error && err.message ? err.message : t("Couldn’t create group chat. Try again.")
           setPromptState((cur) => (cur?.id === promptId ? { ...cur, creating: false, error: message } : cur))
         }
       } finally {
@@ -190,6 +193,7 @@ export function useDmMentionGroup({
       }
     })()
   }, [
+    t,
     acceptDmMessage,
     activePrompt,
     captureActiveView,

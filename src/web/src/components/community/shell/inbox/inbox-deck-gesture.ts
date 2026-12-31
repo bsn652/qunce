@@ -1,3 +1,5 @@
+// Modified by Qunce for dynamic user interface messages.
+import { currentText } from "@/i18n/messages"
 import type { PointerEvent as ReactPointerEvent } from "react"
 import {
   hasHorizontalScrollableAncestor,
@@ -277,9 +279,9 @@ export function resolveDeckPeekMeta({
           ? "prev-2"
           : null
   const peekAriaLabel = slot === 1
-    ? `Next ${itemLabel}`
+    ? currentText("Next {item}", { item: itemLabel })
     : slot === -1
-      ? `Previous ${itemLabel}`
+      ? currentText("Previous {item}", { item: itemLabel })
       : `${itemLabel[0]!.toUpperCase()}${itemLabel.slice(1)} ${index + 1} of ${countedTotal}`
   return { isRearRim, isInteractivePeek, tailCount, hoverKey, peekAriaLabel }
 }

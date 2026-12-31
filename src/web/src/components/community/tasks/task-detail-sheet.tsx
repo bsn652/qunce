@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo } from "react"
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query"
@@ -80,6 +82,7 @@ export function TaskDetailSheet({
   onPreviewSend,
   onOpenChange,
 }: TaskDetailSheetProps) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const registry = useOptionalCommunityDbRegistry()
   const viewerId = useOptionalCurrentUserId()
@@ -363,14 +366,14 @@ export function TaskDetailSheet({
     <CommunitySheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Task"
+      title={t("Task")}
       embedded={embedded}
       bodyScrollable={false}
       bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden p-0"
     >
       {!previewData && detail.isError ? (
         <div className="flex flex-1 items-center justify-center px-4 py-12 text-xs text-muted-foreground">
-          Task unavailable or no longer accessible.
+          {t("Task unavailable or no longer accessible.")}
         </div>
       ) : task ? (
         <TaskDetailView
@@ -398,7 +401,7 @@ export function TaskDetailSheet({
           onOpenPage={uiHandlers.openPage}
         />
       ) : (
-        <SkeletonGroup role="status" aria-label="Loading task" aria-busy="true" className="flex flex-col gap-3 p-4">
+        <SkeletonGroup role="status" aria-label={t("Loading task")} aria-busy="true" className="flex flex-col gap-3 p-4">
           <Skeleton className="h-5 w-20 rounded-full" />
           <Skeleton className="h-5 w-3/4 rounded" />
           <Skeleton className="h-4 w-1/2 rounded opacity-70" />

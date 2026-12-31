@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { GENERIC_CONTENT_TYPES, MEDIA_EXTENSION_CONTENT_TYPES } from "@alook/shared"
 import type { AttachmentPreview } from "../models/message"
 import type { Attachment } from "../models/message"
@@ -330,7 +332,7 @@ export function resolveCodeFenceLanguage(rawLanguage?: string | null): ShikiLang
 export function formatCodeLanguageLabel(
   language: ShikiLanguage | null,
   rawLanguage?: string | null,
-  fallback = "Plain text",
+  fallback = currentText("Plain text"),
 ): string {
   if (language) return CODE_LANGUAGE_LABELS[language]
   const trimmed = rawLanguage?.trim()

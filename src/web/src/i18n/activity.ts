@@ -1,0 +1,25 @@
+// Qunce. Use named fields for translated interface messages.
+export const activityMessages = {
+  "DM": "私信",
+  "Stopping": "正在停止",
+  "Fresh chat requested": "已请求开启新对话",
+  "Started a fresh chat": "已开启新对话",
+  "default": "默认",
+  "Sender unavailable": "无法获取发件人",
+  "Mentioned by": "提及你的人",
+  "Woken by": "唤醒者",
+  "Trigger": "触发器",
+  "Sign-in expired — reconnect to resume": "登录已过期，请重新连接",
+  "Sign-in failed — update your connection details to reconnect": "登录失败，请更新连接信息后重试",
+  "Ignored · no @mention": "已忽略 · 未被提及",
+  "Skipped · didn't match filter": "已跳过 · 未匹配筛选条件",
+  "Grouped": "已合并",
+  "Filtered": "已筛选",
+  "Send failed": "发送失败",
+  "Reply failed": "回复失败",
+  "Replied": "已回复",
+  "Queued · offline": "已排队 · 设备离线",
+  "Skipped": "已跳过",
+  "You'll lose access until someone adds you back. Your bots here will leave too unless you allow them to stay without you in Server Settings → Bot privacy.": "退出后，需要其他成员重新邀请你才能访问。你的智能体也将一同退出，除非你在「服务器设置」的「智能体隐私」中允许它们留下。",
+  "Qunce Page": "群策页面"
+} as const

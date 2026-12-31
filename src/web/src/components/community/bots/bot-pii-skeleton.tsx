@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -9,15 +11,16 @@ import { HOME_TAB_COLUMN_CLASS } from "../home-tab-layout"
 export function BotPiiSkeleton({
   reserveBackSlot = false,
   includeHeader = true,
-  label = "Loading privacy",
+  label,
 }: {
   reserveBackSlot?: boolean
   includeHeader?: boolean
   label?: string
 } = {}) {
+  const { t } = useLocale()
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="flex min-h-0 flex-1 flex-col">
-      {includeHeader && <HomeMobileHeader title="Privacy" reserveBackSlot={reserveBackSlot} />}
+    <div role="status" aria-busy="true" aria-label={label ?? t("Loading privacy")} className="flex min-h-0 flex-1 flex-col">
+      {includeHeader && <HomeMobileHeader title={t("Privacy")} reserveBackSlot={reserveBackSlot} />}
       <ScrollArea className="min-h-0 flex-1" viewportClassName="min-h-0 flex-1 scroll-fade-y scroll-fade-4" contentClassName="flex min-h-full flex-col p-4 sm:p-8">
         <SkeletonGroup data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col gap-6 sm:gap-8`}>
           <Skeleton className="hidden h-7 w-24 rounded sm:block" />

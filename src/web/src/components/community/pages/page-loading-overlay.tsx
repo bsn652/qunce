@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useDesktopPaneItem } from "@/contexts/community/desktop-pane-context"
 import { AlookLoading } from "@/components/brand/alook-loading/alook-loading"
@@ -10,8 +12,9 @@ import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 
 export function PageLoadingOverlay({
-  title, label = "Opening page…", compact = false, testId, className,
+  title, label: status = "Opening page…", compact = false, testId, className,
 }: { title?: string; label?: string; compact?: boolean; testId?: string; className?: string }) {
+  const label = useLocale().label(status)
   return (
     <div role="status" aria-live="polite" aria-atomic="true" data-testid={testId} className={cn("flex flex-1 flex-col items-center justify-center bg-background px-6 text-center select-none", compact ? "gap-2 py-8" : "gap-3 py-12", className)}>
       <div aria-hidden="true" className={cn("flex items-center justify-center", compact ? "h-28 w-32" : "h-32 w-40 sm:h-36 sm:w-44")}>
@@ -28,10 +31,11 @@ export function PageLoadingOverlay({
 export function ArtifactWindowButtons({
   fullscreen, onToggleFullscreen, onClose, closeTooltip, compactClose = false,
 }: { fullscreen: boolean; onToggleFullscreen: () => void; onClose: () => void; closeTooltip: string; compactClose?: boolean }) {
+  const { t } = useLocale()
   const embedded = Boolean(useDesktopPaneItem())
   return (
     <>
-      <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.openArtifactFullscreen} tooltip={fullscreen ? "Exit full screen" : "Expand to full screen"} aria-pressed={fullscreen} onClick={onToggleFullscreen} className="hidden size-8 sm:inline-flex">
+      <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.openArtifactFullscreen} tooltip={fullscreen ? t("Exit full screen") : t("Expand to full screen")} aria-pressed={fullscreen} onClick={onToggleFullscreen} className="hidden size-8 sm:inline-flex">
         {fullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
       </IconButton>
       {!embedded && (
@@ -63,6 +67,7 @@ export function ArtifactErrorState({
   onRetry: () => void
   onClose?: () => void
 }) {
+  const { t } = useLocale()
   return (
     <div role="alert" data-testid={error.kind === "revoked" ? tid.openArtifactRevoked : tid.openArtifactStatus} className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center">
       <div className="flex flex-col items-center gap-3">
@@ -76,10 +81,10 @@ export function ArtifactErrorState({
         {error.retryable && (
           <Button type="button" variant="outline" data-testid={tid.openArtifactRetry} onClick={onRetry} className="gap-1.5">
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t("Retry")}</span>
           </Button>
         )}
-        {onClose ? <Button type="button" variant="outline" onClick={onClose}>Close</Button> : null}
+        {onClose ? <Button type="button" variant="outline" onClick={onClose}>{t("Close")}</Button> : null}
       </div>
     </div>
   )
@@ -88,12 +93,13 @@ export function ArtifactErrorState({
 export function ArtifactConflictBanner({
   message, saving, onReload, onOverwrite,
 }: { message: string; saving: boolean; onReload: () => void; onOverwrite: () => void }) {
+  const { t } = useLocale()
   return (
     <div role="alert" data-testid={tid.docConflictBanner} className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/70 px-4 py-2 text-xs">
       <p className="text-foreground">{message}</p>
       <div className="flex items-center gap-2">
-        <Button type="button" size="sm" variant="outline" disabled={saving} onClick={onReload} className="h-7 px-2.5 text-xs">Reload latest</Button>
-        <Button type="button" size="sm" variant="default" disabled={saving} onClick={onOverwrite} className="h-7 px-2.5 text-xs">Overwrite with mine</Button>
+        <Button type="button" size="sm" variant="outline" disabled={saving} onClick={onReload} className="h-7 px-2.5 text-xs">{t("Reload latest")}</Button>
+        <Button type="button" size="sm" variant="default" disabled={saving} onClick={onOverwrite} className="h-7 px-2.5 text-xs">{t("Overwrite with mine")}</Button>
       </div>
     </div>
   )

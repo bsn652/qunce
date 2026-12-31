@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useRef } from "react"
 import { EditorContent } from "@tiptap/react"
@@ -30,6 +32,7 @@ export function AlookDocEditor({
   getMarkdownRef?: React.RefObject<(() => string) | null>
   onSave: () => void
 }) {
+  const { t } = useLocale()
   const articleRef = useRef<HTMLDivElement>(null)
   const {
     editor,
@@ -62,8 +65,8 @@ export function AlookDocEditor({
               value={title}
               disabled={saving}
               data-testid={tid.docTitleInput}
-              aria-label="Document title"
-              placeholder="Untitled doc"
+              aria-label={t("Document title")}
+              placeholder={t("Untitled doc")}
               onChange={(event) => onTitleChange(event.target.value)}
               onKeyDown={(event) => {
                 if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
@@ -77,7 +80,7 @@ export function AlookDocEditor({
               className={styles.docTitleInput}
             />
             <p className={styles.byline}>
-              Type <code>/</code> to insert blocks · Press Ctrl/⌘+S to save
+              {t("Type")} <code>/</code> {t("to insert blocks · Press Ctrl/⌘+S to save")}
             </p>
           </div>
 
@@ -100,14 +103,14 @@ export function AlookDocEditor({
                     className="alook-touch-input h-6 w-44 max-sm:min-h-11 pointer-coarse:min-h-11 rounded bg-background px-2 text-xs text-foreground outline-none ring-1 ring-border focus:ring-ring"
                   />
                   <button type="submit" className={styles.bubbleButton}>
-                    Set
+                    {t("Set")}
                   </button>
                 </form>
               ) : (
                 <>
                   <button
                     type="button"
-                    aria-label="Bold"
+                    aria-label={t("Bold")}
                     data-active={editor.isActive("bold") ? "true" : "false"}
                     className={styles.bubbleButton}
                     onMouseDown={(e) => e.preventDefault()}
@@ -117,7 +120,7 @@ export function AlookDocEditor({
                   </button>
                   <button
                     type="button"
-                    aria-label="Italic"
+                    aria-label={t("Italic")}
                     data-active={editor.isActive("italic") ? "true" : "false"}
                     className={`${styles.bubbleButton} italic`}
                     onMouseDown={(e) => e.preventDefault()}
@@ -127,7 +130,7 @@ export function AlookDocEditor({
                   </button>
                   <button
                     type="button"
-                    aria-label="Strikethrough"
+                    aria-label={t("Strikethrough")}
                     data-active={editor.isActive("strike") ? "true" : "false"}
                     className={`${styles.bubbleButton} line-through`}
                     onMouseDown={(e) => e.preventDefault()}
@@ -137,7 +140,7 @@ export function AlookDocEditor({
                   </button>
                   <button
                     type="button"
-                    aria-label="Inline code"
+                    aria-label={t("Inline code")}
                     data-active={editor.isActive("code") ? "true" : "false"}
                     className={`${styles.bubbleButton} font-mono`}
                     onMouseDown={(e) => e.preventDefault()}
@@ -147,7 +150,7 @@ export function AlookDocEditor({
                   </button>
                   <button
                     type="button"
-                    aria-label="Link"
+                    aria-label={t("Link")}
                     data-active={editor.isActive("link") ? "true" : "false"}
                     className={styles.bubbleButton}
                     onMouseDown={(e) => e.preventDefault()}
@@ -157,7 +160,7 @@ export function AlookDocEditor({
                       setLinkDraftOpen(true)
                     }}
                   >
-                    Link
+                    {t("Link")}
                   </button>
                 </>
               )}
@@ -171,7 +174,7 @@ export function AlookDocEditor({
           {editor && slash && filteredSlash.length > 0 && (
             <div
               role="listbox"
-              aria-label="Insert block"
+              aria-label={t("Insert block")}
               className={`${styles.slashMenu} absolute z-30`}
               style={{ top: slash.top, left: Math.min(slash.left, 240) }}
             >

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { UserPlus } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
@@ -22,6 +24,7 @@ export function ChannelAddMembersDialog({
   onInviteToServer?: () => void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const addableQuery = useAddableMembers(serverId, channelId)
   const hiddenBotIds = useHiddenOwnBotIds(serverId)
   const { members: addable } = addableQuery
@@ -39,14 +42,14 @@ export function ChannelAddMembersDialog({
 
   return (
     <AddMembersDialog
-      title={`Add members to /${channelName}`}
-      subtitle="Added members can see and post in this channel."
+      title={t("Add members to /{name}", { name: channelName })}
+      subtitle={t("Added members can see and post in this channel.")}
       candidates={candidates}
       hiddenBotIds={hiddenBotIds.size > 0 ? hiddenBotIds : undefined}
       emptyDescription={
         onInviteToServer
-          ? "Invite teammates or add a bot to this server first, then bring them into this channel."
-          : "All members of this server are already in this channel."
+          ? t("Invite teammates or add a bot to this server first, then bring them into this channel.")
+          : t("All members of this server are already in this channel.")
       }
       emptyAction={
         onInviteToServer ? (
@@ -58,7 +61,7 @@ export function ChannelAddMembersDialog({
             onClick={onInviteToServer}
           >
             <UserPlus aria-hidden="true" className="size-4" />
-            Invite to server
+            {t("Invite to server")}
           </Button>
         ) : undefined
       }

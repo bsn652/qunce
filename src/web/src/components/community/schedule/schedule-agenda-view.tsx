@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, type ReactNode } from "react"
 import { CalendarDays, Check } from "@/components/icons/lucide"
@@ -168,6 +170,7 @@ export function ScheduleAgendaView({
   motionStyles?: ScheduleAgendaMotionStyles
 }) {
   const now = useMemo(() => new Date(), [])
+  const { locale } = useLocale()
   const groups = useMemo(() => groupOccurrencesByDay(occurrences), [occurrences])
   const rangeMotionClass = direction > 0
     ? motionStyles?.slideFromRight
@@ -202,7 +205,7 @@ export function ScheduleAgendaView({
           className={cn("flex flex-col gap-8 pt-2 pb-6", rangeMotionClass)}
         >
           {groups.map((group) => {
-            const heading = formatAgendaDayLabel(group.date, now)
+            const heading = formatAgendaDayLabel(group.date, now, locale)
             return (
               <section
                 key={group.dayKey}

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Check, Copy } from "@/components/icons/lucide";
 import { IconButton } from "./icon-button"
@@ -11,6 +13,7 @@ export function PromptCopyPreview({ value, label, onCopy, onManualCopy, copied =
   copied?: boolean
   testId?: string
 }) {
+  const { t } = useLocale()
   const displayed = value.replace(/\n+/g, " ")
   return <div className="relative rounded-lg border border-input bg-muted/30 p-3 pr-14 focus-within:ring-2 focus-within:ring-ring/50">
     <p role="textbox" aria-readonly="true" aria-multiline="true" aria-label={label} tabIndex={0} data-testid={testId} className="line-clamp-2 overflow-hidden break-all text-sm leading-relaxed outline-none select-text" onCopy={(event) => {
@@ -31,6 +34,6 @@ export function PromptCopyPreview({ value, label, onCopy, onManualCopy, copied =
         selection?.addRange(range)
       }
     }}>{displayed}</p>
-    <IconButton type="button" variant="ghost" size="icon" tooltip={copied ? "Prompt copied" : "Copy prompt"} aria-label="Copy prompt" className="absolute top-2 right-2 size-11" onClick={onCopy}>{copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}</IconButton>
+    <IconButton type="button" variant="ghost" size="icon" tooltip={copied ? t("Prompt copied") : t("Copy prompt")} aria-label={t("Copy prompt")} className="absolute top-2 right-2 size-11" onClick={onCopy}>{copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}</IconButton>
   </div>
 }

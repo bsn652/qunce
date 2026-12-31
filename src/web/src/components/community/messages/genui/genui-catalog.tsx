@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { createElement, Fragment, type ReactNode } from "react"
 import { AlertTriangle, CheckCircle2, ChevronRight, Info, OctagonAlert } from "lucide-react"
@@ -109,10 +112,11 @@ function resolveGap(raw: unknown, fallback: string): { className?: string; style
     : { className: GAP_CLS[asString(raw, fallback)] ?? GAP_CLS[fallback] }
 }
 
-function ProgressBar({ value, max = 100, tone = "primary", label = "Progress" }: { value: number; max?: number; tone?: string; label?: string }) {
+function ProgressBar({ value, max = 100, tone = "primary", label }: { value: number; max?: number; tone?: string; label?: string }) {
+  const { t } = useLocale()
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0
   return (
-    <div role="progressbar" aria-label={label || "Progress"} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={max} className="h-2 w-full overflow-hidden rounded-full bg-muted">
+    <div role="progressbar" aria-label={label || t("Progress")} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={max} className="h-2 w-full overflow-hidden rounded-full bg-muted">
       <div className={cn("h-full rounded-full", BAR_TONE_CLS[tone] ?? BAR_TONE_CLS.primary)} style={{ width: `${pct}%` }} />
     </div>
   )
@@ -235,12 +239,12 @@ export function renderGenUiNode(
         <div key={key} className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-3 sm:p-3.5 text-card-foreground">
           {label && <span className="truncate text-xs font-medium text-muted-foreground">{label}</span>}
           <span className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-foreground">{value}</span>
-          {props.progress !== undefined && props.progress !== null && <div className="mt-1"><ProgressBar value={asNumber(props.progress, 0)} max={asNumber(props.max, 100)} tone={asString(props.tone, "primary")} label={label || "Progress"} /></div>}
+          {props.progress !== undefined && props.progress !== null && <div className="mt-1"><ProgressBar value={asNumber(props.progress, 0)} max={asNumber(props.max, 100)} tone={asString(props.tone, "primary")} label={label} /></div>}
           {caption && <span className="text-xs text-muted-foreground">{caption}</span>}
         </div>
       )
     }
-    case "Progress": return <ProgressBar key={key} value={asNumber(props.value, 0)} max={asNumber(props.max, 100)} tone={asString(props.tone, "primary")} label={asString(props.label, "Progress")} />
+    case "Progress": return <ProgressBar key={key} value={asNumber(props.value, 0)} max={asNumber(props.max, 100)} tone={asString(props.tone, "primary")} label={asString(props.label, "")} />
     case "Alert": {
       const tone = asString(props.tone, "info"), title = asString(props.title)
       return (
@@ -259,7 +263,7 @@ export function renderGenUiNode(
         <details key={key} open={Boolean(props.defaultOpen)} className="group/details rounded-xl border border-border bg-card px-3.5 py-2.5">
           <summary className="flex min-h-11 sm:min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-open/details:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
-            <span>{asString(props.title, "Details")}</span>
+            <span>{asString(props.title, currentText("Details"))}</span>
           </summary>
           <div className="mt-2.5 flex min-w-0 flex-col gap-2 text-sm">{renderKids()}</div>
         </details>
@@ -350,7 +354,7 @@ export function renderGenUiNode(
         <div key={key} className="flex min-w-0 flex-col gap-1.5">
           {label && <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-medium text-foreground">{label}</span><span className="font-mono text-xs font-semibold tabular-nums text-foreground">{value.toLocaleString()}{unit}</span></div>}
           <Slider value={value} min={min} max={max} step={step} disabled={Boolean(props.disabled)} onValueChange={(next) => { const n = Array.isArray(next) ? Number(next[0]) : Number(next); if (Number.isFinite(n)) onChange?.(n) }}>
-            <SliderControl><SliderTrack><SliderRange /></SliderTrack><SliderThumb aria-label={label || "Slider"} /></SliderControl>
+            <SliderControl><SliderTrack><SliderRange /></SliderTrack><SliderThumb aria-label={label || currentText("Slider")} /></SliderControl>
           </Slider>
         </div>
       )
@@ -373,7 +377,7 @@ export function renderGenUiNode(
       const tabEls = isSeg ? [] : flattenElements(children).filter((el) => el.tag === "Tab")
       const items: Array<{ value: string; label: string; children?: unknown[] }> = isSeg
         ? normalizeOptions(props.options)
-        : tabEls.map((tab, idx) => ({ value: asString(tab.props.value ?? tab.props.label, `tab-${idx}`), label: asString(tab.props.label ?? tab.props.value, `Tab ${idx + 1}`), children: tab.children }))
+        : tabEls.map((tab, idx) => ({ value: asString(tab.props.value ?? tab.props.label, `tab-${idx}`), label: asString(tab.props.label ?? tab.props.value, currentText("Tab {index}", { index: idx + 1 })), children: tab.children }))
       const firstVal = items[0]?.value ?? ""
       const isControlled = isSeg || (props.value !== undefined && props.value !== null)
       return (
@@ -394,7 +398,7 @@ export function renderGenUiNode(
       )
     }
     case "Select": {
-      const label = asString(props.label), options = normalizeOptions(props.options), value = asString(props.value, options[0]?.value ?? ""), placeholder = asString(props.placeholder, "Select…")
+      const label = asString(props.label), options = normalizeOptions(props.options), value = asString(props.value, options[0]?.value ?? ""), placeholder = asString(props.placeholder, currentText("Select…"))
       return (
         <FieldShell key={key} label={label}>
           <Select value={value} disabled={Boolean(props.disabled)} onValueChange={strHandler(props.onChange)}>
@@ -410,11 +414,11 @@ export function renderGenUiNode(
       const onChange = typeof props.onChange === "function" ? (props.onChange as (v: string) => void) : undefined
       return (
         <FieldShell key={key} label={label}>
-          <Input type={type} value={asString(props.value)} placeholder={placeholder} disabled={Boolean(props.disabled)} aria-label={label || placeholder || "Input"} onChange={(e) => onChange?.(e.target.value)} className="min-w-0 max-sm:h-10" />
+          <Input type={type} value={asString(props.value)} placeholder={placeholder} disabled={Boolean(props.disabled)} aria-label={label || placeholder || currentText("Input")} onChange={(e) => onChange?.(e.target.value)} className="min-w-0 max-sm:h-10" />
         </FieldShell>
       )
     }
     default:
-      return <div key={key} role="alert" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">Part of this interactive card couldn’t be shown.</div>
+      return <div key={key} role="alert" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">{currentText("Part of this interactive card couldn’t be shown.")}</div>
   }
 }

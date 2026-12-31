@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCommunityRouter } from "@/contexts/community/module-route"
 import { useUiHandlers } from "@/stores/community"
@@ -40,6 +42,7 @@ export function CommunityInviteCard({
   token: string
   perspective: MessagePerspective
 }) {
+  const { t } = useLocale()
   const router = useCommunityRouter()
   const client = useQueryClient()
   const view = useCommunityViewSource("invite-card:" + token)
@@ -102,7 +105,7 @@ export function CommunityInviteCard({
     try {
       const result = await joinServer.mutateAsync({ inviteCode: token })
       assert()
-      toast("Joined server")
+      toast(t("Joined server"))
       router.push(`/c/channels/${result.serverId}`)
     } catch (err) {
       try { assert() } catch { return }
@@ -149,8 +152,8 @@ export function CommunityInviteCard({
         data-testid={tid.inviteCard(token)}
         data-perspective={perspective}
       >
-        <span>{rejected ? "This invite has expired or is no longer valid." : "Couldn't load invite."}</span>
-        {!rejected && <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => { void query.refetch() }}>{query.isFetching ? "Retrying…" : "Retry"}</Button>}
+        <span>{rejected ? t("This invite has expired or is no longer valid.") : t("Couldn't load invite.")}</span>
+        {!rejected && <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => { void query.refetch() }}>{query.isFetching ? t("Retrying…") : t("Retry")}</Button>}
       </div>
     )
   }
@@ -175,9 +178,9 @@ export function CommunityInviteCard({
         </div>
         <div className="truncate font-medium">{data.serverName}</div>
         <div className="truncate text-xs text-muted-foreground">
-          {data.memberCount} {data.memberCount === 1 ? "member" : "members"}
+          {data.memberCount} {data.memberCount === 1 ? t("member") : t("members")}
         </div>
-        {isError && <div className="text-xs text-muted-foreground">{rejected ? "This invite has expired or is no longer valid." : "Couldn't refresh invite."}</div>}
+        {isError && <div className="text-xs text-muted-foreground">{rejected ? t("This invite has expired or is no longer valid.") : t("Couldn't refresh invite.")}</div>}
       </div>
       {presentation.action === "open" && alreadyMemberServerId ? (
         <Button
@@ -188,7 +191,7 @@ export function CommunityInviteCard({
             router.push(`/c/channels/${alreadyMemberServerId}`)
           }}
         >
-          Go to Server
+          {t("Go to Server")}
         </Button>
       ) : presentation.action === "join" ? (
         <Button
@@ -197,10 +200,10 @@ export function CommunityInviteCard({
           onClick={onJoin}
           disabled={!currentInfo || joinServer.isPending}
         >
-          {joinServer.isPending ? "Joining…" : "Join"}
+          {joinServer.isPending ? t("Joining…") : t("Join")}
         </Button>
       ) : null}
-      {isError && <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => { void query.refetch() }}>{query.isFetching ? "Retrying…" : "Retry"}</Button>}
+      {isError && <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => { void query.refetch() }}>{query.isFetching ? t("Retrying…") : t("Retry")}</Button>}
     </div>
   )
 }

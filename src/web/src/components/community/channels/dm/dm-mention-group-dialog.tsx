@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { LoaderCircle } from "@/components/icons/lucide"
 import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
@@ -29,6 +31,7 @@ export function DmMentionGroupDialog({
   onDismiss: () => void
   onMute: () => void
 }) {
+  const { t } = useLocale()
   const visibleMembers = members.slice(0, MAX_VISIBLE_AVATARS)
   const overflowCount = Math.max(0, members.length - MAX_VISIBLE_AVATARS)
 
@@ -53,10 +56,10 @@ export function DmMentionGroupDialog({
 
           <DialogHeader className="items-center gap-1.5 text-center">
             <DialogTitle className="font-heading text-lg font-bold leading-snug tracking-tight text-foreground text-balance">
-              Start a group chat?
+              {t("Start a group chat?")}
             </DialogTitle>
             <DialogDescription className="max-w-[30ch] text-sm leading-relaxed text-muted-foreground text-balance">
-              Create a group with {formatProposedGroupNames(members)}, and send your message there?
+              {t("Create a group with")} {formatProposedGroupNames(members)}{t(", and send your message there?")}
             </DialogDescription>
           </DialogHeader>
 
@@ -78,7 +81,7 @@ export function DmMentionGroupDialog({
               onClick={onDismiss}
               className="h-11 w-full border-foreground/15 bg-background/95 hover:bg-card dark:border-foreground/20 dark:bg-foreground/10 dark:hover:bg-foreground/15 sm:h-10"
             >
-              Send here
+              {t("Send here")}
             </Button>
             <Button
               type="button"
@@ -93,9 +96,9 @@ export function DmMentionGroupDialog({
               {pending ? (
                 <>
                   <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
-                  <span>Creating…</span>
+                  <span>{t("Creating…")}</span>
                 </>
-              ) : <span>Start group</span>}
+              ) : <span>{t("Start group")}</span>}
             </Button>
           </div>
 
@@ -108,7 +111,7 @@ export function DmMentionGroupDialog({
             onClick={onMute}
             className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground sm:h-7"
           >
-            Always send here
+            {t("Always send here")}
           </Button>
         </div>
       </DialogContent>

@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual navigation and calendar regression coverage.
+import { LanguageProvider } from "@/i18n/locale"
 import { useState, type ComponentProps } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { tid } from "@/lib/community/testids"
@@ -177,6 +179,17 @@ function Harness({
 }
 
 describe("ScheduleWorkspace", () => {
+  it("uses Chinese labels in both navigation trays and the date picker", async () => {
+    const user = setupUser()
+    const view = render(<LanguageProvider><Harness initialView="week" /></LanguageProvider>)
+    expect(view.getAllByRole("button", { name: "上一周" }).length).toBeGreaterThan(0)
+    expect(view.getAllByRole("button", { name: "下一周" }).length).toBeGreaterThan(0)
+    expect(view.container.querySelector('[aria-label="Previous week"], [aria-label="Next week"]')).toBeNull()
+    await user.click(view.getByRole("button", { name: /跳转到日期/ }))
+    expect(view.getByRole("button", { name: "前往下个月" })).toBeInTheDocument()
+    expect(view.getByRole("button", { name: "前往上个月" })).toBeInTheDocument()
+  })
+
   it("switches between Week and Agenda views without offering Month", async () => {
     const user = setupUser()
     const view = render(<Harness initialView="week" />)

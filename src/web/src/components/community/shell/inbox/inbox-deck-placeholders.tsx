@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -65,10 +67,11 @@ const DEFAULT_HEADER_TRAILING = (
 )
 
 export function InboxUnreadsSkeleton({ showComposer = true }: { showComposer?: boolean }) {
+  const { t } = useLocale()
   return (
     <div
       role="status"
-      aria-label="Loading unread channels"
+      aria-label={t("Loading unread channels")}
       data-fanned="true"
       data-fan-depth="2"
       className={cn(styles.deckRoot, "pointer-events-none relative flex min-h-0 flex-col overflow-visible")}

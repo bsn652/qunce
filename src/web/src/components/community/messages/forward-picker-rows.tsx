@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   Check,
@@ -158,13 +160,14 @@ export function QuickPickRow({
   disabled?: boolean
   onSelect: (target: ForwardTarget) => void
 }) {
+  const { t } = useLocale()
   const readOnly = !target.canWrite
   const disabled = readOnly || forceDisabled
   const isServerTarget = target.kind === "channel" || target.kind === "thread"
   const metaLabel = isServerTarget
     ? target.subtitle ?? target.serverName
     : target.kind === "group_dm"
-      ? `Group · ${target.subtitle ?? "Group chat"}`
+      ? t("Group · {name}", { name: target.subtitle ?? t("Group chat") })
       : target.subtitle ?? "Direct message"
 
   return (
@@ -212,7 +215,7 @@ export function QuickPickRow({
 
       {readOnly ? (
         <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-          {target.readOnlyReason ?? "Read-only"}
+          {target.readOnlyReason ?? t("Read-only")}
         </Badge>
       ) : multiSelect ? (
         <MultiSelectCheckbox selected={selected} />
@@ -318,6 +321,7 @@ export function ChannelPickerRow({
   testId?: string
   onSelect: (target: ForwardTarget) => void
 }) {
+  const { t } = useLocale()
   const readOnly = !target.canWrite
   const disabled = readOnly || forceDisabled
 
@@ -345,7 +349,7 @@ export function ChannelPickerRow({
       </span>
       {readOnly ? (
         <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-          {target.readOnlyReason ?? "Read-only"}
+          {target.readOnlyReason ?? t("Read-only")}
         </Badge>
       ) : multiSelect ? (
         <MultiSelectCheckbox selected={selected} />
@@ -388,6 +392,7 @@ export function ThreadPickerRow({
   testId?: string
   onSelect: (target: ForwardTarget) => void
 }) {
+  const { t } = useLocale()
   const readOnly = !target.canWrite
   const disabled = readOnly || forceDisabled
   const isPinned = Boolean(target.pinnedAt)
@@ -416,13 +421,13 @@ export function ThreadPickerRow({
         </span>
         {isPinned && (
           <Pin
-            aria-label="Pinned"
+            aria-label={t("Pinned")}
             className="size-3 shrink-0 text-primary/80"
           />
         )}
         {readOnly ? (
           <Badge variant="secondary" className="h-4.5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-            {target.readOnlyReason ?? "Read-only"}
+            {target.readOnlyReason ?? t("Read-only")}
           </Badge>
         ) : multiSelect ? (
           <MultiSelectCheckbox selected={selected} />

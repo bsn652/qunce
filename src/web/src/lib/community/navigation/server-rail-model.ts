@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { MAX_SERVER_RAIL_FOLDERS, serverRailTopOrder, type ServerRailCommand, type ServerRailEntry } from "@alook/shared"
 import type { CommunityFolder } from "@/lib/community/models/navigation"
 
@@ -230,7 +232,7 @@ export function railOperationAvailability(state: RailState, source: RailEntity |
 }
 export function railMoveAnnouncement(instruction: RailInstruction, names: { servers: ReadonlyMap<string, string>; folders: ReadonlyMap<string, string> }): string {
   const source = instruction.source.kind === "server" ? names.servers.get(instruction.source.id) ?? "Server" : names.folders.get(instruction.source.id) ?? "Group"
-  if (instruction.operation === "append") return `${source} moved to the end of ${instruction.target.kind === "root" ? "the server list" : names.folders.get(instruction.target.id) ?? "group"}`
+  if (instruction.operation === "append") return `${source} moved to the end of ${instruction.target.kind === "root" ? currentText("the server list") : names.folders.get(instruction.target.id) ?? "group"}`
   const target = instruction.target.kind === "server" ? names.servers.get(instruction.target.id) ?? "server" : names.folders.get(instruction.target.id) ?? "group"
   return instruction.operation === "combine" ? `${source} moved into ${target}` : `${source} moved ${instruction.operation === "reorder-before" ? "before" : "after"} ${target}`
 }

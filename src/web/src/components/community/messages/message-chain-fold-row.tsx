@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo, useMemo } from "react"
 import { ChevronDown } from "@/components/icons/lucide"
@@ -65,12 +67,13 @@ function ChainRootReplyHeader({
   gutterWidth: number
   onJumpTo?: (id: string) => void
 }) {
+  const { t } = useLocale()
   const profile = useCanonicalCommunityIdentity(replyTo.authorId)
   const authorName = (replyTo.authorId ? profile?.name : undefined) ?? replyTo.authorName
   const avatarLabel = (replyTo.authorId ? profile?.avatar : undefined) ?? replyTo.authorAvatar ?? avatarInitial(authorName)
   const interactive = Boolean(onJumpTo && !replyTo.deleted)
   const body = replyTo.deleted ? (
-    <span className="truncate italic text-muted-foreground">Original message was deleted</span>
+    <span className="truncate italic text-muted-foreground">{t("Original message was deleted")}</span>
   ) : (
     <>
       <span aria-hidden="true" className="inline-flex shrink-0">
@@ -90,7 +93,7 @@ function ChainRootReplyHeader({
         <button
           type="button"
           data-slot="message-chain-reply-quote"
-          aria-label={`Show original message: @${authorName} ${replyTo.text}`}
+          aria-label={t("Show original message: @{name} {text}", { name: authorName, text: replyTo.text })}
           onClick={() => onJumpTo?.(replyTo.id)}
           className={cn(
             rowClass,
@@ -126,6 +129,7 @@ function FoldedAttachmentsShelf({
   onPreviewImage?: (image: ImagePreview) => void
   onPreviewAttachment?: (attachment: FileAttachment) => void
 }) {
+  const { t } = useLocale()
   const { images, files } = useMemo(() => {
     const imgs: FoldImageEntry[] = []
     const fls: FoldFileEntry[] = []
@@ -217,7 +221,7 @@ function FoldedAttachmentsShelf({
                   "sm:before:hidden",
                 )}
               >
-                +{hiddenFileCount} more {hiddenFileCount === 1 ? "file" : "files"}
+                +{hiddenFileCount} {t("more")} {hiddenFileCount === 1 ? t("file") : t("files")}
               </button>
             ) : null}
           </div>
@@ -348,9 +352,10 @@ export const MessageChainFoldRow = memo(function MessageChainFoldRow({
   onPreviewImage,
   onPreviewAttachment,
 }: MessageChainFoldRowProps) {
+  const { t } = useLocale()
   const primaryLabel = expanded
-    ? (count === 1 ? "Hide 1 message" : `Hide ${count} messages`)
-    : (count === 1 ? "1 hidden message" : `${count} hidden messages`)
+    ? (count === 1 ? "Hide 1 message" : t("Hide {count} messages", { count }))
+    : (count === 1 ? "1 hidden message" : t("{count} hidden messages", { count }))
   const gutterWidth = avatarSize > 0 ? avatarSize + 8 : 0
   const connectorLeft = avatarSize > 0 ? Math.floor(avatarSize / 2) - 1 : 0
   const hasReplyHeader = Boolean(replyTo)

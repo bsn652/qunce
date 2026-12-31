@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useId } from "react"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
@@ -56,6 +58,7 @@ export function CreateChannelDialog({
     defaultNotificationLevel?: ChannelDefaultNotificationLevel | null
   }) => void
 }) {
+  const { t } = useLocale()
   const editing = !!initial
   const initialType: ChannelType = initial?.type ?? "text"
   const initialName = initial?.name ?? ""
@@ -83,8 +86,8 @@ export function CreateChannelDialog({
       || (canEditDefaultNotificationLevel && defaultNotificationLevel !== initialDefaultNotif)
 
   const options: { value: ChannelType; label: string; desc: string }[] = [
-    { value: "text", label: "Text", desc: "Send messages, images, emoji, and opinions" },
-    { value: "forum", label: "Forum", desc: "Create a space for organized discussions" },
+    { value: "text", label: t("Text"), desc: t("Send messages, images, emoji, and opinions") },
+    { value: "forum", label: t("Forum"), desc: t("Create a space for organized discussions") },
   ]
   const selectedBotPermissionOption =
     CHANNEL_BOT_PERMISSION_OPTIONS.find((o) => o.value === botDefaultPermission) ?? CHANNEL_BOT_PERMISSION_OPTIONS[0]!
@@ -94,12 +97,12 @@ export function CreateChannelDialog({
   const showBotPermissionTightenHelp =
     editing && initialBotDefaultPermission === "write" && botDefaultPermission !== "write"
   const advancedSummary = [
-    canEditPostingPolicy && postingPolicy === "admins_only" ? "Read-only" : null,
+    canEditPostingPolicy && postingPolicy === "admins_only" ? t("Read-only") : null,
     canEditBotDefaultPermission && botDefaultPermission !== "write"
-      ? `Bots: ${selectedBotPermissionOption.label}`
+      ? t("Bots: {permission}", { permission: selectedBotPermissionOption.label })
       : null,
     canEditDefaultNotificationLevel && defaultNotificationLevel !== null
-      ? `Notifications: ${selectedDefaultNotifOption.shortLabel}`
+      ? t("Notifications: {mode}", { mode: selectedDefaultNotifOption.shortLabel })
       : null,
   ].filter(Boolean).join(" · ")
 
@@ -125,16 +128,16 @@ export function CreateChannelDialog({
               <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-sm font-medium text-foreground">Read-only</div>
+                  <div className="text-sm font-medium text-foreground">{t("Read-only")}</div>
                   <Switch
                     data-testid={tid.channelReadOnlySwitch}
-                    aria-label="Read-only channel"
+                    aria-label={t("Read-only channel")}
                     checked={postingPolicy === "admins_only"}
                     onCheckedChange={(checked) => setPostingPolicy(checked ? "admins_only" : "everyone")}
                   />
                 </div>
                 <p className="text-xs leading-snug text-muted-foreground">
-                  Only admins and allowed posters can post
+                  {t("Only admins and allowed posters can post")}
                 </p>
               </div>
             </div>
@@ -145,7 +148,7 @@ export function CreateChannelDialog({
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <div id="channel-bot-permission-label" className="min-w-0 truncate text-sm font-medium text-foreground">
-                    Bot permissions
+                    {t("Bot permissions")}
                   </div>
                   <div className="ml-auto flex shrink-0 items-center gap-1">
                     {showBotPermissionTightenHelp && (
@@ -154,7 +157,7 @@ export function CreateChannelDialog({
                           openOnHover
                           delay={150}
                           data-testid={tid.channelBotPermissionHelp}
-                          aria-label="Bot permissions info"
+                          aria-label={t("Bot permissions info")}
                           className={cn(
                             buttonVariants({ variant: "ghost", size: "icon-xs" }),
                             "text-muted-foreground hover:text-foreground",
@@ -172,8 +175,7 @@ export function CreateChannelDialog({
                             data-testid={tid.channelBotPermissionTightenNote}
                             className="text-muted-foreground"
                           >
-                            Bots owned by admins keep read &amp; write access. Other bots without custom channel
-                            permissions follow this new default.
+                            {t("Bots owned by admins keep read & write access. Other bots without custom channel permissions follow this new default.")}
                           </p>
                         </PopoverContent>
                       </Popover>
@@ -216,7 +218,7 @@ export function CreateChannelDialog({
               <Bell className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <div id="channel-default-notif-label" className="min-w-0 truncate text-sm font-medium text-foreground">Default notifications</div>
+                  <div id="channel-default-notif-label" className="min-w-0 truncate text-sm font-medium text-foreground">{t("Default notifications")}</div>
                   <Select items={defaultNotifOptions} value={defaultNotifValue} onValueChange={(v) => { if (v) setDefaultNotificationLevel(fromChannelDefaultNotificationSelectValue(v)) }}>
                     <SelectTrigger aria-labelledby="channel-default-notif-label" data-testid={tid.channelDefaultNotifSelect} size="sm" className="shrink-0 bg-background">
                       <SelectValue>{selectedDefaultNotifOption.shortLabel}</SelectValue>
@@ -239,11 +241,11 @@ export function CreateChannelDialog({
     <CreateDialogShell
       dirty={dirty}
       onClose={onClose}
-      title={`${editing ? "Edit channel" : "New channel"}${category ? ` in ${category}` : ""}`}
+      title={`${editing ? t("Edit channel") : t("New channel")}${category ? ` in ${category}` : ""}`}
       footer={(requestClose) => (
         <>
-          <Button variant="ghost" size="sm" onClick={requestClose}>Cancel</Button>
-          <Button size="sm" data-testid={tid.createChannelSubmit} onClick={submit} disabled={!namePreview.slug || (editing && !dirty)}>{editing ? "Save" : "Create Channel"}</Button>
+          <Button variant="ghost" size="sm" onClick={requestClose}>{t("Cancel")}</Button>
+          <Button size="sm" data-testid={tid.createChannelSubmit} onClick={submit} disabled={!namePreview.slug || (editing && !dirty)}>{editing ? t("Save") : t("Create Channel")}</Button>
         </>
       )}
     >
@@ -256,9 +258,9 @@ export function CreateChannelDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={onEnterSubmit(submit)}
-                placeholder="new-channel"
+                placeholder={t("new-channel")}
                 autoFocus
-                aria-label="Channel name"
+                aria-label={t("Channel name")}
                 className={[
                   "w-full rounded-none border-0 border-b border-transparent bg-transparent p-0",
                   "text-3xl font-medium leading-tight tracking-tight shadow-none outline-none",
@@ -268,14 +270,14 @@ export function CreateChannelDialog({
               />
             </div>
             <div className="mt-1 pl-8">
-              <SlugHint {...namePreview} />
+              <SlugHint t={t} {...namePreview} />
             </div>
           </div>
           {/* Channel type = secondary: quiet vertical list, selected row tinted + check. */}
           {!editing && (
             <div>
-              <div className="mb-1 text-xs text-muted-foreground">Type</div>
-              <RadioGroup value={type} onValueChange={(value) => setType(value as ChannelType)} aria-label="Channel type" className="gap-1">
+              <div className="mb-1 text-xs text-muted-foreground">{t("Type")}</div>
+              <RadioGroup value={type} onValueChange={(value) => setType(value as ChannelType)} aria-label={t("Channel type")} className="gap-1">
                 {options.map((o) => (
                   <FieldLabel
                     key={o.value}
@@ -315,7 +317,7 @@ export function CreateChannelDialog({
                       )}
                       aria-hidden="true"
                     />
-                    <span>Advanced</span>
+                    <span>{t("Advanced")}</span>
                   </span>
                   {!advancedOpen && advancedSummary && (
                     <span className="min-w-0 truncate font-normal text-foreground/80">

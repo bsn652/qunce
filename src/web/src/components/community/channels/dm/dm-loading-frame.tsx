@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { DmHeaderSkeleton } from "./dm-header"
 import { MessageList } from "@/components/community/messages/list/message-list"
@@ -9,10 +11,11 @@ import {
 } from "@/components/community/messages/composer/conversation-footer-shell"
 
 export function DmLoadingFrame({ reserveBackSlot = true }: { reserveBackSlot?: boolean }) {
+  const { t } = useLocale()
   return (
     <>
       <DmHeaderSkeleton onBack={reserveBackSlot ? () => {} : undefined} />
-      <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col" aria-busy="true" aria-label="Loading direct message">
+      <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col" aria-busy="true" aria-label={t("Loading direct message")}>
         <ConversationFooterSlotProvider reserveAccessorySlot>
           <div
             data-slot="community-message-list-clip"

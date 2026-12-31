@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -56,6 +58,7 @@ export function BotActivityModal({
   onOpenChange: (open: boolean) => void
   onOpenChangeComplete: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   // "Live" here means the bot's daemon is currently connected (its WS
   // presence). A viewer with a broken WS wouldn't receive events either, but
   // the daemon-side signal is what determines whether new rows are actually
@@ -169,7 +172,7 @@ export function BotActivityModal({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={onOpenChangeComplete}
-      title={bot?.name ?? "Bot"}
+      title={bot?.name ?? t("Bot")}
       headerLeading={(
         <AgentAvatar name={bot?.name ?? ""} avatarUrl={bot?.image ?? null} seed={bot?.id} size={32} />
       )}
@@ -182,24 +185,24 @@ export function BotActivityModal({
             ].join(" ")}
             aria-hidden
           />
-          <span>{online ? "Live" : "Offline"}</span>
+          <span>{online ? t("Live") : t("Offline")}</span>
           <span aria-hidden className="text-muted-foreground/40">·</span>
-          <span>Activity log</span>
+          <span>{t("Activity log")}</span>
         </span>
       )}
       headerSubbar={allChronological.length > 0 ? (
         <div
           role="group"
-          aria-label="Filter activity events"
+          aria-label={t("Filter activity events")}
           data-slot="bot-activity-filter"
           className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/60 bg-background px-4 py-2"
         >
           {(
             [
-              { id: "all", label: "All" },
-              { id: "errors", label: errorCount > 0 ? `Errors ${errorCount}` : "Errors" },
-              { id: "tools", label: "Tools" },
-              { id: "lifecycle", label: "Starts & changes" },
+              { id: "all", label: t("All") },
+              { id: "errors", label: errorCount > 0 ? t("Errors {count}", { count: errorCount }) : t("Errors") },
+              { id: "tools", label: t("Tools") },
+              { id: "lifecycle", label: t("Starts & changes") },
             ] as const
           ).map((option) => (
             <button
@@ -223,7 +226,7 @@ export function BotActivityModal({
           disabled={isFetching}
           className="min-h-11 rounded-md px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-8"
         >
-          Load older activity
+          {t("Load older activity")}
         </Button>
       ) : undefined}
       contentTestId={tid.botActivityModal}
@@ -235,19 +238,19 @@ export function BotActivityModal({
         <SkeletonRows />
       ) : isError && allChronological.length === 0 ? (
         <div className="flex h-full flex-col">
-          <ConversationResolutionErrorFrame as="div" title="Could not load activity." source="bot_activity" error={activityError} retrying={isFetching} onRetry={() => { void refetch() }} />
+          <ConversationResolutionErrorFrame as="div" title={t("Could not load activity.")} source="bot_activity" error={activityError} retrying={isFetching} onRetry={() => { void refetch() }} />
         </div>
       ) : allChronological.length === 0 ? (
         <div className="flex h-full flex-col">
           <EmptyState
             icon={Activity}
-            label="No activity yet"
-            description="Once this bot runs a task, you'll see its steps here in real time."
+            label={t("No activity yet")}
+            description={t("Once this bot runs a task, you'll see its steps here in real time.")}
           />
         </div>
       ) : chronological.length === 0 ? (
         <div className="flex h-48 flex-col items-center justify-center px-6 text-center text-sm text-muted-foreground">
-          No matching events in loaded history.
+          {t("No matching events in loaded history.")}
         </div>
       ) : (
         <VirtualRows

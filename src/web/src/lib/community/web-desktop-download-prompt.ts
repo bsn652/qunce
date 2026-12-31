@@ -1,3 +1,4 @@
+// Modified by Qunce for bilingual local use.
 import { useSyncExternalStore } from "react"
 import {
   readNavigationMemory,
@@ -12,7 +13,7 @@ export function webDesktopDownloadPromptDismissedKey(accountId: string): string 
 }
 
 export function isWebDesktopDownloadPromptDismissed(accountId: string): boolean {
-  if (!accountId) return true
+  if (!accountId || process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1") return true
   return readNavigationMemory(webDesktopDownloadPromptDismissedKey(accountId)) === "1"
 }
 

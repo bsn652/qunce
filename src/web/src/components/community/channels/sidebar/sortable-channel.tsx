@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { memo, useCallback, useState } from "react"
 import { ForumPostCount } from "../forum/forum-post-count"
 import { ChannelRowFollowingBots } from "../channel-following-bots"
@@ -65,6 +67,7 @@ export const SortableChannel = memo(function SortableChannel({
   onManageMembers?: (channel: NavigationChannel) => void
   canReorder?: boolean
 }) {
+  const { t } = useLocale()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [menuActivated, setMenuActivated] = useState(false)
   const {
@@ -165,14 +168,14 @@ export const SortableChannel = memo(function SortableChannel({
             render={
               <span
                 data-testid={tid.channelRowBotNone(ch.id)}
-                aria-label="Bot permissions: No access"
+                aria-label={t("Bot permissions: No access")}
                 className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground/75"
               />
             }
           >
             <BotOff className="size-3.5" />
           </TooltipTrigger>
-          <TooltipContent>Bot permissions: No access</TooltipContent>
+          <TooltipContent>{t("Bot permissions: No access")}</TooltipContent>
         </Tooltip>
       ) : null}
       {isMuted ? (
@@ -205,15 +208,15 @@ export const SortableChannel = memo(function SortableChannel({
               {(onEdit || onManageMembers || canDelete) && <ContextMenuSeparator />}
             </>
           )}
-          {onEdit && <ContextMenuItem onClick={() => onEdit(ch, categoryId)}><Pencil className="size-4" /> Edit channel</ContextMenuItem>}
-          {onManageMembers && <ContextMenuItem onClick={() => onManageMembers(ch)}><Users className="size-4" /> Manage members</ContextMenuItem>}
+          {onEdit && <ContextMenuItem onClick={() => onEdit(ch, categoryId)}><Pencil className="size-4" /> {t("Edit channel")}</ContextMenuItem>}
+          {onManageMembers && <ContextMenuItem onClick={() => onManageMembers(ch)}><Users className="size-4" /> {t("Manage members")}</ContextMenuItem>}
           {canDelete && (
             <>
               {onEdit && <ContextMenuSeparator />}
               <ContextMenuItem
                 onClick={triggerDelete}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
-              ><Trash2 className="size-4" /> Delete channel</ContextMenuItem>
+              ><Trash2 className="size-4" /> {t("Delete channel")}</ContextMenuItem>
             </>
           )}
         </ContextMenuContent>}
@@ -232,9 +235,9 @@ export const SortableChannel = memo(function SortableChannel({
         <ConfirmDialog
           open={confirmingDelete}
           onOpenChange={setConfirmingDelete}
-          title={`Delete /${ch.name}?`}
-          description="This channel and its message history will be removed for everyone. This can't be undone."
-          confirmLabel="Delete channel"
+          title={t("Delete /{name}?", { name: ch.name })}
+          description={t("This channel and its message history will be removed for everyone. This can't be undone.")}
+          confirmLabel={t("Delete channel")}
           onConfirm={() => { setConfirmingDelete(false); onDelete(ch.id) }}
         />
       )}

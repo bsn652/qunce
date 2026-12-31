@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual notification controls.
 "use client";
+
+import { useLocale } from "@/i18n/locale";
 
 import { Toaster } from "sonner";
 import { useTheme } from "next-themes";
@@ -15,6 +18,7 @@ import { useThemePack } from "@/lib/theme/theme-context";
 import { useEnsureThemePack } from "@/hooks/use-theme-pack-assets";
 
 export function ToasterProvider() {
+  const { t, locale } = useLocale();
   const { resolvedTheme } = useTheme();
   const { activePackId, effectiveMode } = useThemePack();
   const isMobile = useIsMobile();
@@ -29,6 +33,8 @@ export function ToasterProvider() {
       data-tn-mode={effectiveMode}
     >
       <Toaster
+        customAriaLabel={locale === "zh-CN" ? t("Notification area") : undefined}
+        toastOptions={{ closeButtonAriaLabel: t("Dismiss notification") }}
         theme={(resolvedTheme as "light" | "dark") ?? "system"}
         closeButton
         position={isMobile ? "top-center" : "bottom-right"}

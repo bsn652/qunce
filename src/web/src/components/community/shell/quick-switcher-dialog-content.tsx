@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   useCallback,
@@ -128,6 +130,7 @@ function QuickSwitcherLeading({ item, active }: { item: QuickSwitcherItem; activ
 }
 
 function QuickSwitcherRowMeta({ item }: { item: QuickSwitcherItem }) {
+  const { t } = useLocale()
   if (item.kind === "channel" || item.kind === "forum" || item.kind === "thread") {
     const context = item.parentChannelName && item.subtitle
       ? `${item.subtitle} › ${item.parentChannelName}`
@@ -150,18 +153,18 @@ function QuickSwitcherRowMeta({ item }: { item: QuickSwitcherItem }) {
     )
   }
   if (item.kind === "dm") {
-    return <span className="truncate text-xs text-muted-foreground">Direct message</span>
+    return <span className="truncate text-xs text-muted-foreground">{t("Direct message")}</span>
   }
   if (item.kind === "group_dm") {
     const label = item.memberCount && item.memberCount > 0
-      ? `Group · ${item.memberCount} members`
+      ? t("Group · {count} members", { count: item.memberCount })
       : "Group chat"
     return <span className="truncate text-xs text-muted-foreground">{label}</span>
   }
   if (item.kind === "server") {
-    return <span className="truncate text-xs text-muted-foreground">Server</span>
+    return <span className="truncate text-xs text-muted-foreground">{t("Server")}</span>
   }
-  return <span className="truncate text-xs text-muted-foreground">{item.subtitle ?? "Home"}</span>
+  return <span className="truncate text-xs text-muted-foreground">{item.subtitle ?? t("Home")}</span>
 }
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -229,6 +232,7 @@ function QuickSwitcherPaletteBody({
   onSelect: (item: QuickSwitcherItem) => void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const [query, setQuery] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
   const [inputFocused, setInputFocused] = useState(true)
@@ -292,7 +296,7 @@ function QuickSwitcherPaletteBody({
 
   return (
     <>
-      <DialogTitle className="sr-only">Quick Switcher</DialogTitle>
+      <DialogTitle className="sr-only">{t("Quick Switcher")}</DialogTitle>
       <div className="shrink-0 px-3.5 pt-3.5 pb-2">
         <div
           data-slot="quick-switcher-search-well"
@@ -311,11 +315,11 @@ function QuickSwitcherPaletteBody({
             type="text"
             autoFocus
             role="combobox"
-            aria-label="Jump to server, channel, or conversation"
+            aria-label={t("Jump to server, channel, or conversation")}
             aria-expanded="true"
             aria-controls="quick-switcher-listbox"
             aria-activedescendant={activeItem ? `quick-switcher-opt-${activeItem.id}` : undefined}
-            placeholder="Jump to server, channel, thread, @user…"
+            placeholder={t("Jump to server, channel, thread, @user…")}
             value={query}
             onFocus={() => {
               setInputFocused(true)
@@ -362,7 +366,7 @@ function QuickSwitcherPaletteBody({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                tooltip="Clear search"
+                tooltip={t("Clear search")}
                 onClick={() => {
                   setQuery("")
                   setActiveIndex(0)
@@ -378,7 +382,7 @@ function QuickSwitcherPaletteBody({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Quick Switcher"
+              aria-label={t("Close Quick Switcher")}
               className={cn(
                 styles.keycap,
                 styles.keycapButton,
@@ -386,7 +390,7 @@ function QuickSwitcherPaletteBody({
                 "shrink-0 outline-none",
               )}
             >
-              ESC
+              {t("ESC")}
             </button>
           )}
         </div>
@@ -430,24 +434,24 @@ function QuickSwitcherPaletteBody({
             {flatResults.length === 0 ? (
               asyncStatus?.loading ? (
                 <div role="status" aria-busy="true" data-slot="quick-switcher-loading" className={cn("px-6 py-10 text-center", styles.sectionEnter)}>
-                  <p className="text-sm font-medium text-foreground">Loading results…</p>
-                  <p className="mt-2 text-xs text-muted-foreground">Fetching channels, direct messages, and threads.</p>
+                  <p className="text-sm font-medium text-foreground">{t("Loading results…")}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{t("Fetching channels, direct messages, and threads.")}</p>
                 </div>
               ) : asyncStatus?.error ? (
                 <div role="alert" data-slot="quick-switcher-error" className={cn("flex flex-col items-center gap-3 px-6 py-10 text-center", styles.sectionEnter)}>
-                  <p className="text-sm font-medium text-foreground">Couldn&apos;t load all results</p>
-                  <p className="text-xs text-muted-foreground">Some channels, direct messages, or threads failed to load.</p>
+                  <p className="text-sm font-medium text-foreground">{t("Couldn't load all results")}</p>
+                  <p className="text-xs text-muted-foreground">{t("Some channels, direct messages, or threads failed to load.")}</p>
                   {asyncStatus.onRetry && (
                     <Button type="button" variant="outline" size="sm" disabled={asyncStatus.retrying} onClick={asyncStatus.onRetry}>
-                      {asyncStatus.retrying ? "Retrying…" : "Retry"}
+                      {asyncStatus.retrying ? t("Retrying…") : t("Retry")}
                     </Button>
                   )}
                 </div>
               ) : (
                 <div className={cn("px-6 py-10 text-center", styles.sectionEnter)}>
-                  <p className="text-sm font-medium text-foreground">No matches</p>
+                  <p className="text-sm font-medium text-foreground">{t("No matches")}</p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    No servers, channels, threads, or handles match “{query.trim()}”.
+                    {t("No servers, channels, threads, or handles match “")}{query.trim()}”.
                   </p>
                 </div>
               )
@@ -456,7 +460,7 @@ function QuickSwitcherPaletteBody({
                 ref={listboxRef}
                 id="quick-switcher-listbox"
                 role="listbox"
-                aria-label="Quick Switcher results"
+                aria-label={t("Quick Switcher results")}
                 className="relative flex w-full min-w-0 flex-col gap-0.5 px-2.5 pt-1 pb-2.5"
               >
                 <div
@@ -519,9 +523,9 @@ function QuickSwitcherPaletteBody({
             )}
             {flatResults.length > 0 && asyncStatus?.error && asyncStatus.onRetry && (
               <div role="alert" data-slot="quick-switcher-partial-error" className="mx-2.5 mb-2.5 flex items-center justify-between gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                <span>Some channels, DMs, or threads couldn&apos;t load</span>
+                <span>{t("Some channels, DMs, or threads couldn't load")}</span>
                 <Button type="button" variant="ghost" size="sm" disabled={asyncStatus.retrying} className="min-h-11 px-2 text-xs text-destructive hover:bg-destructive/12 hover:text-destructive sm:h-7 sm:min-h-0" onClick={asyncStatus.onRetry}>
-                  {asyncStatus.retrying ? "Retrying…" : "Retry"}
+                  {asyncStatus.retrying ? t("Retrying…") : t("Retry")}
                 </Button>
               </div>
             )}
@@ -543,7 +547,7 @@ function QuickSwitcherPaletteBody({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className={cn(styles.keycap, styles.keycapButton)}>/</span>
-            <span>Channels</span>
+            <span>{t("Channels")}</span>
           </button>
           <button
             type="button"
@@ -551,18 +555,18 @@ function QuickSwitcherPaletteBody({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className={cn(styles.keycap, styles.keycapButton)}>@</span>
-            <span>People</span>
+            <span>{t("People")}</span>
           </button>
         </div>
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <kbd className={styles.keycap}>↑</kbd>
             <kbd className={styles.keycap}>↓</kbd>
-            <span className="ml-0.5">Move</span>
+            <span className="ml-0.5">{t("Move")}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <kbd className={styles.keycap}>↵</kbd>
-            <span>Jump</span>
+            <span>{t("Jump")}</span>
           </span>
         </div>
       </div>
@@ -804,6 +808,7 @@ export function QuickSwitcherDialogContent({
   onOpenChangeComplete: (nextOpen: boolean) => void
   openInNewTab?: boolean
 }) {
+  const { t } = useLocale()
   const existingQueryClient = useContext(QueryClientContext)
   const [fallbackQueryClient] = useState(() => (existingQueryClient ? null : new QueryClient({ defaultOptions: { queries: { retry: false } } })))
   const body = (
@@ -841,7 +846,7 @@ export function QuickSwitcherDialogContent({
           <>
             <div className="flex shrink-0 flex-col items-center gap-2.5 select-none">
               <AlookLogoMark className="size-11" aria-hidden="true" />
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground" style={{ fontFamily: "var(--font-brand)" }}>New tab</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground" style={{ fontFamily: "var(--font-brand)" }}>{t("New tab")}</h2>
             </div>
             <div data-slot="new-tab-surface" className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl">
               {wrappedBody}

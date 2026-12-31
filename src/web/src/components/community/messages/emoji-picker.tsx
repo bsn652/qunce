@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
 import type { ReactNode, ReactElement } from "react"
@@ -41,14 +43,15 @@ export function EmojiPickerPopover(props: {
 }
 
 function EmojiPickerSkeleton() {
+  const { t } = useLocale()
   return (
     <div
       role="status"
-      aria-label="Loading emoji"
+      aria-label={t("Loading emoji")}
       aria-busy="true"
       className="w-80 rounded-xl border border-border bg-popover p-3 shadow-(--e2)"
     >
-      <span className="sr-only">Loading emoji…</span>
+      <span className="sr-only">{t("Loading emoji…")}</span>
       <div aria-hidden="true" className="space-y-3">
         <Skeleton className="h-9 w-full rounded-lg" />
         <div className="flex items-center justify-between gap-1.5 px-1">

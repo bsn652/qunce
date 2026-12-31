@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
@@ -27,9 +29,10 @@ function AppSurface({ className, ...props }: React.ComponentProps<"main">) {
 }
 
 function AppRail({ className, ...props }: React.ComponentProps<"nav">) {
+  const { t } = useLocale()
   return (
     <nav
-      aria-label="Navigation"
+      aria-label={t("Navigation")}
       className={cn(
         "flex h-full w-14 flex-col items-center pt-1 pb-2 gap-1",
         className,

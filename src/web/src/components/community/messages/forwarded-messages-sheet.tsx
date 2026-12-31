@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo, useState } from "react"
 import { Forward } from "lucide-react"
@@ -84,6 +86,7 @@ export function ForwardedMessagesSheet({
   onPreviewAttachment?: (attachment: FileAttachment) => void
   onOpenPage?: (page: AlookPageOpenTarget) => void
 }) {
+  const { t } = useLocale()
   const [lastTarget, setLastTarget] = useState<ForwardedMessagesPreviewTarget | null>(target)
   if (target && target !== lastTarget) {
     setLastTarget(target)
@@ -132,11 +135,11 @@ export function ForwardedMessagesSheet({
     const text = row ? (selectedText ?? row.content ?? "") : ""
     if (text) {
       void copyTextWithFeedback(text, {
-        onSuccess: () => toast("Copied to clipboard"),
-        onError: () => toast.error("Couldn't copy to clipboard"),
+        onSuccess: () => toast(t("Copied to clipboard")),
+        onError: () => toast.error(t("Couldn't copy to clipboard")),
       })
     }
-  }, [rows])
+  }, [t, rows])
 
   const handlePreviewImage = useCallback((image: ImagePreview) => {
     onPreviewImage?.(withImageGallery(image, rows))
@@ -144,7 +147,7 @@ export function ForwardedMessagesSheet({
 
   const card = activeTarget?.card
   const isBundle = (card?.items.length ?? 0) > 1
-  const countText = isBundle ? `${card?.items.length ?? 0} messages` : "1 message"
+  const countText = isBundle ? `${card?.items.length ?? 0} messages` : t("1 message")
 
   return (
     <CommunitySheet embedded={embedded}
@@ -156,7 +159,7 @@ export function ForwardedMessagesSheet({
         <span className="flex w-full min-w-0 items-center gap-2">
           <Forward className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 truncate">
-            {isBundle ? "Forwarded messages" : "Forwarded message"}
+            {isBundle ? t("Forwarded messages") : t("Forwarded message")}
           </span>
         </span>
       }

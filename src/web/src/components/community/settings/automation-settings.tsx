@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale, type Translator } from "@/i18n/locale"
 
 import type { CSSProperties } from "react"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
@@ -74,10 +76,10 @@ const permissionColors: Record<"Read" | "Write", CSSProperties & { "--forum-tag-
 const control = "h-11 sm:h-8"
 const selectControl = "data-[size=default]:h-11 sm:data-[size=default]:h-8"
 
-function expiryLabel(code: AutomationAccessCode) {
-  if (!code.expiresAt) return "Never expires"
+function expiryLabel(code: AutomationAccessCode, t: Translator, locale: string) {
+  if (!code.expiresAt) return t("Never expires")
   const time = new Date(code.expiresAt)
-  return `${time.getTime() <= Date.now() ? "Expired" : "Expires"} ${time.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`
+  return `${time.getTime() <= Date.now() ? t("Expired") : t("Expires")} ${time.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}`
 }
 
 type DraftPolicy = { enabled: boolean; limit: string; period: AutomationPermissionPolicy["period"] }
@@ -91,6 +93,7 @@ export function AutomationCodeForm({ code, pending, onCancel, onSave }: {
   onCancel: () => void
   onSave: (data: AutomationAccessCodeCreate, renew: boolean) => Promise<void>
 }) {
+  const { t, label: localize, locale } = useLocale()
   const isOnboarding = code?.purpose === "onboarding"
   const initialPolicies = permissionOptions.map(({ permission }) => {
     const existing = code?.permissions.find((policy) => policy.permission === permission)
@@ -127,32 +130,32 @@ export function AutomationCodeForm({ code, pending, onCancel, onSave }: {
         name, expiresIn: expiry === "keep" ? "24h" : expiry,
         permissions: policies.flatMap((policy, index) => policy.enabled ? [{ permission: permissionOptions[index].permission, limit: Number(policy.limit), period: policy.period }] : []),
       })
-      if (!parsed.success) { if (parsed.error.issues.some((issue) => issue.path.includes("limit"))) setAdvanced(true); setError(`Enter a name, select at least one permission, and use a whole-number limit from 1–${AUTOMATION_PERMISSION_LIMITS.hour} per hour or 1–${AUTOMATION_PERMISSION_LIMITS.day.toLocaleString("en-US")} per day.`); return }
+      if (!parsed.success) { if (parsed.error.issues.some((issue) => issue.path.includes("limit"))) setAdvanced(true); setError(t("Enter a name, select at least one permission, and use a whole-number limit from 1–{hour} per hour or 1–{day} per day.", { hour: AUTOMATION_PERMISSION_LIMITS.hour, day: AUTOMATION_PERMISSION_LIMITS.day.toLocaleString(locale) })); return }
       try { await onSave(parsed.data, expiry !== "keep") } catch (cause) {
-        if (!isAbortError(cause)) setError(getErrorMessage(cause, "Could not save this access code. Try again."))
+        if (!isAbortError(cause)) setError(getErrorMessage(cause, t("Could not save this access code. Try again."), locale))
       }
     }}>
-      <h2 className="text-base font-medium">{code ? "Edit access code" : "Create access code"}</h2>
+      <h2 className="text-base font-medium">{code ? t("Edit access code") : t("Create access code")}</h2>
       <div className="space-y-4">
         <div className="space-y-2">
-          <label htmlFor="automation-name" className="text-sm font-medium">Name</label>
-          <Input id="automation-name" data-testid={tid.automationName} className={control} value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required autoComplete="off" placeholder="e.g. Project setup" disabled={pending} />
+          <label htmlFor="automation-name" className="text-sm font-medium">{t("Name")}</label>
+          <Input id="automation-name" data-testid={tid.automationName} className={control} value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required autoComplete="off" placeholder={t("e.g. Project setup")} disabled={pending} />
         </div>
         <div className="space-y-2">
-          <label id="automation-expiry-label" className="text-sm font-medium">{code ? "Expiration" : "Expires in"}</label>
+          <label id="automation-expiry-label" className="text-sm font-medium">{code ? t("Expiration") : t("Expires in")}</label>
           <Select value={expiry} onValueChange={(value) => { if (value) setExpiry(value) }} disabled={pending}>
-            <SelectTrigger aria-labelledby="automation-expiry-label" data-testid={tid.automationExpiry} className={`${selectControl} w-full`}><SelectValue>{expiry === "keep" ? "Keep current expiration" : expiryOptions.find(([value]) => value === expiry)?.[1]}</SelectValue></SelectTrigger>
-            <SelectContent>{code ? <SelectItem value="keep" className="min-h-11 sm:min-h-8">Keep current expiration</SelectItem> : null}{expiryOptions.map(([value, label]) => <SelectItem key={value} value={value} className="min-h-11 sm:min-h-8">{label}</SelectItem>)}</SelectContent>
+            <SelectTrigger aria-labelledby="automation-expiry-label" data-testid={tid.automationExpiry} className={`${selectControl} w-full`}><SelectValue>{expiry === "keep" ? t("Keep current expiration") : localize(expiryOptions.find(([value]) => value === expiry)?.[1] ?? "")}</SelectValue></SelectTrigger>
+            <SelectContent>{code ? <SelectItem value="keep" className="min-h-11 sm:min-h-8">{t("Keep current expiration")}</SelectItem> : null}{expiryOptions.map(([value, label]) => <SelectItem key={value} value={value} className="min-h-11 sm:min-h-8">{localize(label)}</SelectItem>)}</SelectContent>
           </Select>
-          {code ? <p className="text-xs leading-5 text-muted-foreground">{expiry === "keep" ? expiryLabel(code) : "The new expiration starts when you save."}</p> : null}
+          {code ? <p className="text-xs leading-5 text-muted-foreground">{expiry === "keep" ? expiryLabel(code, t, locale) : t("The new expiration starts when you save.")}</p> : null}
         </div>
       </div>
       <fieldset className="space-y-4" disabled={pending}>
-        <legend className="mb-2 text-sm font-medium">Permissions</legend>
-        <p className="text-sm text-muted-foreground">Choose what this code can do. Each permission has its own request limit.</p>
+        <legend className="mb-2 text-sm font-medium">{t("Permissions")}</legend>
+        <p className="text-sm text-muted-foreground">{t("Choose what this code can do. Each permission has its own request limit.")}</p>
         {(["Read", "Write"] as const).map((group) => <fieldset key={group} className="space-y-2">
           <legend className="mb-2 text-xs font-medium text-muted-foreground">
-            {group === "Read" ? "View only (Read)" : "Take actions (Write)"}
+            {group === "Read" ? t("View only (Read)") : t("Take actions (Write)")}
           </legend>
           {permissionOptions.map(({ permission, label, group: permissionGroup, description }, index) => {
           if (permissionGroup !== group) return null
@@ -174,41 +177,40 @@ export function AutomationCodeForm({ code, pending, onCancel, onSave }: {
                 disabled={pending || blockedByOnboarding}
                 aria-describedby={descId}
               />
-              {label}
+              {localize(label)}
             </label>
-            {detail ? <p id={descId} className="pl-10 text-xs leading-5 text-muted-foreground">{detail}</p> : null}
+            {detail ? <p id={descId} className="pl-10 text-xs leading-5 text-muted-foreground">{localize(detail)}</p> : null}
           </div>
         })}
         </fieldset>)}
       </fieldset>
       <section className="space-y-4">
         <Button type="button" variant="ghost" className={`${control} -ml-2 justify-start gap-2 px-2`} aria-expanded={advanced} aria-controls="automation-rate-limits" onClick={() => setAdvanced(!advanced)} disabled={pending}>
-          <ChevronDown className={`size-4 transition-transform ${advanced ? "rotate-180" : ""}`} />Advanced
+          <ChevronDown className={`size-4 transition-transform ${advanced ? "rotate-180" : ""}`} />{t("Advanced")}
         </Button>
         {advanced ? <fieldset id="automation-rate-limits" className="space-y-4" disabled={pending}>
-          <legend className="mb-2 text-sm font-medium">Request limits</legend>
+          <legend className="mb-2 text-sm font-medium">{t("Request limits")}</legend>
           <p className="text-xs leading-5 text-muted-foreground">
-            Cap how often a script can run each action (default {AUTOMATION_PERMISSION_LIMITS.hour}/hour). Full app access
-            permissions use fixed per-minute limits.
+            {t("Cap how often a script can run each action (default")} {AUTOMATION_PERMISSION_LIMITS.hour}{t("/hour). Full app access permissions use fixed per-minute limits.")}
           </p>
           {permissionOptions.map(({ permission, label, fixedPerMinute }, index) => {
             const policy = policies[index]
             if (!policy.enabled) return null
             if (fixedPerMinute !== undefined) {
               return <div key={permission} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <span className="min-w-0 flex-1 text-sm">{label}</span>
+                <span className="min-w-0 flex-1 text-sm">{localize(label)}</span>
                 <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                  {`Fixed ${fixedPerMinute}/min`}
+                  {t("Fixed {count}/min", { count: fixedPerMinute })}
                 </span>
               </div>
             }
             return <div key={permission} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
-              <span className="min-w-0 flex-1 text-sm">{label}</span>
+              <span className="min-w-0 flex-1 text-sm">{localize(label)}</span>
               <div className="flex shrink-0 items-center gap-2">
-                <Input type="number" aria-label={`${label} request limit`} className={`${control} w-24 font-mono tabular-nums`} min={1} max={AUTOMATION_PERMISSION_LIMITS[policy.period]} step={1} required value={policy.limit} onChange={(event) => updatePolicy(index, { limit: event.target.value })} />
+                <Input type="number" aria-label={t("{name} request limit", { name: localize(label) })} className={`${control} w-24 font-mono tabular-nums`} min={1} max={AUTOMATION_PERMISSION_LIMITS[policy.period]} step={1} required value={policy.limit} onChange={(event) => updatePolicy(index, { limit: event.target.value })} />
                 <Select value={policy.period} onValueChange={(value) => { if (value) updatePolicy(index, { period: value }) }} disabled={pending}>
-                  <SelectTrigger className={selectControl} aria-label={`${label} limit period`}><SelectValue>{policy.period === "hour" ? "per hour" : "per day"}</SelectValue></SelectTrigger>
-                  <SelectContent><SelectItem value="hour" className="min-h-11 sm:min-h-8">per hour</SelectItem><SelectItem value="day" className="min-h-11 sm:min-h-8">per day</SelectItem></SelectContent>
+                  <SelectTrigger className={selectControl} aria-label={t("{name} limit period", { name: localize(label) })}><SelectValue>{policy.period === "hour" ? t("per hour") : t("per day")}</SelectValue></SelectTrigger>
+                  <SelectContent><SelectItem value="hour" className="min-h-11 sm:min-h-8">{t("per hour")}</SelectItem><SelectItem value="day" className="min-h-11 sm:min-h-8">{t("per day")}</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
@@ -217,21 +219,22 @@ export function AutomationCodeForm({ code, pending, onCancel, onSave }: {
       </section>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" className={control} onClick={onCancel} disabled={pending}>Cancel</Button>
-        <Button type="submit" className={control} data-testid={tid.automationSave} disabled={pending || !dirty}>{pending ? "Saving…" : code ? "Save changes" : "Create access code"}</Button>
+        <Button type="button" variant="ghost" className={control} onClick={onCancel} disabled={pending}>{t("Cancel")}</Button>
+        <Button type="submit" className={control} data-testid={tid.automationSave} disabled={pending || !dirty}>{pending ? t("Saving…") : code ? t("Save changes") : t("Create access code")}</Button>
       </div>
     </form>
   )
 }
 
 function CreatedCode({ result, onDone }: { result: AutomationAccessCodeCreateResponse; onDone: () => void }) {
+  const { t } = useLocale()
   const [copyState, setCopyState] = useAtom(useCreateAtom<"idle" | "copied" | "error">("idle"))
   const [confirmDone, setConfirmDone] = useAtom(useCreateAtom(false))
   const source = useCommunityViewSource("automation-secret")
   return <section className="space-y-8">
     <div className="space-y-2">
-      <h2 className="text-base font-medium">Access code created</h2>
-      <p className="text-sm leading-6 text-muted-foreground">Copy this code now. You cannot view it again after leaving this screen.</p>
+      <h2 className="text-base font-medium">{t("Access code created")}</h2>
+      <p className="text-sm leading-6 text-muted-foreground">{t("Copy this code now. You cannot view it again after leaving this screen.")}</p>
     </div>
     <div className="space-y-2">
       <label htmlFor="automation-secret" className="block wrap-break-word text-sm font-medium">{result.accessCode.name}</label>
@@ -254,16 +257,17 @@ function CreatedCode({ result, onDone }: { result: AutomationAccessCodeCreateRes
               }
             }
           }
-        }}><Copy className="size-4" />{copyState === "copied" ? "Copied" : "Copy code"}</Button>
-        <span role="status" className="text-xs text-muted-foreground">{copyState === "error" ? "Copy failed. Select the code and copy it manually." : copyState === "copied" ? "Code copied" : ""}</span>
+        }}><Copy className="size-4" />{copyState === "copied" ? t("Copied") : t("Copy code")}</Button>
+        <span role="status" className="text-xs text-muted-foreground">{copyState === "error" ? t("Copy failed. Select the code and copy it manually.") : copyState === "copied" ? t("Code copied") : ""}</span>
       </div>
     </div>
-    <div className="flex justify-end"><Button variant="outline" className={control} onClick={() => setConfirmDone(true)}>Done</Button></div>
-    <ConfirmDialog open={confirmDone} onOpenChange={setConfirmDone} title="Have you saved your access code?" description="You cannot view this code again after leaving this screen." confirmLabel="I've saved it" confirmVariant="default" onConfirm={onDone} />
+    <div className="flex justify-end"><Button variant="outline" className={control} onClick={() => setConfirmDone(true)}>{t("Done")}</Button></div>
+    <ConfirmDialog open={confirmDone} onOpenChange={setConfirmDone} title={t("Have you saved your access code?")} description={t("You cannot view this code again after leaving this screen.")} confirmLabel={t("I've saved it")} confirmVariant="default" onConfirm={onDone} />
   </section>
 }
 
 export function AutomationSettings({ userId }: { userId: string }) {
+  const { t, label: localize, locale } = useLocale()
   const { list, isCurrentRead, execute, pending } = useAutomation(userId)
   const [editing, setEditing] = useAtom(useCreateAtom<AutomationAccessCode | "new" | null>(null))
   const [created, setCreated] = useAtom(useCreateAtom<AutomationAccessCodeCreateResponse | null>(null))
@@ -279,46 +283,46 @@ export function AutomationSettings({ userId }: { userId: string }) {
     ) : <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h2 className="text-base font-medium text-foreground">Access codes</h2>
+          <h2 className="text-base font-medium text-foreground">{t("Access codes")}</h2>
           <p className="max-w-prose text-sm text-muted-foreground">
-            Use access codes when you want external apps or scripts to read or send things in your Alook account.
+            {t("Use access codes when you want external apps or scripts to read or send things in your Alook account.")}
           </p>
         </div>
-        <Button variant="outline" className={`${control} shrink-0`} data-testid={tid.automationCreate} onClick={() => { setError(null); setEditing("new") }}>Create access code</Button>
+        <Button variant="outline" className={`${control} shrink-0`} data-testid={tid.automationCreate} onClick={() => { setError(null); setEditing("new") }}>{t("Create access code")}</Button>
       </div>
-      {list.isError ? <ConversationResolutionErrorFrame as="div" title="Could not load access codes." source="automation_codes" error={list.error} retrying={list.isFetching} onRetry={() => { void list.refetch() }} /> : null}
-      {list.isPending && !list.data ? <div aria-label="Loading access codes" role="status" className="space-y-4">{[0, 1].map((i) => <div key={i} className="space-y-2 py-4"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-64 max-w-full" /><Skeleton className="h-4 w-48" /></div>)}</div>
+      {list.isError ? <ConversationResolutionErrorFrame as="div" title={t("Could not load access codes.")} source="automation_codes" error={list.error} retrying={list.isFetching} onRetry={() => { void list.refetch() }} /> : null}
+      {list.isPending && !list.data ? <div aria-label={t("Loading access codes")} role="status" className="space-y-4">{[0, 1].map((i) => <div key={i} className="space-y-2 py-4"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-64 max-w-full" /><Skeleton className="h-4 w-48" /></div>)}</div>
         : !list.data ? null : !list.data.accessCodes.length ? (
           <EmptyState
             icon={KeyRound}
-            label="No access codes yet"
-            description="Create an access code when you want an external app or script to connect to Alook."
+            label={t("No access codes yet")}
+            description={t("Create an access code when you want an external app or script to connect to Alook.")}
           />
         )
         : <ul className="space-y-6">{list.data.accessCodes.map((code) => <li key={code.id} data-testid={tid.automationCode(code.id)} className="space-y-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1">
             <h2 className="flex min-h-11 min-w-0 items-center gap-2 text-base leading-6 font-medium sm:min-h-8">
               <span className="min-w-0 wrap-break-word">{code.name}</span>
-              {code.purpose === "onboarding" ? <Badge variant="secondary">Setup</Badge> : null}
+              {code.purpose === "onboarding" ? <Badge variant="secondary">{t("Setup")}</Badge> : null}
             </h2>
             <div className="flex items-center gap-2">
-              <IconButton variant="ghost" size="icon" className="size-11 sm:size-8" disabled={!isCurrentRead(code.id)} tooltip="Edit" aria-label={`Edit ${code.name}`} onClick={() => { setError(null); setEditing(code) }}><Pencil className="size-4" /></IconButton>
-              <IconButton variant="ghost" size="icon" className="size-11 sm:size-8" disabled={!isCurrentRead(code.id)} tooltip="Delete" aria-label={`Delete ${code.name}`} onClick={() => { setError(null); setDeleting(code) }}><Trash2 className="size-4" /></IconButton>
+              <IconButton variant="ghost" size="icon" className="size-11 sm:size-8" disabled={!isCurrentRead(code.id)} tooltip={t("Edit")} aria-label={t("Edit {name}", { name: code.name })} onClick={() => { setError(null); setEditing(code) }}><Pencil className="size-4" /></IconButton>
+              <IconButton variant="ghost" size="icon" className="size-11 sm:size-8" disabled={!isCurrentRead(code.id)} tooltip={t("Delete")} aria-label={t("Delete {name}", { name: code.name })} onClick={() => { setError(null); setDeleting(code) }}><Trash2 className="size-4" /></IconButton>
             </div>
-            <p className="col-span-2 text-xs leading-5 text-muted-foreground">{expiryLabel(code)}</p>
+            <p className="col-span-2 text-xs leading-5 text-muted-foreground">{expiryLabel(code, t, locale)}</p>
           </div>
-          <div className="flex flex-wrap gap-2">{(["Read", "Write"] as const).flatMap((group) => permissionOptions.filter((option) => option.group === group && code.permissions.some((policy) => policy.permission === option.permission)).map(({ permission, label }) => <Badge key={permission} variant="secondary" className={group === "Write" ? "automation-write-color" : tagColorClassName} style={permissionColors[group]} aria-label={`${group}: ${label}`} title={group}>{label}</Badge>))}</div>
+          <div className="flex flex-wrap gap-2">{(["Read", "Write"] as const).flatMap((group) => permissionOptions.filter((option) => option.group === group && code.permissions.some((policy) => policy.permission === option.permission)).map(({ permission, label }) => <Badge key={permission} variant="secondary" className={group === "Write" ? "automation-write-color" : tagColorClassName} style={permissionColors[group]} aria-label={`${localize(group)}: ${localize(label)}`} title={localize(group)}>{localize(label)}</Badge>))}</div>
         </li>)}</ul>}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <div className="pt-2">
         <AutomationSetupPrompt />
       </div>
     </>}
-    <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !pending) setDeleting(null) }} title={`Delete “${deleting?.name ?? "access code"}”?`} description="Scripts using this code will lose access. This cannot be undone." confirmLabel="Delete code" loadingLabel="Deleting…" loading={pending} onConfirm={async () => {
+    <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !pending) setDeleting(null) }} title={t("Delete “{name}”?", { name: deleting?.name ?? t("access code") })} description={t("Scripts using this code will lose access. This cannot be undone.")} confirmLabel={t("Delete code")} loadingLabel={t("Deleting…")} loading={pending} onConfirm={async () => {
       if (!deleting || pending) return
       setError(null)
       try { await execute({ kind: "delete", id: deleting.id }); setDeleting(null) } catch (cause) {
-        if (!isAbortError(cause)) { setDeleting(null); setError(getErrorMessage(cause, "Could not delete this access code. Try again.")) }
+        if (!isAbortError(cause)) { setDeleting(null); setError(getErrorMessage(cause, t("Could not delete this access code. Try again."), locale)) }
       }
     }} />
   </div>

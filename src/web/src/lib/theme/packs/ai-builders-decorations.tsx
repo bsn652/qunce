@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { Localized } from "@/i18n/locale"
 
 import { memo, useId } from "react"
 
@@ -150,11 +152,11 @@ function MarinaBaySkylineGroup({
           fontSize="7.5"
           letterSpacing="0.1em"
         >
-          <text x="176" y="18">340M · SEC A-A</text>
+          <text x="176" y="18"><Localized message="340M · SEC A-A" /></text>
           <text x="38" y="83">R·24</text>
           <text x="356" y="38">Ø·50</text>
-          <text x="8" y="164">SG · 1.28°N 103.86°E</text>
-          <text x="418" y="164">REV 01</text>
+          <text x="8" y="164"><Localized message="SG · 1.28°N 103.86°E" /></text>
+          <text x="418" y="164"><Localized message="REV 01" /></text>
         </g>
       )}
     </g>
@@ -488,8 +490,8 @@ export const AiBuildersConversationBackdrop = memo(function AiBuildersConversati
           fontSize="8"
           letterSpacing="0.12em"
         >
-          <text x="228" y="568">AI BUILDERS · FIG 01</text>
-          <text x="488" y="568">SCALE 1:1</text>
+          <text x="228" y="568"><Localized message="AI BUILDERS · FIG 01" /></text>
+          <text x="488" y="568"><Localized message="SCALE 1:1" /></text>
         </g>
       </svg>
     </div>

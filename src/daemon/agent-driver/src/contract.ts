@@ -63,6 +63,8 @@ export interface BaseBackendConfig {
 }
 
 export interface ClaudeConfig extends BaseBackendConfig {
+  /** Qunce only. A restricted text discussion uses a session-local loopback broker. */
+  readonly discussionPort?: number;
   readonly model: ModelSelection;
   readonly provider: ClaudeProvider;
   readonly reasoningEffort?: ReasoningEffort;
@@ -71,6 +73,8 @@ export interface ClaudeConfig extends BaseBackendConfig {
 }
 
 export interface CodexConfig extends BaseBackendConfig {
+  /** Qunce only. A restricted text discussion uses a session-local loopback broker. */
+  readonly discussionPort?: number;
   readonly model: ModelSelection;
   readonly reasoningEffort?: ReasoningEffort;
   readonly mode: "default" | "fast";

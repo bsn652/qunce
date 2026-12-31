@@ -1,3 +1,4 @@
+// Modified by Qunce for bilingual local use.
 import { readFileSync, renameSync, writeFileSync } from "node:fs"
 import http from "node:http"
 import { STATUS_CODES } from "node:http"
@@ -116,6 +117,9 @@ export function createZoneIngress({
   hostname = "127.0.0.1",
   port = 3000,
   backends = ZONE_BACKENDS,
+  staticCommunity = false,
+  localOnly = false,
+  localDiscussion,
   phaseGate,
   wsBackend,
   qaFaultControlDir,
@@ -144,7 +148,19 @@ export function createZoneIngress({
       if (error?.code !== "ENOENT") throw error
     }
   }
+  function localRequest(request) {
+    const { host, origin } = request.headers
+    const publicPort = server.address()?.port
+    return (host === "localhost:" + publicPort || host === "127.0.0.1:" + publicPort)
+      && (!origin || origin === "http://" + host)
+      && request.url?.startsWith("/") && !request.url.startsWith("//") && !request.url.includes("\\")
+  }
   const server = http.createServer((request, response) => {
+    if (localOnly && !localRequest(request)) {
+      response.writeHead(403, { "cache-control": "no-store" })
+      response.end()
+      return
+    }
     void (async () => {
     if (phaseGate) {
       try { await phaseGate.ready() } catch {
@@ -154,6 +170,10 @@ export function createZoneIngress({
       }
     }
     if (request.destroyed || response.destroyed) return
+    if (localDiscussion && request.url?.startsWith("/qunce/rooms/")) {
+      await localDiscussion(request, response)
+      return
+    }
     if (qaFaultControlDir) {
       const faultsPath = resolve(qaFaultControlDir, "faults.json")
       let faults = null
@@ -223,38 +243,69 @@ export function createZoneIngress({
       }
     }
     const target = targetForRequest(request, backends)
-    const proxy = http.request({
-      hostname: target.hostname,
-      port: target.port,
-      method: request.method,
-      path: request.url,
-      headers: forwardedHeaders(request, port, target.headers),
-    })
+    if (localOnly && target === backends.blog) {
+      response.writeHead(404)
+      response.end()
+      return
+    }
+    const [pathname, ...search] = (request.url ?? "/").split("?")
+    const useShell = staticCommunity && target === backends.main && isCommunityPath(pathname)
+      && (request.method === "GET" || request.method === "HEAD")
+      && request.headers.accept?.includes("text/html")
+    const forward = first => {
+      const proxy = http.request({
+        hostname: target.hostname,
+        port: target.port,
+        method: request.method,
+        path: useShell ? ["/c", ...search].join("?") : request.url,
+        headers: forwardedHeaders(request, port, target.headers),
+      })
 
-    proxy.on("response", (backendResponse) => {
-      response.writeHead(
-        backendResponse.statusCode ?? 502,
-        backendResponse.statusMessage,
-        backendResponse.headers,
-      )
-      backendResponse.pipe(response)
-    })
-    proxy.on("error", (error) => {
-      if (!response.headersSent) {
-        response.writeHead(502, { "content-type": "text/plain; charset=utf-8" })
-      }
-      response.end(`Development backend unavailable: ${error.message}`)
-    })
-    request.pipe(proxy)
+      proxy.on("response", (backendResponse) => {
+        if (first && localOnly && request.method === "GET" && target === backends.api
+          && /^\/api\/community\/(?:machines|users\/me\/(?:dms|notifications))$/.test(pathname)
+          && !request.headers["content-length"] && !request.headers["transfer-encoding"]
+          && backendResponse.statusCode === 503 && backendResponse.headers["retry-after"] === "1"
+          && !backendResponse.headers["set-cookie"]) {
+          backendResponse.resume()
+          setTimeout(() => {
+            if (!closing && !response.destroyed && !response.writableEnded) forward(false)
+          }, 1000)
+          return
+        }
+        response.writeHead(
+          backendResponse.statusCode ?? 502,
+          backendResponse.statusMessage,
+          backendResponse.headers,
+        )
+        backendResponse.pipe(response)
+      })
+      proxy.on("error", (error) => {
+        if (!response.headersSent) {
+          response.writeHead(502, { "content-type": "text/plain; charset=utf-8" })
+        }
+        response.end(localOnly ? "" : `Development backend unavailable: ${error.message}`)
+      })
+      if (first) request.pipe(proxy)
+      else proxy.end()
+    }
+    forward(true)
     })()
   })
 
   server.on("upgrade", (request, socket, head) => {
-    if (closing) { socket.destroy(); return }
+    if (closing || (localOnly && !localRequest(request))) {
+      socket.destroy()
+      return
+    }
     upgrades.own(socket)
     const pathname = new URL(request.url ?? "/", "http://dev.alook.local").pathname
     const target = wsBackend && (pathname === "/api/ws" || pathname.startsWith("/api/ws/"))
       ? wsBackend : targetForRequest(request, backends)
+    if (localOnly && target === backends.blog) {
+      socket.destroy()
+      return
+    }
     const proxy = http.request({
       hostname: target.hostname,
       port: target.port,

@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { english, type Translator } from "@/i18n/locale"
 import { ConversationResolutionErrorFrame } from "../channels/conversation-resolution-error-frame"
 import { BarChart3, Bot, HelpCircle } from "@/components/icons/lucide";
 import { Button } from "@/components/ui/button"
@@ -31,8 +33,9 @@ export function renderBotListView(
   { onBack }: BotListProps,
   controller: BotListController,
   overlaySlots?: ReturnType<typeof renderBotListOverlaySlots>,
+  t: Translator = english.t,
 ) {
-  const backBar = <HomeMobileHeader title="My Bots" onBack={onBack} />
+  const backBar = <HomeMobileHeader title={t("My Bots")} onBack={onBack} />
 
   if (controller.isLoading && controller.bots.length === 0) {
     return (
@@ -53,13 +56,13 @@ export function renderBotListView(
     )
   }
 
-  const overlays = overlaySlots ?? renderBotListOverlaySlots(controller)
+  const overlays = overlaySlots ?? renderBotListOverlaySlots(controller, t)
   const helpButton = (
     <IconButton
       variant="ghost"
       size="icon"
-      tooltip="How bots work"
-      aria-label="How bots work"
+      tooltip={t("How bots work")}
+      aria-label={t("How bots work")}
       onClick={() => controller.setHelpOpen(true)}
       className="text-muted-foreground hover:text-foreground"
     >
@@ -81,7 +84,7 @@ export function renderBotListView(
           <div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col gap-6`}>
             <header className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>My Bots</h1>
+                <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>{t("My Bots")}</h1>
               </div>
               {helpButton}
             </header>
@@ -93,14 +96,14 @@ export function renderBotListView(
               </div>
               <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-medium text-foreground">
-                  {machinesError ? "Couldn’t check machines" : needsMachine ? "Connect a machine first" : "No bots yet"}
+                  {machinesError ? t("Couldn’t check machines") : needsMachine ? t("Connect a machine first") : t("No bots yet")}
                 </h2>
                 <p className="max-w-md text-sm text-muted-foreground">
                   {machinesError
-                    ? "We couldn’t load your machine status. Try again before creating a bot."
+                    ? t("We couldn’t load your machine status. Try again before creating a bot.")
                     : needsMachine
-                      ? "Bots need a connected machine to run. Connect one first, then come back to create your bot."
-                      : "Create a bot and chat with it from anywhere — spin up servers and share it with family and friends."}
+                      ? t("Bots need a connected machine to run. Connect one first, then come back to create your bot.")
+                      : t("Create a bot and chat with it from anywhere — spin up servers and share it with family and friends.")}
                 </p>
               </div>
               <div data-onboarding-target="create-bot" className="w-fit">
@@ -111,7 +114,7 @@ export function renderBotListView(
                     onClick={controller.retryMachines}
                     disabled={controller.retryingMachines}
                   >
-                    {controller.retryingMachines ? "Retrying…" : "Retry"}
+                    {controller.retryingMachines ? t("Retrying…") : t("Retry")}
                   </Button>
                 ) : (
                   <Button
@@ -119,11 +122,11 @@ export function renderBotListView(
                     disabled={controller.machinesLoading || controller.machinesUnknown || !needsMachine && controller.isCreateDisabled && !controller.canShowLimit}
                     data-testid={!needsMachine ? tid.createBot : undefined}
                   >
-                    {controller.machinesLoading ? "Checking machines…" : controller.machinesUnknown ? "Machine status unknown" : needsMachine ? "Connect a machine" : controller.createLabel}
+                    {controller.machinesLoading ? t("Checking machines…") : controller.machinesUnknown ? t("Machine status unknown") : needsMachine ? t("Connect a machine") : controller.createLabel}
                   </Button>
                 )}
               </div>
-              {controller.planSummary?.isFounder && <p className="text-sm text-muted-foreground">Founder plan</p>}
+              {controller.planSummary?.isFounder && <p className="text-sm text-muted-foreground">{t("Founder plan")}</p>}
             </div>
           </div>
         </ScrollArea>
@@ -143,7 +146,7 @@ export function renderBotListView(
         <div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-col gap-6`}>
           <header className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>My Bots</h1>
+              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>{t("My Bots")}</h1>
               {!controller.hidePlanSummary ? (
                 <BotActiveSummary onViewPlan={controller.viewPlan} summary={controller.planSummary} isFounder={controller.planSummary?.isFounder} />
               ) : null}
@@ -158,8 +161,8 @@ export function renderBotListView(
                   title={
                     controller.isCreateDisabled
                       ? canUpgradeBots
-                        ? "Bot limit reached — click to upgrade or free a slot"
-                        : "Bot limit reached — delete a bot to free a slot"
+                        ? t("Bot limit reached — click to upgrade or free a slot")
+                        : t("Bot limit reached — delete a bot to free a slot")
                       : undefined
                   }
                 >{controller.createLabel}</Button>
@@ -176,10 +179,10 @@ export function renderBotListView(
             }}
             className="flex-1 gap-6"
           >
-            <TabsList aria-label="My Bots sections" className="shrink-0">
+            <TabsList aria-label={t("My Bots sections")} className="shrink-0">
               <TabsTrigger value="manage" data-testid={tid.myBotsTab("manage")}>
                 <Bot aria-hidden="true" className="size-4" />
-                Manage
+                {t("Manage")}
               </TabsTrigger>
               <TabsTrigger
                 value="usage"
@@ -194,7 +197,7 @@ export function renderBotListView(
                 }}
               >
                 <BarChart3 aria-hidden="true" className="size-4" />
-                Usage
+                {t("Usage")}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="manage" className="flex flex-col gap-4">
@@ -236,12 +239,12 @@ export function renderBotListView(
                         data-slot="bot-status-filter"
                         className="w-fit"
                       >
-                        <TabsList size="sm" aria-label="Filter bots by status">
+                        <TabsList size="sm" aria-label={t("Filter bots by status")}>
                           {(
                             [
-                              { id: "all", label: "All", count: controller.bots.length },
-                              { id: "online", label: "Online", count: onlineBots },
-                              { id: "offline", label: "Offline", count: offlineBots },
+                              { id: "all", label: t("All"), count: controller.bots.length },
+                              { id: "online", label: t("Online"), count: onlineBots },
+                              { id: "offline", label: t("Offline"), count: offlineBots },
                             ] as const
                           ).map((option) => (
                             <TabsTrigger key={option.id} value={option.id} className="tabular-nums">
@@ -255,17 +258,17 @@ export function renderBotListView(
                     {filteredGroups.length === 0 ? (
                       <Card className="flex flex-col items-center justify-center gap-2 p-8 text-center">
                         <p className="text-sm font-medium text-foreground">
-                          {statusFilter === "online" ? "No online bots" : "No offline bots"}
+                          {statusFilter === "online" ? t("No online bots") : t("No offline bots")}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {statusFilter === "online"
-                            ? "None of your bots are currently connected."
-                            : "All of your bots are currently online."}
+                            ? t("None of your bots are currently connected.")
+                            : t("All of your bots are currently online.")}
                         </p>
                       </Card>
                     ) : (
                       <div className="flex flex-col gap-6">
-                        {filteredGroups.map((group) => renderBotMachineGroup(group, controller))}
+                        {filteredGroups.map((group) => renderBotMachineGroup(group, controller, t))}
                       </div>
                     )}
                   </>
@@ -277,9 +280,9 @@ export function renderBotListView(
                 <BotTokenUsageSkeleton />
               ) : controller.usageError ? (
                 <Card data-shell="cassette" className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-                  <p className="text-sm font-medium text-foreground">Couldn&apos;t load token usage</p>
+                  <p className="text-sm font-medium text-foreground">{t("Couldn't load token usage")}</p>
                   <Button variant="outline" size="sm" onClick={() => controller.retryUsageLoad?.()}>
-                    Retry
+                    {t("Retry")}
                   </Button>
                 </Card>
               ) : (

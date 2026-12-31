@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client"
+
+import { useLocale } from "@/i18n/locale"
 
 import type { RefObject } from "react"
 import { AlookLoading } from "@/components/brand/alook-loading/alook-loading"
@@ -48,6 +51,7 @@ function BusinessSchemaUpdateProgress({
   initialElapsedMs: number
   onReload?: () => void
 }) {
+  const { t } = useLocale()
   const { progress, showTimeoutFallback } = useBusinessSchemaUpdateProgress({
     ready,
     edgeReady,
@@ -57,19 +61,19 @@ function BusinessSchemaUpdateProgress({
   })
   const showReloadAction = !ready && (showTimeoutFallback || budgetExhausted) && Boolean(onReload)
   const statusCopy = ready
-    ? "Refreshing…"
+    ? t("Refreshing…")
     : budgetExhausted
-      ? "Automatic retries paused to prevent a loop. Reload to try again."
+      ? t("Automatic retries paused to prevent a loop. Reload to try again.")
       : showTimeoutFallback
-        ? "This is taking longer than expected — you can reload now."
+        ? t("This is taking longer than expected — you can reload now.")
         : ""
 
   return (
     <>
-      <p className={TITLE_CLASS}>Updating…</p>
+      <p className={TITLE_CLASS}>{t("Updating…")}</p>
       <div
         role="progressbar"
-        aria-label="Update progress"
+        aria-label={t("Update progress")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress)}
@@ -117,7 +121,7 @@ function BusinessSchemaUpdateProgress({
           )}
         >
           {showReloadAction && onReload ? (
-            <OverlayActionButton label="Reload now" onClick={onReload} />
+            <OverlayActionButton label={t("Reload now")} onClick={onReload} />
           ) : null}
         </span>
       </div>
@@ -135,6 +139,7 @@ export function BusinessSchemaUpdateOverlayContent({
   budgetExhausted = false,
   initialElapsedMs = 0,
 }: Omit<BusinessSchemaUpdateOverlayProps, "overlayRef">) {
+  const { t } = useLocale()
   return (
     <div className="flex w-full max-w-80 flex-col items-center gap-2 text-center">
       <div
@@ -144,7 +149,7 @@ export function BusinessSchemaUpdateOverlayContent({
         <AlookLoading
           size={160}
           paused={paused}
-          label={phase === "failed" ? "Update paused" : "Updating"}
+          label={t(phase === "failed" ? "Update paused" : "Updating")}
           className="scale-90 sm:scale-100"
         />
       </div>
@@ -159,14 +164,14 @@ export function BusinessSchemaUpdateOverlayContent({
         />
       ) : (
         <>
-          <p className={TITLE_CLASS}>Couldn&apos;t finish updating</p>
+          <p className={TITLE_CLASS}>{t("Couldn't finish updating")}</p>
           <p className={REASSURANCE_CLASS}>
             {budgetExhausted
-              ? "Automatic retries paused to prevent a loop. Try again when ready."
-              : "We’ll keep checking in the background, or you can try again."}
+              ? t("Automatic retries paused to prevent a loop. Try again when ready.")
+              : t("We’ll keep checking in the background, or you can try again.")}
           </p>
           <div className="flex h-12 w-full items-center justify-center">
-            <OverlayActionButton label="Try again" onClick={onRetry} />
+            <OverlayActionButton label={t("Try again")} onClick={onRetry} />
           </div>
         </>
       )}

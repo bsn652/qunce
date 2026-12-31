@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useState } from "react"
 import type { Element as HastElement } from "hast"
@@ -156,6 +158,7 @@ function DashboardTextBody({ text }: { text: string }) {
 }
 
 function PieDonutChart({ data }: { data: ComputedChartData }) {
+  const { t } = useLocale()
   const { slices, total, config } = useMemo(() => {
     const vals = data.series[0]?.values ?? []
     const items = data.categories.map((label, i) => {
@@ -185,7 +188,7 @@ function PieDonutChart({ data }: { data: ComputedChartData }) {
                 <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 4} className="fill-foreground font-mono text-lg font-bold">
                   {fmt(total)}
                 </tspan>
-                <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 14} className="fill-muted-foreground text-xs">Total</tspan>
+                <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 14} className="fill-muted-foreground text-xs">{t("Total")}</tspan>
               </text>
             ))} />
           </Pie>
@@ -317,6 +320,7 @@ function TableCardBody({
 }: {
   widget: DashboardTableWidget; dataset: DashboardDataset; rows: readonly CellValue[][]; maxRows: number
 }) {
+  const { t } = useLocale()
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" } | null>(null)
   const computed = useMemo(() => computeTableWidget(widget, dataset, rows, sort), [widget, dataset, rows, sort])
   const visible = computed.rows.slice(0, maxRows)
@@ -366,7 +370,7 @@ function TableCardBody({
                 colSpan={Math.max(computed.columns.length, 1)}
                 className="py-8 text-center font-mono text-xs text-muted-foreground"
               >
-                {truncated ? `Showing 0 of ${computed.rows.length} rows` : "No matching rows"}
+                {truncated ? t("Showing 0 of {count} rows", { count: computed.rows.length }) : t("No matching rows")}
               </TableCell>
             </TableRow>
           ) : visible.map((row, rIdx) => (
@@ -376,7 +380,9 @@ function TableCardBody({
                   key={`${col.key}-${colIdx}`}
                   className={cn("px-3 py-2.5", isNumericDashboardColumn(col.type) && "text-right font-mono tabular-nums")}
                 >
-                  {formatDashboardValue(row[col.index], col)}
+                  {typeof row[col.index] === "boolean"
+                    ? t(row[col.index] ? "Yes" : "No")
+                    : formatDashboardValue(row[col.index], col)}
                 </TableCell>
               ))}
             </TableRow>
@@ -384,7 +390,7 @@ function TableCardBody({
         </TableBody>
       </Table>
       {truncated && visible.length > 0 ? (
-        <p className="font-mono text-xs text-muted-foreground">Showing {visible.length} of {computed.rows.length} rows</p>
+        <p className="font-mono text-xs text-muted-foreground">{t("Showing")} {visible.length} {t("of")} {computed.rows.length} {t("rows")}</p>
       ) : null}
     </div>
   )
@@ -408,6 +414,7 @@ function DashboardBody({
   hasCornerActions = false,
   onFilterChange,
 }: Omit<DashboardViewProps, "dashboardId">) {
+  const { t } = useLocale()
   const [filterState, setFilterState] = useState<Record<string, string>>({})
   const filterOptions = useMemo(() => new Map(
     (content.filters ?? [])
@@ -453,7 +460,7 @@ function DashboardBody({
           {freshness ? (
             <Badge variant="default" className="max-w-full min-w-0 font-mono text-xs tabular-nums">
               <span className="size-1.5 shrink-0 rounded-full bg-(--status-online)" aria-hidden="true" />
-              <span className="truncate leading-snug">Updated · {freshness}</span>
+              <span className="truncate leading-snug">{t("Updated ·")} {freshness}</span>
             </Badge>
           ) : null}
           <h1 className={cn(
@@ -473,7 +480,7 @@ function DashboardBody({
           ) : null}
         </header>
         {content.filters?.length ? (
-          <div className="flex flex-wrap items-center gap-3" role="search" aria-label="Dashboard filters">
+          <div className="flex flex-wrap items-center gap-3" role="search" aria-label={t("Dashboard filters")}>
             {content.filters.map((f) => {
               const val = Object.hasOwn(filterState, f.id)
                 ? filterState[f.id]!
@@ -497,7 +504,7 @@ function DashboardBody({
               return opts.length <= 4 ? (
                 <Tabs key={f.id} value={val} onValueChange={onPick("tabs")} className="max-w-full">
                   <TabsList aria-label={f.label}>
-                    <TabsTrigger value={DASHBOARD_FILTER_ALL}>All</TabsTrigger>
+                    <TabsTrigger value={DASHBOARD_FILTER_ALL}>{t("All")}</TabsTrigger>
                     {opts.map((o) => <TabsTrigger key={o} value={o}>{o}</TabsTrigger>)}
                   </TabsList>
                 </Tabs>
@@ -507,7 +514,7 @@ function DashboardBody({
                     <SelectValue>{`${f.label}: ${val === DASHBOARD_FILTER_ALL ? "All" : val}`}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={DASHBOARD_FILTER_ALL}>All</SelectItem>
+                    <SelectItem value={DASHBOARD_FILTER_ALL}>{t("All")}</SelectItem>
                     {opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -522,7 +529,7 @@ function DashboardBody({
                 }}
                 className="h-11 text-muted-foreground sm:h-9"
               >
-                Clear filters
+                {t("Clear filters")}
               </Button>
             ) : null}
           </div>
@@ -536,7 +543,7 @@ function DashboardBody({
                 <div key={widget.id} className={cls}>
                   <Card className={cn("gap-2.5 bg-(--tn-surface-2) py-5", tn.paper)}>
                     <CardHeader className="px-5">
-                      <span className="font-brand text-xl font-bold leading-none text-primary">Takeaway</span>
+                      <span className="font-brand text-xl font-bold leading-none text-primary">{t("Takeaway")}</span>
                       {widget.title ? <CardTitle className="text-base">{widget.title}</CardTitle> : null}
                     </CardHeader>
                     <CardContent className="min-w-0 px-5">
@@ -571,12 +578,12 @@ function DashboardBody({
                     </Progress>
                   )
                 })}
-                {!rows.length ? <p className="py-8 text-center font-mono text-xs text-muted-foreground">No matching data</p> : null}
+                {!rows.length ? <p className="py-8 text-center font-mono text-xs text-muted-foreground">{t("No matching data")}</p> : null}
               </div>
             ) : widget.type === "table" ? (
               <TableCardBody widget={widget} dataset={ds} rows={rows} maxRows={tableRowLimits.get(widget.id) ?? 0} />
             ) : !chartData?.categories.length ? (
-              <p className="py-10 text-center font-mono text-xs text-muted-foreground">No matching data</p>
+              <p className="py-10 text-center font-mono text-xs text-muted-foreground">{t("No matching data")}</p>
             ) : widget.type === "pie" ? (
               <PieDonutChart data={chartData} />
             ) : (
@@ -586,14 +593,14 @@ function DashboardBody({
               <div key={widget.id} className={cls}>
                 <Card className="@container h-full gap-4 py-5 has-data-[slot=card-footer]:pb-0">
                   <CardHeader className="px-5">
-                    <p className="font-mono text-xs text-muted-foreground">{KICKERS[widget.type] ?? "Note"}</p>
+                    <p className="font-mono text-xs text-muted-foreground">{KICKERS[widget.type] ?? t("Note")}</p>
                     {widget.title ? <CardTitle className="text-base">{widget.title}</CardTitle> : null}
                     {widget.caption ? <CardDescription className="text-xs">{widget.caption}</CardDescription> : null}
                   </CardHeader>
                   <CardContent className="flex-1 px-5">{body}</CardContent>
                   {ds.asOf ? (
                     <CardFooter className="bg-muted/35 px-5 py-3 font-mono text-xs text-muted-foreground">
-                      As of {ds.asOf}
+                      {t("As of")} {ds.asOf}
                     </CardFooter>
                   ) : null}
                 </Card>
@@ -625,8 +632,9 @@ export function DashboardSurfaceState({
   onClose?: () => void
   renderView?: (node: React.ReactNode) => React.ReactNode
 }) {
+  const { t, locale } = useLocale()
   const parsed = useMemo(() => (data ? parseDashboardContent(data.markdown) : null), [data])
-  if (loading && !data) return <PageLoadingOverlay compact label="Opening Dashboard…" testId={loadingTestId} />
+  if (loading && !data) return <PageLoadingOverlay compact label={t("Opening Dashboard…")} testId={loadingTestId} />
   if (fetchError) return <ArtifactErrorState error={fetchError} onRetry={onRetry} onClose={onClose} />
   if (!data || !parsed) return null
   if (!parsed.ok) {
@@ -634,8 +642,8 @@ export function DashboardSurfaceState({
       <ArtifactErrorState
         error={{
           kind: "error",
-          title: "Couldn’t open this dashboard",
-          description: "This dashboard has a formatting problem. Try again or ask the sender to fix it.",
+          title: t("Couldn’t open this dashboard"),
+          description: t("This dashboard has a formatting problem. Try again or ask the sender to fix it."),
           retryable: true,
         }}
         onRetry={onRetry}
@@ -643,10 +651,16 @@ export function DashboardSurfaceState({
       />
     )
   }
+  const stamp = data.updatedAt ? Date.parse(data.updatedAt) : NaN
+  const updatedLabel = locale === "zh-CN" && Number.isFinite(stamp)
+    ? new Intl.DateTimeFormat("zh-CN", {
+      month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Shanghai",
+    }).format(stamp) + " 北京时间"
+    : formatDashboardUpdated(data.updatedAt)
   const view = (
     <AlookDashboardView
       title={data.title} content={parsed.data} dashboardId={dashboardId}
-      updatedLabel={formatDashboardUpdated(data.updatedAt)}
+      updatedLabel={updatedLabel}
       hasCornerActions={hasCornerActions} onFilterChange={onFilterChange}
     />
   )

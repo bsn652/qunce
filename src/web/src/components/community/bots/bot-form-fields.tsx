@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
@@ -40,6 +42,7 @@ export function BotFormFields({
   setDescription: (v: string) => void
   nameError?: string
 }) {
+  const { t } = useLocale()
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-center pb-3">
@@ -57,7 +60,7 @@ export function BotFormFields({
             value={name}
             maxLength={COMMUNITY_BOT_NAME_MAX}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name your bot"
+            placeholder={t("Name your bot")}
             autoFocus
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? "bot-name-error" : undefined}
@@ -66,7 +69,7 @@ export function BotFormFields({
           <IconButton variant="ghost" size="icon"
             type="button"
             onClick={onShuffle}
-            tooltip="Randomize name"
+            tooltip={t("Randomize name")}
             className="absolute inset-y-0 right-0 my-auto size-8 rounded text-muted-foreground/50 transition-colors hover:bg-accent hover:text-foreground"
           >
             <Dices className="size-4" />
@@ -85,7 +88,7 @@ export function BotFormFields({
         value={description}
         maxLength={COMMUNITY_BOT_DESCRIPTION_MAX}
         onChange={(e) => setDescription(e.target.value)}
-        placeholder="What is this bot for?"
+        placeholder={t("What is this bot for?")}
         rows={1}
         className="-mx-1.5 w-[calc(100%+0.75rem)] rounded-md border-0 bg-transparent px-1.5 py-1 text-sm text-foreground shadow-none outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-0"
       />
@@ -102,18 +105,18 @@ export function BotRemoteMachinesField({
   onCheckedChange: (checked: boolean) => void
   disabled?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <div className="flex items-start justify-between gap-3 border-t border-border/60 pt-4">
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="text-sm font-medium text-foreground">Work on other machines</div>
+        <div className="text-sm font-medium text-foreground">{t("Work on other machines")}</div>
         <p className="text-xs leading-snug text-muted-foreground">
-          Let this bot run tasks and edit files on your other online machines. Turn off to keep it on its main machine
-          only.
+          {t("Let this bot run tasks and edit files on your other online machines. Turn off to keep it on its main machine only.")}
         </p>
       </div>
       <Switch
         data-testid={tid.botAllowRemoteMachinesSwitch}
-        aria-label="Work on other machines"
+        aria-label={t("Work on other machines")}
         checked={checked}
         disabled={disabled}
         onCheckedChange={onCheckedChange}

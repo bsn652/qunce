@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Mobile Release
 
 on:
@@ -45,7 +46,7 @@ concurrency:
 jobs:
   build-ios:
     name: Build signed iOS IPA
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.ios == true)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.ios == true) && github.repository == 'alookai/alook'
     runs-on: xcode-27
     timeout-minutes: 55
     permissions:
@@ -355,7 +356,7 @@ jobs:
 
   build-android:
     name: Build signed Android APK and AAB
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.android == true || inputs.play_upload == true)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.android == true || inputs.play_upload == true) && github.repository == 'alookai/alook'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -721,7 +722,7 @@ jobs:
 
   sync-release-manifest:
     needs: build-android
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release == true)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release == true) && github.repository == 'alookai/alook'
     permissions:
       contents: read
       id-token: write

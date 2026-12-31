@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client";
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
@@ -68,6 +70,7 @@ function SortableServerImpl({
   dnd,
   dragDescriptionId,
 }: SortableServerProps) {
+  const { t } = useLocale()
   const rootRef = useRef<HTMLDivElement>(null)
   const linkRef = useRef<HTMLAnchorElement>(null)
   const [confirmLeave, setConfirmLeave] = useAtom(useCreateAtom(false));
@@ -116,7 +119,7 @@ function SortableServerImpl({
           data-slot="server-rail-icon"
           data-testid={tid.serverIcon(server.id)}
           data-dragging={isDragActive || undefined}
-          aria-label={server.official ? `${server.name}, Official server` : server.name}
+          aria-label={server.official ? t("{name}, Official server", { name: server.name }) : server.name}
           aria-describedby={dragDescriptionId}
           onActivate={() => { if (!active) onClick() }}
           className={[
@@ -158,7 +161,7 @@ function SortableServerImpl({
           </div>
           {onOpenInvitePopover && (
             <ContextMenuItem onClick={onOpenInvitePopover}>
-              Invite to Server
+              {t("Invite to Server")}
             </ContextMenuItem>
           )}
           {onOpenNotifications && (
@@ -169,7 +172,7 @@ function SortableServerImpl({
               onClick={onOpenNotifications}
               data-testid={tid.serverNotificationsOpen}
             >
-              Notification Settings
+              {t("Notification Settings")}
             </ContextMenuItem>
           )}
           {onOpenSettings && (
@@ -180,7 +183,7 @@ function SortableServerImpl({
               onClick={onOpenSettings}
               data-testid={tid.serverSettingsOpen}
             >
-              Server settings
+              {t("Server settings")}
             </ContextMenuItem>
           )}
           {!server.isOwner && onLeave && (
@@ -194,7 +197,7 @@ function SortableServerImpl({
                 data-testid={tid.serverLeave}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
               >
-                Leave server
+                {t("Leave server")}
               </ContextMenuItem>
             </>
           )}
@@ -224,9 +227,9 @@ function SortableServerImpl({
             setConfirmLeave(nextOpen)
             onOverlayOpenChange?.("confirm", nextOpen)
           }}
-          title={`Leave ${server.name}?`}
-          description="You won't see this server's channels anymore, and you'll need a new invite to come back."
-          confirmLabel="Leave server"
+          title={t("Leave {name}?", { name: server.name })}
+          description={t("You won't see this server's channels anymore, and you'll need a new invite to come back.")}
+          confirmLabel={t("Leave server")}
           confirmVariant="destructive"
           onConfirm={() => {
             setConfirmLeave(false)

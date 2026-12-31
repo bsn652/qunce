@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { overlayLoad } from "@/lib/overlay-load"
 import { useCallback, useId, useState, type ReactNode } from "react"
@@ -50,15 +52,16 @@ export function ShellFrameOverlays({
   suppressProfileCard?: boolean
   serverThemeScope?: ResolvedThemeScope | null
 }) {
+  const { t } = useLocale()
   const settingsTitleId = useId()
   const { profile, currentUser } = controller
   const pendingAvatarCrop = controller.pendingAvatarCrop
   const { preview, closePreview } = controller
   const handlePreviewError = useCallback(() => {
     closePreview()
-    toast.error("Couldn’t load the image preview. Open the image to try again.")
+    toast.error(t("Couldn’t load the image preview. Open the image to try again."))
     void discoverDocumentUpdate({ reloadIfClean: true, force: true })
-  }, [closePreview])
+  }, [t, closePreview])
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
   const shareIn = useMobileShareInGate(currentUser.id)
   const hasOverlayAboveForwarded = Boolean(
@@ -152,7 +155,7 @@ export function ShellFrameOverlays({
                 <SettingsDialogSkeleton
                   onClose={() => controller.onUserSettingsOpenChange(false)}
                   titleId={settingsTitleId}
-                  label="User settings"
+                  label={t("User settings")}
                 />
               ),
             }}

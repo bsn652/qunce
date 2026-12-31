@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { AlertCircle } from "@/components/icons/lucide";
 import { useEffect, useLayoutEffect, useRef } from "react"
@@ -22,6 +24,7 @@ import { tid } from "@/lib/community/testids"
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/
 
 export function MessageRoute({ messageId }: { messageId: string }) {
+  const { t } = useLocale()
   const client = useQueryClient()
   const { frame, navigation, openInbox } = useCommunityRouteFrame()
   const href = `/c/messages/${encodeURIComponent(messageId)}`
@@ -80,10 +83,10 @@ export function MessageRoute({ messageId }: { messageId: string }) {
   const unavailable = query.error instanceof ApiError && [403, 404].includes(query.error.status)
   return <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
     <div data-slot="empty-state-icon" className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><AlertCircle className="size-7" aria-hidden /></div>
-    <p role="alert" data-testid={tid.messageRouteAlert(messageId)} className="text-sm text-muted-foreground">{unavailable ? "This conversation is unavailable." : "Could not open this conversation."}</p>
+    <p role="alert" data-testid={tid.messageRouteAlert(messageId)} className="text-sm text-muted-foreground">{unavailable ? t("This conversation is unavailable.") : t("Could not open this conversation.")}</p>
     <div className="flex gap-2">
-      {!unavailable && <Button variant="outline" size="lg" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? "Retrying…" : "Retry"}</Button>}
-      <Button size="lg" onClick={openInbox}>Open Inbox</Button>
+      {!unavailable && <Button variant="outline" size="lg" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("Retrying…") : t("Retry")}</Button>}
+      <Button size="lg" onClick={openInbox}>{t("Open Inbox")}</Button>
     </div>
   </main>
 }

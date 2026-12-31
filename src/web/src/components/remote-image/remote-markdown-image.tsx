@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client"
+
+import { useLocale } from "@/i18n/locale"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -21,7 +24,7 @@ type MarkdownImageProps = Record<string, unknown> & {
   height?: number | string
 }
 
-function markdownFallbackLabel(src: string, alt: string): string {
+function markdownFallbackLabel(src: string, alt: string, fallback: string): string {
   const trimmedAlt = alt.trim()
   if (trimmedAlt) return trimmedAlt
   try {
@@ -30,7 +33,7 @@ function markdownFallbackLabel(src: string, alt: string): string {
   } catch {
     // ignore malformed URL
   }
-  return "External image"
+  return fallback
 }
 
 function MarkdownImageAttempt({
@@ -42,6 +45,7 @@ function MarkdownImageAttempt({
   node,
   ...rest
 }: MarkdownImageProps) {
+  const { t } = useLocale()
   const sourceProps = useShareImageSource(src ?? "", "content")
   const byteBacked = sourceProps["data-share-byte-backed"] === "true"
   const unavailableFallback = sourceProps["data-share-image-fallback"] === "unavailable"
@@ -67,7 +71,7 @@ function MarkdownImageAttempt({
         className="my-1 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-muted px-2.5 py-1 text-xs text-muted-foreground"
       >
         <ImageOff className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="truncate">{markdownFallbackLabel(src, alt)}</span>
+        <span className="truncate">{markdownFallbackLabel(src, alt, t("External image"))}</span>
       </span>
     )
   }
@@ -136,13 +140,13 @@ function MarkdownImageAttempt({
           data-streamdown="image-fallback"
           className="absolute inset-0 z-2 flex flex-col items-center justify-center gap-1 bg-muted px-2 text-center text-xs text-muted-foreground"
         >
-          <span>Image not available</span>
+          <span>{t("Image not available")}</span>
           <Button variant="ghost" size="sm"
             type="button"
             onClick={retry}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       )}
@@ -150,7 +154,7 @@ function MarkdownImageAttempt({
         <>
           <span className="pointer-events-none absolute inset-0 hidden rounded-lg bg-foreground/10 group-hover:block" />
           <FileDownloadButton
-            tooltip="Download image"
+            tooltip={t("Download image")}
             url={src}
             filename={src.split(/[?#]/)[0].split("/").pop() || alt || "image"}
             className="absolute right-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background/90 opacity-0 shadow-sm backdrop-blur-sm transition duration-200 hover:bg-background group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

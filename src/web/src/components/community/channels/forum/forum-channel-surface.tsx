@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
 import { useCallback, useEffect, type ReactNode } from "react"
@@ -87,6 +89,7 @@ export function ForumChannelSurface({
   routeTag?: string | null
   onSelectTag?: (tag: string) => void
 }) {
+  const { t } = useLocale()
   const source = useCommunityViewSource(`forum-surface:${serverId}:${channelId}`)
   const [panelState, setPanelState] = useAtom(useCreateAtom<{ channelId: string; panel: RightPanel }>({
     channelId,
@@ -153,7 +156,7 @@ export function ForumChannelSurface({
           tools={{ threads: false, pinned: false }}
           isPrivate={isPrivate}
           isReadOnly={isReadOnly}
-          leaveDescription={isPrivate ? PRIVATE_CHANNEL_LEAVE_DESCRIPTION : undefined}
+          leaveDescription={isPrivate ? t(PRIVATE_CHANNEL_LEAVE_DESCRIPTION) : undefined}
           showLeave={canShowLeaveChannel}
           onLeave={onLeaveChannel ? async () => { await onLeaveChannel(); onNavigateParent?.() } : undefined}
         />
@@ -194,7 +197,7 @@ export function ForumChannelSurface({
                   previousTags: post.tags ?? [],
                   tags,
                 },
-                { onError: (error) => toastApiError(error, "Failed to update tags", assertActive) },
+                { onError: (error) => toastApiError(error, t("Failed to update tags"), assertActive) },
               )
             }}
             canDeletePost={(post) => post.authorId === viewer.id ? true : viewerRole === undefined ? undefined : canManage}
@@ -209,7 +212,7 @@ export function ForumChannelSurface({
                   threadId: post.id,
                   openerMessageId: post.openerMessageId,
                 },
-                { onError: (error) => toastApiError(error, "Failed to delete post", assertActive) },
+                { onError: (error) => toastApiError(error, t("Failed to delete post"), assertActive) },
               )
             }}
             onTogglePinPost={(post) => {
@@ -227,7 +230,7 @@ export function ForumChannelSurface({
                 {
                   onError: (error) => toastApiError(
                     error,
-                    nextPinned ? "Failed to pin post" : "Failed to unpin post",
+                    nextPinned ? t("Failed to pin post") : t("Failed to unpin post"),
                     assertActive,
                   ),
                 },

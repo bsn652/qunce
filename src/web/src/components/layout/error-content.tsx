@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client";
+import { useLocale } from "@/i18n/locale"
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,6 +28,7 @@ export function ErrorContent({
 	homeHref?: string;
 	boundary?: string;
 }) {
+  const { t } = useLocale()
 	const pathname = usePathname();
 	const hydrated = useHydratedClient();
 	const isChunk = isChunkLoadError(error);
@@ -56,9 +59,9 @@ export function ErrorContent({
 									marginBottom: "12px",
 								}}
 							>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>From:</span>{" "}system@alook.ai</div>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>To:</span>{" "}you</div>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>Subject:</span>{" "}Something went wrong</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("From:")}</span>{" "}{t("Qunce")}</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("To:")}</span>{" "}{t("you")}</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("Subject:")}</span>{" "}{t("Something went wrong")}</div>
 							</div>
 							<div
 								className="tw-email-body"
@@ -69,7 +72,7 @@ export function ErrorContent({
 									lineHeight: 1.6,
 								}}
 							>
-								An unexpected error occurred. Our team has been notified. You can try again or head back home.
+								{t("An unexpected error occurred. Our team has been notified. You can try again or head back home.")}
 							</div>
 						</>
 					}
@@ -90,12 +93,12 @@ export function ErrorContent({
 					size="lg"
 					className="h-11 px-5"
 				>
-					Try again
+					{t("Try again")}
 				</Button>
 				{hardHomeNavigation ? (
-					<a href={resolvedHomeHref} data-variant="secondary" data-size="lg" className={homeClassName}>Go home</a>
+					<a href={resolvedHomeHref} data-variant="secondary" data-size="lg" className={homeClassName}>{t("Go home")}</a>
 				) : (
-					<Link href={resolvedHomeHref} data-variant="secondary" data-size="lg" className={homeClassName}>Go home</Link>
+					<Link href={resolvedHomeHref} data-variant="secondary" data-size="lg" className={homeClassName}>{t("Go home")}</Link>
 				)}
 			</div>
 		</div>

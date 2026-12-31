@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useContext } from "react"
 import { CommunityRouteContext } from "@/contexts/community/route-frame"
@@ -55,6 +57,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
   onNavigateParent: () => void
   onOpenChild: (childId: string) => void
 }) {
+  const { t } = useLocale()
   const {
     channelId,
     serverId,
@@ -163,7 +166,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
         } catch (error) {
           if (!isAbortError(error)) {
             assert()
-            toastApiError(error, "Failed to rename")
+            toastApiError(error, t("Failed to rename"))
           }
           throw error
         }
@@ -183,7 +186,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
           consumeVoluntaryGroupDmExit(channelId)
           if (!isAbortError(error)) {
             assert()
-            toastApiError(error, "Failed to delete chat")
+            toastApiError(error, t("Failed to delete chat"))
           }
           throw error
         }
@@ -242,7 +245,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
       {sidechatPeer && <div className="mt-4 mb-2">{sidechatAvatar(48)}</div>}
       <h2 className="text-2xl font-semibold leading-tight">{sidechatBotName}</h2>
       {sidechatTopic && <p data-slot="sidechat-hero-topic" className="mt-0.5 text-sm font-medium text-foreground/80">{sidechatTopic}</p>}
-      <p className="mt-1 text-sm text-muted-foreground">Start talking here to keep this topic separate from your main DM.</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("Start talking here to keep this topic separate from your main DM.")}</p>
     </>
   ) : opener
 
@@ -254,8 +257,8 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
       retryingTitle={retryingTitle}
       kind="thread"
       {...(isDmSidechat ? {
-        leadingIcon: sidechatAvatar(24), secondaryTopic: { value: sidechatTopic, placeholder: "Untitled" },
-        allowFreeformRename: true, renameValue: sidechatTopic, renameTitle: "Rename chat",
+        leadingIcon: sidechatAvatar(24), secondaryTopic: { value: sidechatTopic, placeholder: t("Untitled") },
+        allowFreeformRename: true, renameValue: sidechatTopic, renameTitle: t("Rename chat"),
         onDelete: deleteSidechat,
         deleteLabel: DELETE_BOT_CHAT_DIALOG_COPY.label,
         deleteTitle: DELETE_BOT_CHAT_DIALOG_COPY.title,
@@ -266,7 +269,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
       onToggle={togglePanel}
       noServerDefaultNotif={serverId === null && parentChannelId === null}
       defaultNotifLabel={serverId === null && parentChannelId !== null
-        ? (isDmSidechat ? "Use DM default" : "Use group default") : undefined}
+        ? (isDmSidechat ? t("Use DM default") : t("Use group default")) : undefined}
       notifLevel={notificationLevel}
       inheritedNotifLevel={inheritedNotificationLevel}
       defaultNotifHint={defaultNotificationHint}
@@ -295,7 +298,7 @@ export function ThreadChannelSurface(props: SharedChannelSurfaceProps & {
       onOpenPanelThread={onOpenChild}
       header={header}
       hero={hero}
-      composerPlaceholder={isDmSidechat ? `Message ${sidechatBotName}` : undefined}
+      composerPlaceholder={isDmSidechat ? t("Message {name}", { name: sidechatBotName }) : undefined}
       autoFocusComposer={breakpoint === "desktop"}
       deferEditorMount={breakpoint !== "unknown" || Boolean(props.embedded)}
       draftKey={`${serverId ?? "dm"}/${channelId}`}

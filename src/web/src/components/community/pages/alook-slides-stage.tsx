@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Fragment, useRef, useState } from "react"
 import { parseSlideInline, partitionSlideBlocks, resolveSlideImageSrc, type SlideBlock, type SlideItem } from "@alook/shared/slide-markdown"
@@ -67,14 +69,15 @@ function joinEditableHeading(prefix: "#" | "##", title: string, rest: string): s
 function SlideContent({ slide, assetBaseUrl, clickStep, editable, onChangeSlide }: {
   slide: SlideItem; assetBaseUrl: string; clickStep: number; editable?: boolean; onChangeSlide?: (patch: Partial<SlideItem>) => void
 }) {
+  const { t } = useLocale()
   if (editable && onChangeSlide) {
     const isQuote = slide.layout === "quote"
     const { prefix, title, rest } = splitEditableHeading(slide.body, slide.layout === "cover" ? "#" : "##")
     return (
       <div className={styles.inlineEditor}>
-        <input type="text" value={slide.kicker ?? ""} onChange={(e) => onChangeSlide({ kicker: e.target.value || undefined })} placeholder="Small label above title" aria-label="Slide label" className={`${styles.inlineKicker} alook-slide-kicker`} />
-        {!isQuote && <input type="text" value={title} onChange={(e) => onChangeSlide({ body: joinEditableHeading(prefix, e.target.value, rest) })} placeholder="Slide title" aria-label="Slide title" className={`${styles.inlineTitle} alook-slide-title`} />}
-        <textarea value={isQuote ? slide.body : rest} onChange={(e) => onChangeSlide({ body: isQuote ? e.target.value : joinEditableHeading(prefix, title, e.target.value) })} placeholder={isQuote ? "> Quote text\n> — Author" : "Write body copy, bullets, or drop an image…"} aria-label="Slide content" className={styles.inlineBody} />
+        <input type="text" value={slide.kicker ?? ""} onChange={(e) => onChangeSlide({ kicker: e.target.value || undefined })} placeholder={t("Small label above title")} aria-label={t("Slide label")} className={`${styles.inlineKicker} alook-slide-kicker`} />
+        {!isQuote && <input type="text" value={title} onChange={(e) => onChangeSlide({ body: joinEditableHeading(prefix, e.target.value, rest) })} placeholder={t("Slide title")} aria-label={t("Slide title")} className={`${styles.inlineTitle} alook-slide-title`} />}
+        <textarea value={isQuote ? slide.body : rest} onChange={(e) => onChangeSlide({ body: isQuote ? e.target.value : joinEditableHeading(prefix, title, e.target.value) })} placeholder={isQuote ? t("> Quote text > — Author") : t("Write body copy, bullets, or drop an image…")} aria-label={t("Slide content")} className={styles.inlineBody} />
       </div>
     )
   }
@@ -88,7 +91,7 @@ function SlideContent({ slide, assetBaseUrl, clickStep, editable, onChangeSlide 
         <div className="alook-slide-media">
           {part.image
             ? renderBlocks([part.image], assetBaseUrl, false, 0, "sm")
-            : <div className="flex h-64 w-full items-center justify-center rounded-xl border border-dashed border-current/20 text-sm opacity-50">Drop an image</div>}
+            : <div className="flex h-64 w-full items-center justify-center rounded-xl border border-dashed border-current/20 text-sm opacity-50">{t("Drop an image")}</div>}
         </div>
       </div>
     )

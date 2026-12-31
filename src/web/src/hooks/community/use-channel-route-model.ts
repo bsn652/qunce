@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useConversationActivity } from "@/contexts/view-activity"
 import { useCommunityRuntime } from "@/stores/community/runtime"
 
@@ -67,6 +69,7 @@ export function useChannelRouteModel(
   tag?: string | null,
   routeCommitted = true,
 ) {
+  const { t } = useLocale()
   const active = useConversationActivity() && routeCommitted
   const ownedChannel = useRef(channelId)
   useLayoutEffect(() => { ownedChannel.current = channelId }, [channelId])
@@ -144,8 +147,8 @@ export function useChannelRouteModel(
       runtime.ui.actions.setCurrentChannelId(null)
       router.replace(consumeCommunityColdEntryFailure(accountId, `/c/channels/${serverParam}/${channelId}`)
         ? COMMUNITY_COLD_ENTRY_FALLBACK : `/c/channels/${serverParam}`)
-    } else if (metadataError && metaQuery.error) toastApiError(metaQuery.error, "Failed to load channel")
-  }, [active, accountId, channelId, exitScope, metaQuery.canRead, metaQuery.denied, metaQuery.error, archiveExit, metadataError, pathname, queryClient, router, runtime, serverId, serverParam])
+    } else if (metadataError && metaQuery.error) toastApiError(metaQuery.error, t("Failed to load channel"))
+  }, [t, active, accountId, channelId, exitScope, metaQuery.canRead, metaQuery.denied, metaQuery.error, archiveExit, metadataError, pathname, queryClient, router, runtime, serverId, serverParam])
 
   return {
     ...model,

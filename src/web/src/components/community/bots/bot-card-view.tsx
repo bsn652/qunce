@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import type { MouseEvent, ReactNode } from "react"
 import {
   currentModelObservation,
@@ -64,6 +66,7 @@ export function BotCardView({
   actions?: ReactNode
   onClick?: () => void
 }) {
+  const { t, locale } = useLocale()
   const hasContext = online && contextUsage != null && Number.isFinite(contextUsage.used) && contextUsage.used > 0
   const hasContextLimit = hasContext && typeof contextUsage.limit === "number"
     && Number.isFinite(contextUsage.limit) && contextUsage.limit > 0
@@ -73,9 +76,9 @@ export function BotCardView({
   const isContextCritical = hasContextLimit && displayContextPct >= 90
   const contextTitle = hasContext
     ? hasContextLimit
-      ? `Current context: ${formatExactTokens(contextUsage.used)} / `
-        + `${formatExactTokens(contextUsage.limit!)} tokens (${displayContextPct}%)`
-      : `Current context: ${formatExactTokens(contextUsage.used)} tokens`
+      ? t("Current context: {used} / ", { used: formatExactTokens(contextUsage.used) })
+        + t("{limit} tokens ({percent}%)", { limit: formatExactTokens(contextUsage.limit!), percent: displayContextPct })
+      : t("Current context: {used} tokens", { used: formatExactTokens(contextUsage.used) })
     : undefined
   const observed = bot.machineId && bot.runtimeConfigRevision !== undefined
     ? currentModelObservation({ ...bot, machineId: bot.machineId, runtimeConfigRevision: bot.runtimeConfigRevision }, bot.modelObservation)
@@ -88,11 +91,13 @@ export function BotCardView({
     selected &&
     !isObservedModelMatchingSelection(bot.runtime, observed?.model ?? null, bot.modelName, bot.reasoningEffort),
   )
-  const label = actual ?? selected ?? "Default"
+  const label = actual ?? selected ?? t("Default")
   const title = different
-    ? `Currently using ${observed?.model} · Switching to ${bot.modelName} on next reply`
-    : (observed?.model ?? bot.modelName ?? `Default — ${runtimeLabel(bot.runtime)} chooses the model`)
-      + (pending ? " · Applying next" : "")
+    ? t("Currently using {current} · Switching to {next} on next reply", {
+        current: observed?.model ?? label, next: bot.modelName ?? t("Default"),
+      })
+    : (observed?.model ?? bot.modelName ?? t("Default — {runtime} chooses the model", { runtime: runtimeLabel(bot.runtime) }))
+      + (pending ? t(" · Applying next") : "")
   const handleClick = onClick
     ? (event: MouseEvent<HTMLDivElement>) => {
         if (!shouldActivateCardClick(event)) return
@@ -143,7 +148,7 @@ export function BotCardView({
                   type="button"
                   data-slot="bot-card-primary-action"
                   title={bot.name}
-                  aria-label={`Chat with ${bot.name}`}
+                  aria-label={t("Chat with {name}", { name: bot.name })}
                   onClick={handlePrimaryButtonClick}
                   className={cn(
                     "min-w-0 max-w-full cursor-pointer truncate rounded-sm text-left",
@@ -160,7 +165,7 @@ export function BotCardView({
                   {bot.name}
                 </span>
               )}
-              <PresenceStatus online={online === true} known={statusKnown} label={statusLabel ?? (!statusKnown ? "Status unknown" : online ? "Online" : "Offline")} />
+              <PresenceStatus online={online === true} known={statusKnown} label={statusLabel ?? (!statusKnown ? t("Status unknown") : online ? t("Online") : t("Offline"))} />
               {statusAction ? (
                 <span data-bot-card-stop="" className="inline-flex shrink-0 cursor-default">
                   {statusAction}
@@ -193,19 +198,19 @@ export function BotCardView({
                 {different ? (
                   <>
                     <span className="inline-flex max-w-full min-w-0 items-center">
-                      <span className="shrink-0 whitespace-pre">{"Using "}</span>
+                      <span className="shrink-0 whitespace-pre">{t("Using")}{" "}</span>
                       <span className="min-w-0 truncate">{label}</span>
                     </span>
                     <span className="shrink-0 whitespace-pre @max-md:sr-only">{" · "}</span>
                     <span className="inline-flex max-w-full min-w-0 items-center">
-                      <span className="shrink-0 whitespace-pre">{"Selected "}</span>
+                      <span className="shrink-0 whitespace-pre">{t("Selected")}{" "}</span>
                       <span className="min-w-0 truncate">{selected}</span>
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="min-w-0 truncate">{label}</span>
-                    {pending && <span className="shrink-0 whitespace-pre">{" · Applying next"}</span>}
+                    {pending && <span className="shrink-0 whitespace-pre">{t("· Applying next")}</span>}
                   </>
                 )}
               </span>
@@ -213,7 +218,7 @@ export function BotCardView({
                 <>
                   <span aria-hidden className={cn("shrink-0", different && "@max-md:order-2")}>·</span>
                   <span className={cn("shrink-0 tabular-nums", different && "@max-md:order-2")}>
-                    {formatAwakeDuration(bot.lastRefreshContextAt)}
+                    {formatAwakeDuration(bot.lastRefreshContextAt, locale)}
                   </span>
                 </>
               )}
@@ -230,7 +235,7 @@ export function BotCardView({
               )}
             >
               <span className="text-2xs text-muted-foreground/70 @md:sr-only">
-                Context
+                {t("Context")}
               </span>
               <span
                 data-slot="bot-card-context-value"
@@ -274,7 +279,7 @@ export function BotCardView({
         >
           <Progress
             value={clampedContextPct}
-            aria-label="Current context length"
+            aria-label={t("Current context length")}
             className="absolute inset-x-0 bottom-0 flex-nowrap gap-0"
             trackClassName="h-0.75 rounded-none bg-foreground/8 shadow-none"
             indicatorClassName={cn("rounded-none", contextBarIndicatorClass(displayContextPct))}

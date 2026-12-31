@@ -1,3 +1,5 @@
+// Modified by Qunce for dynamic user interface messages.
+import { currentText } from "@/i18n/messages"
 import { BOT_MODEL_NAME_MAX_LENGTH, requiresExplicitModel, validateRuntimeModelFormat } from "@alook/shared"
 
 export interface BotCreateRequiredFields {
@@ -47,9 +49,9 @@ export function validateBotModel(
   runtime?: string,
   catalogModelIds?: readonly string[],
 ): string | undefined {
-  if (requiresExplicitModel(runtime) && !model?.trim()) return "Choose a model before saving"
+  if (requiresExplicitModel(runtime) && !model?.trim()) return currentText("Choose a model before saving")
   if (model === null) return undefined
-  if (model.trim().length === 0) return "Enter a model name"
-  if (model.length > BOT_MODEL_NAME_MAX_LENGTH) return `Model name must be ${BOT_MODEL_NAME_MAX_LENGTH} characters or fewer`
+  if (model.trim().length === 0) return currentText("Enter a model name")
+  if (model.length > BOT_MODEL_NAME_MAX_LENGTH) return currentText("Model name must be {count} characters or fewer", { count: BOT_MODEL_NAME_MAX_LENGTH })
   return validateRuntimeModelFormat(runtime, model, catalogModelIds)
 }

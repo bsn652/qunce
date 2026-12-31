@@ -15,6 +15,7 @@ import { OPEN_ARTIFACT_SANDBOX } from "@/lib/community/media/open-artifact-polic
 import { tid } from "@/lib/community/testids"
 import { MessageOpenArtifactCard } from "./open-artifact-card"
 import { OpenArtifactSheet } from "./open-artifact-sheet"
+import { preloadAlookDashboardSheetSurface } from "@/components/community/pages/alook-dashboard-sheet-lazy"
 
 const themeState = vi.hoisted(() => ({ resolvedTheme: "light" as "light" | "dark" }))
 
@@ -925,6 +926,8 @@ describe("OpenArtifactSheet", () => {
 
   it("opens type: dashboard natively with zero iframes, surfaces parse errors, and shows revocation error immediately", async () => {
     vi.stubGlobal("ResizeObserver", class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn() })
+    // Modified by Qunce. Await the real chart module before measuring dashboard data rendering.
+    await preloadAlookDashboardSheetSurface()
     const dashJson = JSON.stringify({
       datasets: {
         k: { columns: [{ key: "q", label: "Q" }, { key: "mrr", label: "MRR", type: "currency" }], rows: [["Q1", 100000], ["Q2", 145000]] },

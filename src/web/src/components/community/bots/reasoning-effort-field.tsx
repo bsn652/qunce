@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useEffect, useId, useMemo } from "react"
 import {
@@ -35,6 +37,7 @@ export function ReasoningEffortField({
   onChange: (value: ReasoningEffort | null) => void
   disabled?: boolean
 }) {
+  const { t } = useLocale()
   const resolution = useMemo(
     () => resolveReasoningEffort(runtime, model, value),
     [runtime, model, value],
@@ -78,7 +81,7 @@ export function ReasoningEffortField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={triggerId} className="text-xs text-muted-foreground">Thinking effort</Label>
+      <Label htmlFor={triggerId} className="text-xs text-muted-foreground">{t("Thinking effort")}</Label>
       <Select
         items={items}
         value={selected}
@@ -89,7 +92,7 @@ export function ReasoningEffortField({
       >
         <SelectTrigger
           id={triggerId}
-          aria-label="Thinking effort"
+          aria-label={t("Thinking effort")}
           data-testid={tid.botReasoningEffort}
           className="w-full data-[size=default]:h-11 sm:data-[size=default]:h-8"
           aria-describedby={helpId}

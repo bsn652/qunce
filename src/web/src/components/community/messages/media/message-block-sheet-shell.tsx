@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
@@ -213,6 +215,7 @@ function MessageBlockSheetContent({
   onCopy: () => Promise<boolean | void>
   children: (wrap: boolean) => ReactNode
 }) {
+  const { t } = useLocale()
   const hosted = useDesktopPaneSheetEmbedded()
   const resize = useSheetResize({ defaultWidth, minWidth })
   const [wrap, setWrap] = useState(defaultWrap)
@@ -281,8 +284,8 @@ function MessageBlockSheetContent({
             variant="ghost"
             size="icon-sm"
             data-testid={copyTestId}
-            tooltip={copyState === "copied" ? "Copied" : copyState === "failed" ? "Retry copy" : copyIdleLabel}
-            aria-label={copyState === "failed" ? "Copy failed" : copyState === "copied" ? "Copied" : copyIdleLabel}
+            tooltip={copyState === "copied" ? t("Copied") : copyState === "failed" ? t("Retry copy") : copyIdleLabel}
+            aria-label={copyState === "failed" ? t("Copy failed") : copyState === "copied" ? t("Copied") : copyIdleLabel}
             onClick={() => void runCopy(onCopy)}
             className={cn(
               "size-10 rounded-lg sm:size-8",

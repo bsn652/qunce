@@ -1,8 +1,11 @@
+// Modified by Qunce for bilingual local use.
 import { describe, expect, it } from "vitest"
 import {
   findOutsideRangeScheduleJump,
   formatAgendaDayLabel,
   formatMobileDayHeading,
+  formatMonthHeadingParts,
+  formatWeekdayShort,
   formatOccurrenceTime,
   formatScheduleJumpTime,
   formatWeekRangeLabel,
@@ -222,6 +225,17 @@ describe("schedule-date", () => {
     const groups = groupOccurrencesByDay([d1, d3, d2])
     expect(groups.map((g) => g.dayKey)).toEqual(["2026-11-25", "2026-11-26"])
     expect(groups[0]?.items.map((item) => item.eventId)).toEqual(["2", "3"])
+  })
+
+  it("uses the selected language for the schedule independently of the system locale", () => {
+    const now = new Date(2026, 10, 29, 10)
+    const next = new Date(2026, 10, 30, 10)
+    expect(formatMobileDayHeading(now, now, "zh-CN")).toMatch(/^今天 · /)
+    expect(formatAgendaDayLabel(next, now, "zh-CN").primary).toBe("明天")
+    expect(formatWeekdayShort(next, "zh-CN")).toBe("周一")
+    expect(formatMonthHeadingParts([now, next], now, "zh-CN").rangeShort).toBe("11月29日 – 30日")
+    expect(formatMobileDayHeading(now, now, "en")).toMatch(/^Today · /)
+    expect(formatWeekdayShort(next, "en")).toBe("Mon")
   })
 
   it("keeps relative Agenda titles for Yesterday/Today/Tomorrow and uses explicit month/day/year beyond them", () => {

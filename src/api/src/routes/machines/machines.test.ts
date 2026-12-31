@@ -129,6 +129,16 @@ describe("community/machines routes (10 routes, 11 handlers)", () => {
     m.resolveChannelContentRecipientUserIds.mockResolvedValue(["u_owner"])
   })
 
+  it("does not issue pairing credentials to the Qunce local browser", async () => {
+    const env = { ...makeEnv(), QUNCE_LOCAL: "1" }
+    for (const path of ["/pair", "/m_source/reconnect"]) {
+      const result = await req.human("POST", "/api/community/machines" + path, { env })
+      expect(result.status).toBe(403)
+      expect(await result.text()).toBe("")
+    }
+    expect(m.createPairingToken).not.toHaveBeenCalled()
+  })
+
   it("handles GET /machines for bot and human views, POST /pair, GET /:id, and GET /:id/models", async () => {
     const env = makeEnv()
 

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo, useId, type Ref } from "react"
 import { Inbox } from "@/components/icons/lucide"
@@ -58,6 +60,7 @@ export const InboxDockTrigger = memo(function InboxDockTrigger({
   onPrefetch?: () => void
   onOpenChange?: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const descriptionId = useId()
   const mobile = breakpoint === "mobile"
   const effectiveUnreadCount = Math.max(0, unreadCount ?? (hasUnread ? 1 : 0))
@@ -74,7 +77,7 @@ export const InboxDockTrigger = memo(function InboxDockTrigger({
   })
   const overflow = retainedCount > 99
   const countText = total > 99 ? "99+" : `${total}${effectivePartial ? "+" : ""}`
-  const baseLabel = mobile ? (open || opening ? "Close Inbox" : "Open Inbox") : "Inbox"
+  const baseLabel = mobile ? (open || opening ? t("Close Inbox") : t("Open Inbox")) : t("Inbox")
   const ariaLabel = effectiveTodoCount > 0 && !open
     ? effectiveUnreadCount > 0
       ? `${baseLabel}, ${formatInboxQuestionCue(effectiveTodoCount)}, ${countText} unread`
@@ -82,16 +85,19 @@ export const InboxDockTrigger = memo(function InboxDockTrigger({
     : effectiveUnreadCount > 0 && !open
       ? `${baseLabel}, ${countText} unread`
       : baseLabel
-  const questions = effectiveTodoCount > 0 ? `${formatInboxQuestionCue(effectiveTodoCount)} waiting for your response` : ""
+  const questions = effectiveTodoCount > 0 ? t("{count} waiting for your response", { count: formatInboxQuestionCue(effectiveTodoCount) }) : ""
   const srDescription = effectiveUnreadCount > 0
-    ? `${countText} unread conversations or requests${questions ? `, including ${questions}` : ""}`
-    : questions || "No unread items"
+    ? t("{count} unread conversations or requests{details}", {
+      count: countText,
+      details: questions ? t(", including {questions}", { questions }) : "",
+    })
+    : questions || t("No unread items")
 
   return (
     <IconButton
       variant="ghost"
       size="icon-sm"
-      tooltip={open || opening ? null : questions ? `Inbox · ${srDescription}` : "Inbox"}
+      tooltip={open || opening ? null : questions ? t("Inbox · {summary}", { summary: srDescription }) : t("Inbox")}
       ref={buttonRef}
       type="button"
       data-slot="community-inbox-action"
@@ -125,7 +131,7 @@ export const InboxDockTrigger = memo(function InboxDockTrigger({
           <Inbox aria-hidden="true" className="size-4.5 shrink-0" />
         </span>
         <span data-slot="inbox-action-label" className={cn(styles.label, "relative z-1 inline-grid flex-none items-center text-sm leading-normal whitespace-nowrap", showCount ? "font-semibold" : "font-medium")}>
-          <span className="min-w-0 overflow-hidden">Inbox</span>
+          <span className="min-w-0 overflow-hidden">{t("Inbox")}</span>
         </span>
         <span
           data-slot="inbox-unread-indicator" data-count={String(effectiveUnreadCount)} data-unread={showCount ? "true" : "false"} data-partial={effectivePartial ? "true" : "false"} aria-hidden="true"

@@ -16,6 +16,8 @@ import { createProcessLane } from "../../controller/process-host.js";
 import { prepareCliTransport } from "../../internal/cli-transport.js";
 import { CodexEventNormalizer } from "./normalizer.js";
 import { probeCliRuntimeAsync, resolveSpawnSpec, scrubbedProbeEnv } from "../../internal/probe.js";
+import { discussionPort } from "../../internal/discussion-profile.js";
+import { discussionArgs, discussionThread } from "./discussion.js";
 import { codexAppServerArgs, resolveCodexHomeRootFromEnv } from "./home.js";
 import { resolveLaunchFieldsOrDefault } from "../../internal/config.js";
 import { spawnAgentProcess, supervisedProcessTimeoutMs } from "../../internal/kill-tree.js";
@@ -200,6 +202,7 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
 
   private codexHomeRoot: string | null = null;
 
+  private discussion = false;
   private proc: SpawnedProcess["process"] | null = null;
   /**
    * The initial user message drained into `ctx.prompt` at spawn, held until the
@@ -222,6 +225,7 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
   }
 
   private requestAccountQuotaSnapshot(): void {
+    if (this.discussion) return;
     if (!this.proc?.stdin || this.proc.stdin.destroyed) return;
     const accountReadRequestId = this.nextRequestId();
     this.pendingAccountReadRequestIds.add(accountReadRequestId);
@@ -234,6 +238,7 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
   }
 
   private requestQuotaSnapshot(): void {
+    if (this.discussion) return;
     if (!this.proc?.stdin || this.proc.stdin.destroyed) return;
     const quotaReadRequestId = this.nextRequestId();
     this.eventNormalizer.registerQuotaReadRequest(quotaReadRequestId);
@@ -379,15 +384,20 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
   async spawn(ctx: AdapterLaunchContext): Promise<SpawnedProcess> {
     const override = resolveCodexCommand(resolveLaunchFieldsOrDefault(ctx.config.runtimeConfig).command, {}, process.platform, this.id);
     if (!override) throw Object.assign(new Error(`${this.id} is not installed`), { code: "not_installed" });
+    const port = discussionPort(ctx.config);
+    this.discussion = port !== undefined;
     const { spawnEnv, injectedEnv } = await prepareCliTransport(ctx);
 
     const codexHomeRoot = resolveCodexHomeRootFromEnv(spawnEnv, { cwd: ctx.workingDirectory });
     this.codexHomeRoot = codexHomeRoot;
     this.eventNormalizer.setQuotaScopeKey(codexHomeRoot);
-    const spec = resolveSpawnSpec("codex", codexAppServerArgs(spawnEnv), override);
+    const args = port === undefined ? codexAppServerArgs(spawnEnv) : discussionArgs(port);
+    const spec = resolveSpawnSpec("codex", args, override);
+    if (this.discussion && spec.shell) throw new Error("Discussion requires a native executable");
     const proc = spawnAgentProcess(spec.command, spec.args, {
       cwd: ctx.workingDirectory,
       env: spawnEnv,
+      ...(this.discussion ? { windowsCache: "Qunce" as const } : {}),
       shell: spec.shell,
     });
     this.proc = proc;
@@ -424,8 +434,9 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
       const freshParams: Record<string, unknown> = {
         cwd: ctx.workingDirectory,
         approvalPolicy: "never",
-        sandbox: "danger-full-access",
-        sandbox_mode: "danger-full-access",
+        ...(this.discussion ? discussionThread() : {
+          sandbox: "danger-full-access", sandbox_mode: "danger-full-access",
+        }),
         experimentalRawEvents: true,
       };
       if (f.model) freshParams.model = f.model;
@@ -435,7 +446,7 @@ export class CodexDriver<Id extends CodexBackendId = "codex-cli"> implements Bac
         ctx.workingDirectory,
         f.reasoningEffort,
       );
-      if (threadConfig) freshParams.config = threadConfig;
+      if (threadConfig && !this.discussion) freshParams.config = threadConfig;
       if (f.fastMode) freshParams.serviceTier = "fast";
       const trimmedAppend = ctx.instructionDelivery === "append_only" ? ctx.standingPrompt.trim() : "";
       if (trimmedAppend) freshParams.developerInstructions = trimmedAppend;

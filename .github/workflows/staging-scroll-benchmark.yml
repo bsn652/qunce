@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Staging Scroll Benchmark
 
 on:
@@ -63,6 +64,7 @@ concurrency:
 
 jobs:
   scroll-benchmark:
+    if: github.repository == 'alookai/alook'
     name: Staging scroll benchmark (${{ inputs.pairs }} pairs)
     runs-on: ubuntu-latest
     environment: staging-loadtest

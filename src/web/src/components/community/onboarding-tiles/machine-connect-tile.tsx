@@ -1,14 +1,17 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { cn } from "@/lib/utils"
 import { TileIcon, TilePulseDot, TileSvg } from "./tile-primitives"
 import styles from "./onboarding-tiles.module.css"
 
 export function MachineConnectTile({ idPrefix = "ot-machine-connect" }: { idPrefix?: string }) {
+  const { t } = useLocale()
   return (
     <TileSvg
       idPrefix={idPrefix}
-      label="Your computer connects through Alook so you can reach your local bots from your phone or browser anywhere."
+      label={t("Your computer connects through Alook so you can reach your local bots from your phone or browser anywhere.")}
     >
       {(id) => (
         <>
@@ -18,7 +21,7 @@ export function MachineConnectTile({ idPrefix = "ot-machine-connect" }: { idPref
           <g transform="translate(100 32)">
             <circle cx="0" cy="0" r="20" data-ot-anim="" data-ot-rm="hide" className={cn(styles.onlineStroke, styles.originCenter, styles.mcRingHub)} opacity="0" />
             <circle cx="0" cy="0" r="19" className={styles.surface} />
-            <image href="/alook.svg" x="-13" y="-13" width="26" height="26" />
+            <image href={process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? "/qunce.svg" : "/alook.svg"} x="-13" y="-13" width="26" height="26" />
           </g>
 
           <g transform="translate(52 94)">

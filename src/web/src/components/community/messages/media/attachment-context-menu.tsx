@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState, type ReactElement } from "react"
 import { flushSync } from "react-dom"
@@ -56,6 +58,7 @@ export function AttachmentContextMenu({
   allowTouchMenu?: boolean
   disabled?: boolean
 }) {
+  const { t } = useLocale()
   const [touchInput, setTouchInput] = useState(false)
   if (!onDownload && !onSaveToMemes && !onCopyImage && !onSaveToPhotos && !onShare) return trigger
   const menuDisabled = disabled || (!allowTouchMenu && touchInput)
@@ -96,19 +99,19 @@ export function AttachmentContextMenu({
           if (touchInput) flushSync(() => setTouchInput(false))
         }}
       />
-      {!menuDisabled && <ContextMenuContent aria-label={`Attachment actions for ${attachmentName}`}>
+      {!menuDisabled && <ContextMenuContent aria-label={t("Attachment actions for {name}", { name: attachmentName })}>
         {onDownload && (
           <>
             {!allowTouchMenu && (
               <ContextMenuItem disabled={!onOpen} onClick={onOpen}>
                 <FolderOpen aria-hidden className="size-4" />
-                Open
+                {t("Open")}
               </ContextMenuItem>
             )}
             {onCopyImage && (
               <ContextMenuItem disabled={copyingImage} onClick={onCopyImage}>
                 <Copy aria-hidden className="size-4" />
-                Copy
+                {t("Copy")}
               </ContextMenuItem>
             )}
             {onSaveToPhotos && (
@@ -124,7 +127,7 @@ export function AttachmentContextMenu({
             {onShare && (
               <ContextMenuItem disabled={sharing} onClick={onShare}>
                 <Share2 aria-hidden className="size-4" />
-                Share
+                {t("Share")}
               </ContextMenuItem>
             )}
           </>
@@ -132,7 +135,7 @@ export function AttachmentContextMenu({
         {onSaveToMemes && (
           <ContextMenuItem disabled={savingToMemes || savedToMemes} onClick={onSaveToMemes}>
             {savedToMemes ? <Check aria-hidden className="size-4" /> : <Heart aria-hidden className="size-4" />}
-            <span>{savedToMemes ? "Saved to Memes" : "Save to Memes"}</span>
+            <span>{savedToMemes ? t("Saved to Memes") : t("Save to Memes")}</span>
           </ContextMenuItem>
         )}
       </ContextMenuContent>}

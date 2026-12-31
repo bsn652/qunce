@@ -1,6 +1,8 @@
+// Modified by Qunce. Inline the local mark so shared images do not depend on network loading.
 "use client"
 
 import { useEffect, useId, useRef, type RefObject } from "react"
+import { useLocale } from "@/i18n/locale"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import {
@@ -175,7 +177,25 @@ function useLogoMotion(
   }, [characterOnly, foregroundRef, svgRef])
 }
 
-export function AnimatedAlookLogo({ className, characterOnly = false }: { className?: string; characterOnly?: boolean }) {
+type MarkProps = { className?: string; characterOnly?: boolean }
+
+export function AnimatedAlookLogo(props: MarkProps) {
+  const { t } = useLocale()
+  if (process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1") return <UpstreamLogo {...props} />
+  return (
+    <svg viewBox="0 0 64 64" fill="none" role="img" aria-label={t("Qunce")}
+      className={cn("pointer-events-none select-none", props.className)}>
+      <rect width="64" height="64" rx="17" fill="#12594e"/>
+      <path d="M15 15h24a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H28L16 49v-8a6 6 0 0 1-6-6V21a6 6 0 0 1 5-6Z" fill="#f9f6e9"/>
+      <path d="M35 27h12a8 8 0 0 1 8 8v9a7 7 0 0 1-4 6v6l-10-6h-6a9 9 0 0 1-9-9v-5a9 9 0 0 1 9-9Z" fill="#f6b85f"/>
+      <path d="M26 41v-5a9 9 0 0 1 9-9h12v6a8 8 0 0 1-8 8Z" fill="#153d37"/>
+      <circle cx="20" cy="27" r="3" fill="#12594e"/>
+      <circle cx="36" cy="34" r="3" fill="#f9f6e9"/>
+    </svg>
+  )
+}
+
+function UpstreamLogo({ className, characterOnly = false }: MarkProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const foregroundRef = useRef<SVGGElement>(null)
   const clipId = `alook-logo-${useId().replaceAll(":", "")}`

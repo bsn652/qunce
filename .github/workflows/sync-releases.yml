@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Sync Release Manifest
 
 on:
@@ -7,7 +8,7 @@ on:
 jobs:
   sync:
     name: Sync release manifest to web cache
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'alookai/alook' && (github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:

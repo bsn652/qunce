@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ComponentProps } from "react"
 import { overlayLoad } from "@/lib/overlay-load"
@@ -52,6 +54,7 @@ function MessageContextPaneBody({ snapshot, close }: { snapshot: ContextProps; c
 }
 
 export function LazyMessageContextSheet(props: ContextProps) {
+  const { t } = useLocale()
   const openPane = useOpenDesktopPane()
   const requestKey = props.open ? JSON.stringify([props.channelId, props.serverId, props.type, props.isGroupDm, props.targetSeq, props.targetMessageId]) : null
   useDesktopPaneRequest(
@@ -59,7 +62,7 @@ export function LazyMessageContextSheet(props: ContextProps) {
     requestKey,
     () => ({
       key: `message:${requestKey}`,
-      title: props.targetSeq == null ? "Message" : `Message #${props.targetSeq}`,
+      title: props.targetSeq == null ? t("Message") : t("Message #{seq}", { seq: props.targetSeq }),
       icon: "message",
       scope: { serverId: props.serverId ?? null, channelId: props.channelId },
       body: (close) => <MessageContextPaneBody snapshot={props} close={close} />,

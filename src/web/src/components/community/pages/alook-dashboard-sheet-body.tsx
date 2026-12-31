@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback } from "react"
 import { ArtifactCornerActions } from "@/components/community/pages/page-loading-overlay"
@@ -26,6 +28,7 @@ export function AlookDashboardSheetSurface({
   titleSlot: (title: string) => React.ReactNode
   shareTrigger: (pageId: string) => React.ReactNode
 }) {
+  const { t } = useLocale()
   const docQuery = useAlookDocQuery(page?.id ?? null, sourceMessageId, open, {
     refetchInterval: (q) => dashboardPollInterval(q.state.error),
     conditionalPoll: true,
@@ -40,9 +43,9 @@ export function AlookDashboardSheetSurface({
   }, [])
   return (
     <>
-      <div className="sr-only">{titleSlot(doc?.title ?? page?.title ?? "Dashboard")}</div>
+      <div className="sr-only">{titleSlot(doc?.title ?? page?.title ?? t("Dashboard"))}</div>
       <ArtifactCornerActions
-        fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip="Close dashboard"
+        fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip={t("Close dashboard")}
         leading={page && doc?.canManageShare ? shareTrigger(page.id) : undefined}
       />
       <div className="relative flex min-h-0 flex-1 flex-col bg-background">

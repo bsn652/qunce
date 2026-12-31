@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ArrowRight } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
@@ -19,10 +21,11 @@ import {
 } from "@/components/community/billing/plan-upgrade-prompts"
 
 export function MachineCapacityUsage({ summary, onViewPlan }: { summary: MachineCapacitySummary | null; onViewPlan: () => void }) {
+  const { t, label } = useLocale()
   const online = summary?.onlineCount ?? 0
   const owned = summary?.ownedCount ?? 0
   const limit = summary?.limit ?? 0
-  const name = summary?.isFounder ? "Founder" : summary?.plan.displayName
+  const name = summary?.isFounder ? t("Founder") : label(summary?.plan.displayName ?? "")
   return (
     <Popover>
       <PopoverTrigger
@@ -33,22 +36,22 @@ export function MachineCapacityUsage({ summary, onViewPlan }: { summary: Machine
             type="button"
             data-testid="machine-plan-summary"
             disabled={!summary}
-            aria-label={summary ? `Online machines: ${online} of ${limit} allowed, ${owned} owned, ${name} plan` : "Online machines loading"}
+            aria-label={summary ? t("Online machines: {online} of {limit} allowed, {owned} owned, {plan} plan", { online, limit, owned, plan: name }) : t("Online machines loading")}
             className={CAPACITY_USAGE_TRIGGER_CLASS}
           >
-            <CapacityUsageTriggerContent kind="machine" summary={summary} inUse={online} loadingLabel="Online machines" />
+            <CapacityUsageTriggerContent kind="machine" summary={summary} inUse={online} loadingLabel={t("Online machines")} />
           </button>
         }
       />
       <PopoverContent className="w-64 overflow-hidden p-0" side="bottom" align="start">
         <CapacityUsagePopoverBody
-          heading="Online machines"
+          heading={t("Online machines")}
           planName={name}
           inUse={online}
           limit={limit}
-          inUseAriaLabel={`${online} of ${limit} online machine slots used`}
-          ownedLabel={`${owned} ${owned === 1 ? "machine" : "machines"} owned`}
-          footer={<PopoverClose onClick={onViewPlan} render={<Button variant="ghost" size="sm" className="-mx-2 min-h-11 justify-between sm:min-h-8" />}>View plan<ArrowRight className="size-3.5" /></PopoverClose>}
+          inUseAriaLabel={t("{count} of {total} online machine slots used", { count: online, total: limit })}
+          ownedLabel={t(owned === 1 ? "{count} machine owned" : "{count} machines owned", { count: owned })}
+          footer={<PopoverClose onClick={onViewPlan} render={<Button variant="ghost" size="sm" className="-mx-2 min-h-11 justify-between sm:min-h-8" />}>{t("View plan")}<ArrowRight className="size-3.5" /></PopoverClose>}
         />
       </PopoverContent>
     </Popover>
@@ -56,8 +59,9 @@ export function MachineCapacityUsage({ summary, onViewPlan }: { summary: Machine
 }
 
 export function MachineLimitDialog({ open, onOpenChange, onViewPlan, reconnect = false, ...copyProps }: CapacityLimitDialogProps & { reconnect?: boolean }) {
+  const { locale } = useLocale()
   useTrackPaywallHit(open, "machine_limit")
-  const { tiers, upgradeable, title, description } = buildCapacityLimitCopy({ ...copyProps, kind: "machine", reconnect })
+  const { tiers, upgradeable, title, description } = buildCapacityLimitCopy({ ...copyProps, kind: "machine", reconnect }, locale)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" data-testid="machine-limit-modal">

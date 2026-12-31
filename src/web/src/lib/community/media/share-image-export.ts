@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { isDesktop, isMobile, isTauri, tauriInvoke } from "@alook/shared"
 import { canWriteWebClipboardImage, writePngBlobToWebClipboard } from "@/lib/clipboard"
 import { ShareImageSessionBudgetError, ShareImageSessionError } from "@/lib/community/media/share-image-session"
@@ -114,7 +116,7 @@ export function shareCardRenderErrorMessage(error: unknown): string | null {
       && (error.cause as { name?: unknown }).name === "ShareImageSessionBudgetError"
     )
   ) {
-    return "Selected images are too large — select fewer messages or images"
+    return currentText("Selected images are too large — select fewer messages or images")
   }
   const stage = {
     source: "preparing the preview",
@@ -138,22 +140,22 @@ export function shareImageErrorMessage(
     return null
   }
   if (code === "image_too_large") {
-    return "Image is too large — select fewer messages"
+    return currentText("Image is too large — select fewer messages")
   }
   if (code === "outdated_client") {
     return mobileNative
-      ? "Update Alook App to the latest version to copy or save images"
+      ? currentText("Update Alook App to the latest version to copy or save images")
       : "Update Alook Desktop to the latest version to copy images"
   }
   if (action === "download" && code === "permission_denied") {
-    return "Couldn’t save — allow Photos access in Settings"
+    return currentText("Couldn’t save — allow Photos access in Settings")
   }
   const renderMessage = shareCardRenderErrorMessage(error)
   if (renderMessage) return renderMessage
   if (action === "copy") {
     return mobileNative
-      ? "Couldn’t copy — try Save instead"
-      : "Couldn’t copy — try Download instead"
+      ? currentText("Couldn’t copy — try Save instead")
+      : currentText("Couldn’t copy — try Download instead")
   }
-  return mobileNative ? "Couldn’t save" : "Couldn’t generate image"
+  return mobileNative ? "Couldn’t save" : currentText("Couldn’t generate image")
 }

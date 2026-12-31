@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -15,6 +17,7 @@ export const FORUM_SEARCH_FIELD_CLASS = "relative min-w-0 flex-1 @min-[560px]/fo
 const POST_ROW_CLASS = "px-4 py-0"
 
 export function ForumPostSkeleton({ postId, grouped = true }: { postId?: string; grouped?: boolean }) {
+  const { t } = useLocale()
   const Container = grouped ? SkeletonGroup : "div"
   return (
     <Container
@@ -22,7 +25,7 @@ export function ForumPostSkeleton({ postId, grouped = true }: { postId?: string;
       data-testid={postId === undefined ? undefined : tid.forumThreadCard(postId)}
       role="status"
       aria-busy="true"
-      aria-label="Loading post"
+      aria-label={t("Loading post")}
       className={cn("flex flex-col", POST_ROW_CLASS)}
     >
       <div className="flex min-h-8 items-center"><Skeleton className="h-4 w-2/3 rounded" /></div>

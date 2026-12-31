@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { MouseEvent } from "react"
 import { ArrowUpRight } from "@/components/icons/lucide"
@@ -73,6 +75,7 @@ export function InboxMessagePreview({
   paddingTop?: number
   paddingBottom?: number
 }) {
+  const { t } = useLocale()
   const hoverCapable = useHoverCapable()
   const hasQuickActions = Boolean(onToggleReaction || onReact || onCopy || onReply)
   const openMessage = onOpen && ((event: MouseEvent<HTMLDivElement>) => {
@@ -99,7 +102,7 @@ export function InboxMessagePreview({
           }
         />
       ) : null}
-      {onOpen && <button type="button" className="sr-only focus:not-sr-only focus:underline" onClick={onOpen}>Open message</button>}
+      {onOpen && <button type="button" className="sr-only focus:not-sr-only focus:underline" onClick={onOpen}>{t("Open message")}</button>}
       <div className="relative z-1 flow-root">
         <Message
           m={message}
@@ -140,8 +143,9 @@ export function InboxTodoReferenceRow({
   onSelect?: (todoId: string) => void
   first?: boolean
 }) {
+  const { t } = useLocale()
   const card = todo.m.decisionCard
-  const title = card?.summary ?? card?.questions[0]?.question ?? todo.m.content ?? "Pending question"
+  const title = card?.summary ?? card?.questions[0]?.question ?? todo.m.content ?? t("Pending question")
   return (
     <div style={{ paddingBlock: `${first ? 8 : MESSAGE_ROW_VERTICAL_PADDING_PX}px ${MESSAGE_ROW_VERTICAL_PADDING_PX}px` }}>
       <button
@@ -154,7 +158,7 @@ export function InboxTodoReferenceRow({
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <Badge variant="secondary" className="shrink-0 text-xs font-medium">
-            Question
+            {t("Question")}
           </Badge>
           <span className="min-w-0 truncate text-sm font-medium leading-snug text-foreground" title={title}>
             {title}
@@ -162,7 +166,7 @@ export function InboxTodoReferenceRow({
         </span>
         {onSelect && (
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
-            <span>Answer</span>
+            <span>{t("Answer")}</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </span>
         )}

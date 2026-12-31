@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { translate, type Locale } from "@/i18n/messages"
 import {
   DM_SERVER,
   GROUP_SERVER,
@@ -65,7 +67,7 @@ export function extractRefServerHandle(ref: string): string | null {
   }
 }
 
-export function parseDisplayRefParts(ref: string | null | undefined): {
+export function parseDisplayRefParts(ref: string | null | undefined, locale: Locale = "en"): {
   serverPrefix?: string
   label: string
   seqSuffix?: number
@@ -73,23 +75,23 @@ export function parseDisplayRefParts(ref: string | null | undefined): {
   icon?: "channel" | "group"
 } {
   if (!ref) {
-    return { label: "Linked chat", showIcon: true }
+    return { label: translate(locale, "Linked chat"), showIcon: true }
   }
   try {
     const parsed = parseRef(ref)
     if (parsed.server === DM_SERVER) {
       const peer = parseNameAndTag(parsed.channel)
       return {
-        serverPrefix: "DM",
+        serverPrefix: translate(locale, "DM"),
         label: peer ? `@${peer.name}` : parsed.channel,
         seqSuffix: parsed.seq,
         showIcon: false,
       }
     }
     const containerMeta = parsed.server === GROUP_SERVER
-      ? { label: "Group chat", showIcon: true, icon: "group" as const }
+      ? { label: translate(locale, "Group chat"), showIcon: true, icon: "group" as const }
       : parsed.server === LOCAL_SERVER
-        ? { label: "Background tasks", showIcon: false }
+        ? { label: translate(locale, "Background tasks"), showIcon: false }
         : null
     if (containerMeta) {
       const iconProp = containerMeta.icon ? { icon: containerMeta.icon } : {}

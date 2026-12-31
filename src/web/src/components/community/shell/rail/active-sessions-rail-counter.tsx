@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useId, type CSSProperties, type ReactElement, type ReactNode } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -25,8 +27,9 @@ import { useCommunityPreviewNavigation } from "../community-preview-navigation"
 const ACTIVE_SESSION_ROW_WIDTHS = ["w-28", "w-24", "w-32"] as const
 
 function ActiveSessionsPopoverSkeleton() {
+  const { t } = useLocale()
   return (
-    <SkeletonGroup role="status" aria-label="Active sessions" aria-busy="true" className="flex flex-col p-2">
+    <SkeletonGroup role="status" aria-label={t("Active sessions")} aria-busy="true" className="flex flex-col p-2">
       <div aria-hidden="true" className="flex min-h-7 items-center px-2">
         <Skeleton className="h-3 w-12 rounded" />
       </div>

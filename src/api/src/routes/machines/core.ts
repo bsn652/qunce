@@ -65,6 +65,7 @@ export const machineCoreRoutes = new Hono<AppEnv>()
     }
   })
   .post("/pair", requireHumanAuth(), async (c) => {
+    if (c.env.QUNCE_LOCAL === "1") return c.body(null, 403)
     const human = c.get("humanAuth")!
     const rate = await checkRateLimit(c.env, "community:machinePair", human.userId)
     if (!rate.allowed) {

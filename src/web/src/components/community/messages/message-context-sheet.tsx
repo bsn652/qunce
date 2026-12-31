@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { withImageGallery } from "./media/image-preview-gallery"
 
@@ -166,6 +168,7 @@ export function messageContextQueryFn(
  * failed optimistic rows.
  */
 export function MessageContextSheet(props: React.ComponentProps<typeof MessageContextSheetContent>) {
+  const { t } = useLocale()
   const runtime = useCommunityRuntime()
   const client = useQueryClient()
   const ws = useSelector(runtime.ws, state => state)
@@ -174,7 +177,7 @@ export function MessageContextSheet(props: React.ComponentProps<typeof MessageCo
   if (!props.open || !lifecycle.active || ws.profileViewerId === null || !getCommunityDbRegistry(client)) return null
   const token = captureCommunityLiveSnapshotToken(client, props.channelId)
   const scopeKey = conversationListScopeKey({ proof: token, tag: null })
-  if (denied) return <CommunitySheet embedded={props.embedded} open onOpenChange={props.onOpenChange} title="Message"><p role="alert" className="p-4 text-sm text-muted-foreground">You can no longer read this conversation.</p></CommunitySheet>
+  if (denied) return <CommunitySheet embedded={props.embedded} open onOpenChange={props.onOpenChange} title={t("Message")}><p role="alert" className="p-4 text-sm text-muted-foreground">{t("You can no longer read this conversation.")}</p></CommunitySheet>
   return <MessageContextSheetContent key={JSON.stringify([scopeKey, props.targetMessageId ?? props.targetSeq])} {...props} />
 }
 
@@ -219,6 +222,7 @@ function MessageContextSheetContent({
   type?: ScopeType
   isGroupDm?: boolean
 }) {
+  const { t } = useLocale()
   const currentUser = useCurrentUser()
   const uiHandlers = useUiHandlers()
   const queryClient = useQueryClient()
@@ -330,9 +334,9 @@ function MessageContextSheetContent({
       emoji,
       userId: currentUser.id,
       currentMe,
-      onError: (error) => toastApiError(error, "Failed to update reaction"),
+      onError: (error) => toastApiError(error, t("Failed to update reaction")),
     })
-  }, [channelId, currentUser.id, findMessage, type])
+  }, [t, channelId, currentUser.id, findMessage, type])
 
   const toggleReaction = useCallback((messageId: string, emoji: string) => {
     runReactionIntent(toggleReactionApi, messageId, emoji)
@@ -347,11 +351,11 @@ function MessageContextSheetContent({
     const content = m ? (selectedText ?? m.content ?? "") : ""
     if (content) {
       void copyTextWithFeedback(content, {
-        onSuccess: () => toast("Copied to clipboard"),
-        onError: () => toast.error("Couldn't copy to clipboard"),
+        onSuccess: () => toast(t("Copied to clipboard")),
+        onError: () => toast.error(t("Couldn't copy to clipboard")),
       })
     }
-  }, [findMessage])
+  }, [t, findMessage])
 
   const onReplyId = useCallback((id: string) => {
     if (!onReply) return
@@ -377,14 +381,14 @@ function MessageContextSheetContent({
     const isPinned = pinnedIds?.has(id)
     if (isPinned) {
       unpinMessageMut.mutate({ channelId, messageId: id }, {
-        onSuccess: () => toast("Message unpinned"),
-        onError: (e) => toastApiError(e, "Failed to unpin message"),
+        onSuccess: () => toast(t("Message unpinned")),
+        onError: (e) => toastApiError(e, t("Failed to unpin message")),
       })
     } else {
       const origin = slotId !== null ? threadView.tryCapture() : undefined
       pinMessageMut.mutate({ channelId, messageId: id }, {
         onSuccess: () => {
-          toast("Message pinned")
+          toast(t("Message pinned"))
           if (onOpenPinned) {
             if (slotId !== null && !origin) return
             try {
@@ -397,10 +401,10 @@ function MessageContextSheetContent({
             onOpenPinned()
           }
         },
-        onError: (e) => toastApiError(e, "Failed to pin message"),
+        onError: (e) => toastApiError(e, t("Failed to pin message")),
       })
     }
-  }, [type, channelId, pinnedIds, pinMessageMut, unpinMessageMut, onOpenChange, onOpenPinned, slotId, threadView])
+  }, [t, type, channelId, pinnedIds, pinMessageMut, unpinMessageMut, onOpenChange, onOpenPinned, slotId, threadView])
 
   const allowThreads = type === "channel" || (type === "dm" && isGroupDm)
   const onOpenThreadId = useCallback((threadId: string) => {
@@ -437,9 +441,9 @@ function MessageContextSheetContent({
       assertActive?.()
       if (slotId !== null || type === "dm") onOpenThreadId(created.id)
     } catch (e) {
-      if (!isAbortError(e)) toastApiError(e, "Failed to create thread")
+      if (!isAbortError(e)) toastApiError(e, t("Failed to create thread"))
     }
-  }, [allowThreads, channelId, createThreadMut, findMessage, onOpenThreadId, serverId, slotId, threadView, type])
+  }, [t, allowThreads, channelId, createThreadMut, findMessage, onOpenThreadId, serverId, slotId, threadView, type])
 
   const onPreviewImage = useCallback((image: ImagePreview) => {
     uiHandlers.previewImage?.(withImageGallery(image, renderRows))
@@ -514,13 +518,13 @@ function MessageContextSheetContent({
 
       {query.isError && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Couldn&rsquo;t load the message. <Button variant="ghost" size="sm" type="button" className="h-auto p-0 underline" onClick={() => { void query.refetch() }}>Retry</Button>
+          {t("Couldn&rsquo;t load the message.")} <Button variant="ghost" size="sm" type="button" className="h-auto p-0 underline" onClick={() => { void query.refetch() }}>{t("Retry")}</Button>
         </p>
       )}
 
       {anchorMissing && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Message not found — it may have been deleted.
+          {t("Message not found — it may have been deleted.")}
         </p>
       )}
 

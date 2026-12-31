@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { ExternalLink, RefreshCw, RotateCcw } from "@/components/icons/lucide"
@@ -15,13 +17,14 @@ import type {
 import { cn } from "@/lib/utils"
 
 function GrantedTag() {
+  const { t } = useLocale()
   return (
     <Badge
       variant="outline"
       className="gap-1.5 border-status-online/25 bg-status-online/10 font-medium text-status-online"
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-status-online" />
-      <span>Granted</span>
+      <span>{t("Granted")}</span>
     </Badge>
   )
 }
@@ -47,6 +50,7 @@ function PermissionStepRow({
   disabled: boolean
   onOpenSettings: () => void
 }) {
+  const { t } = useLocale()
   return (
     <li className="flex items-start gap-3">
       <div className="pt-0.5">
@@ -70,7 +74,7 @@ function PermissionStepRow({
             disabled={opening || disabled}
             onClick={onOpenSettings}
           >
-            <span>{opening ? "Opening…" : "Open System Settings"}</span>
+            <span>{opening ? t("Opening…") : t("Open System Settings")}</span>
             <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </Button>
         ) : null}
@@ -88,6 +92,7 @@ export function ComputerUsePermissions({
   initialStatus?: ComputerPermissionsStatus
   initialResetDialogOpen?: boolean
 }) {
+  const { t } = useLocale()
   const {
     status,
     loading,
@@ -109,19 +114,18 @@ export function ComputerUsePermissions({
   const allGranted = axGranted && scGranted
   const targetAppName = status?.helperBundled === false ? "Alook" : "Alook Computer Use"
   const resetDialogDescription =
-    `Clears saved Mac permissions for ${targetAppName} so you can turn them on fresh`
-    + " — useful if they stop working after an update."
+    t("Clears saved Mac permissions for {name} so you can turn them on fresh", { name: targetAppName })
+    + t(" — useful if they stop working after an update.")
 
   const step1State: StepNumberState = axGranted ? "done" : "active"
   const step2State: StepNumberState = scGranted ? "done" : axGranted ? "active" : "pending"
   const step3State: StepNumberState = allGranted ? "done" : "pending"
 
   const returnHint: ReactNode = allGranted
-    ? "Both macOS permissions are active. Your assistant can interact with desktop apps when you ask."
+    ? t("Both macOS permissions are active. Your assistant can interact with desktop apps when you ask.")
     : (
       <>
-        Turn on <span className="font-medium text-foreground">{targetAppName}</span> in System Settings,
-        then switch back here — status updates automatically.
+        {t("Turn on")} <span className="font-medium text-foreground">{targetAppName}</span> {t("in System Settings, then switch back here — status updates automatically.")}
       </>
     )
 
@@ -131,11 +135,11 @@ export function ComputerUsePermissions({
         alert
         open={resetOpen}
         onOpenChange={(open) => { if (!open && !resetting) setResetOpen(false) }}
-        title="Reset Computer Use permissions?"
+        title={t("Reset Computer Use permissions?")}
         description={resetDialogDescription}
-        cancelLabel="Cancel"
-        confirmLabel="Reset permissions"
-        loadingLabel="Resetting…"
+        cancelLabel={t("Cancel")}
+        confirmLabel={t("Reset permissions")}
+        loadingLabel={t("Resetting…")}
         confirmVariant="destructive"
         loading={resetting}
         showLoadingSpinner
@@ -144,7 +148,7 @@ export function ComputerUsePermissions({
 
       <div className="flex w-full flex-col gap-5">
         <p className="text-sm leading-6 text-muted-foreground">
-          Let your bot see and click desktop apps on this Mac. Change anytime in System Settings.
+          {t("Let your bot see and click desktop apps on this Mac. Change anytime in System Settings.")}
         </p>
 
         {loading && !status ? (
@@ -160,15 +164,14 @@ export function ComputerUsePermissions({
             ))}
           </div>
         ) : (
-          <ol aria-label="Computer Use setup steps" className="space-y-5">
+          <ol aria-label={t("Computer Use setup steps")} className="space-y-5">
             <PermissionStepRow
               step={1}
               state={step1State}
-              title="Allow Accessibility"
+              title={t("Allow Accessibility")}
               description={(
                 <>
-                  Turn on <span className="font-medium text-foreground">{targetAppName}</span> so your
-                  bot can see what&apos;s on screen, click buttons, and type when you ask.
+                  {t("Turn on")} <span className="font-medium text-foreground">{targetAppName}</span> {t("so your bot can see what's on screen, click buttons, and type when you ask.")}
                 </>
               )}
               hint={showAxResetHint && !axGranted ? (
@@ -179,9 +182,8 @@ export function ComputerUsePermissions({
                     + "text-xs leading-5 text-foreground/90"
                   }
                 >
-                  Already turned on in System Settings? Click{" "}
-                  <span className="font-medium text-foreground">Reset permissions</span> below to clear
-                  an old macOS entry, then turn it on again.
+                  {t("Already turned on in System Settings? Click")}{" "}
+                  <span className="font-medium text-foreground">{t("Reset permissions")}</span> {t("below to clear an old macOS entry, then turn it on again.")}
                 </p>
               ) : null}
               granted={axGranted}
@@ -192,11 +194,10 @@ export function ComputerUsePermissions({
             <PermissionStepRow
               step={2}
               state={step2State}
-              title="Allow Screen Recording"
+              title={t("Allow Screen Recording")}
               description={(
                 <>
-                  Turn on <span className="font-medium text-foreground">{targetAppName}</span> so your
-                  assistant can capture window screenshots to see what is on screen.
+                  {t("Turn on")} <span className="font-medium text-foreground">{targetAppName}</span> {t("so your assistant can capture window screenshots to see what is on screen.")}
                 </>
               )}
               granted={scGranted}
@@ -210,7 +211,7 @@ export function ComputerUsePermissions({
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <h2 className="text-sm font-medium leading-6 text-foreground">
-                  {allGranted ? "Ready to use" : "Return to Alook"}
+                  {allGranted ? t("Ready to use") : t("Return to Alook")}
                 </h2>
                 <p className="text-xs leading-5 text-muted-foreground">{returnHint}</p>
               </div>
@@ -243,7 +244,7 @@ export function ComputerUsePermissions({
               className={cn("size-3.5", refreshing && "animate-spin motion-reduce:animate-none")}
               aria-hidden="true"
             />
-            <span>{refreshing ? "Checking…" : "Refresh status"}</span>
+            <span>{refreshing ? t("Checking…") : t("Refresh status")}</span>
           </Button>
 
           <Button
@@ -255,7 +256,7 @@ export function ComputerUsePermissions({
             onClick={() => setResetOpen(true)}
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            <span>Reset permissions</span>
+            <span>{t("Reset permissions")}</span>
           </Button>
         </div>
       </div>

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useOpenDesktopPane } from "@/contexts/community/desktop-pane-context"
 import type { ReactNode } from "react"
@@ -14,12 +16,13 @@ import { cn } from "@/lib/utils"
 import { useUiHandlers, type ForwardedMessagesPreviewTarget } from "@/stores/community"
 
 function useForwardedPane() {
+  const { t } = useLocale()
   const open = useOpenDesktopPane()
   return (target: ForwardedMessagesPreviewTarget, fallback: (target: ForwardedMessagesPreviewTarget) => void) => {
     if (!open || !target.messageId) return fallback(target)
     open({
       key: `message:forwarded:${target.messageId}`,
-      title: "Forwarded messages",
+      title: t("Forwarded messages"),
       icon: "forwarded",
       forwarded: target,
     })
@@ -192,6 +195,7 @@ export function ForwardedMessageCard({
   onOpenForwarded?: (target: ForwardedMessagesPreviewTarget) => void
   className?: string
 }) {
+  const { t } = useLocale()
   const open = useForwardedPane()
   const hasCommunityDb = useOptionalCommunityDbRegistry() !== null
   const isBundle = card.items.length > 1
@@ -201,8 +205,8 @@ export function ForwardedMessageCard({
     : card.items
   const hiddenCount = card.items.length - visibleItems.length
   const ariaLabel = isBundle
-    ? `View ${card.items.length} forwarded messages`
-    : "View forwarded message"
+    ? t("View {count} forwarded messages", { count: card.items.length })
+    : t("View forwarded message")
 
   const previewTarget: ForwardedMessagesPreviewTarget = {
     ...(messageId ? { messageId } : {}),
@@ -222,7 +226,7 @@ export function ForwardedMessageCard({
       ))}
       {hiddenCount > 0 && (
         <p className="pt-0.5 text-xs font-medium text-muted-foreground">
-          +{hiddenCount} more messages
+          +{hiddenCount} {t("more messages")}
         </p>
       )}
     </div>

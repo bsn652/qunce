@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { BotListSkeleton } from "@/components/community/bots/bot-list-skeleton"
@@ -17,18 +19,20 @@ import {
 import { tid } from "@/lib/community/testids"
 
 function MeRootPendingFrame() {
+  const { t } = useLocale()
   return (
-    <main aria-busy="true" aria-label="Loading your space" className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <main aria-busy="true" aria-label={t("Loading your space")} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <UnresolvedMainSkeleton />
     </main>
   )
 }
 
 function RouteResolutionPendingFrame() {
+  const { t } = useLocale()
   return (
     <main
       aria-busy="true"
-      aria-label="Loading page"
+      aria-label={t("Loading page")}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       <UnresolvedMainSkeleton />

@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
 import {
   useDmFollowingBots,
@@ -113,6 +115,7 @@ export function ChannelRowFollowingBots({
   className?: string
   indicatorClassName?: string
 }) {
+  const { t } = useLocale()
   const map = useContext(SidebarFollowingBotsContext)
   const bots = previewBots ?? map?.[channelId]
   const runningBots = useMemo(() => {
@@ -125,10 +128,10 @@ export function ChannelRowFollowingBots({
   const visibleBots = runningBots.slice(0, MAX_CHANNEL_ROW_BOTS)
   const overflowCount = runningBots.length - visibleBots.length
   const label = runningBots.length === 1
-    ? `${visibleBots[0]!.name} is running`
+    ? t("{name} is running", { name: visibleBots[0]!.name })
     : overflowCount > 0
-      ? `${visibleBots.map((bot) => bot.name).join(", ")} and ${overflowCount} more are running`
-      : `${visibleBots.map((bot) => bot.name).join(", ")} are running`
+      ? t("{names} and {count} more are running", { names: visibleBots.map((bot) => bot.name).join(", "), count: overflowCount })
+      : t("{names} are running", { names: visibleBots.map((bot) => bot.name).join(", ") })
 
   return (
     <span

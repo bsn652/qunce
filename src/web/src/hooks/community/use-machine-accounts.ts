@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useMemo, useRef } from "react"
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -50,6 +52,7 @@ export function useMachineAccounts(
   machine: MachineWithOptionalCapabilities,
   options: { enabled?: boolean; preview?: boolean } = {},
 ) {
+  const { t } = useLocale()
   const { enabled = true, preview = false } = options
   const client = useQueryClient()
   const wsConnected = useCommunityWsStore((state) => state.connectionStatus === "connected")
@@ -97,7 +100,7 @@ export function useMachineAccounts(
       const code = reason === "request" ? extractApiErrorCode(error) : undefined
       const isReactiveUpgradeOnly =
         code === "DAEMON_UPDATE_REQUIRED" && "poolId" in op && isReactiveOnlyAccountPool(op.poolId)
-      const fallback = reason === "timeout" ? "Request timed out. Check this machine is online and try again." : undefined
+      const fallback = reason === "timeout" ? t("Request timed out. Check this machine is online and try again.") : undefined
       const message = formatMachineAccountsError(code, fallback)
       let matched = false
       client.setQueryData<MachineAccountsCacheEntry>(key, (prev) => {
@@ -132,7 +135,7 @@ export function useMachineAccounts(
       if (preview || !enabled) return false
       if (!isOnline || !capabilitySupported || !wsConnected) {
         const code = !isOnline ? "MACHINE_OFFLINE" : !capabilitySupported ? "DAEMON_UPDATE_REQUIRED" : undefined
-        const message = code ? formatMachineAccountsError(code) : "Connection lost. Reconnect to manage accounts."
+        const message = code ? formatMachineAccountsError(code) : t("Connection lost. Reconnect to manage accounts.")
         if (code) client.setQueryData<MachineAccountsCacheEntry>(key, (prev) => ({ ...prev, error: message, errorCode: code }))
         if (!opts.silentError) toast.error(message)
         return false
@@ -152,7 +155,7 @@ export function useMachineAccounts(
       silentNextRef.current = false
       return ok
     },
-    [capabilitySupported, client, enabled, isOnline, key, preview, reactiveCapabilitySupported, runRpc, wsConnected],
+    [t, capabilitySupported, client, enabled, isOnline, key, preview, reactiveCapabilitySupported, runRpc, wsConnected],
   )
 
   const refresh = useCallback(

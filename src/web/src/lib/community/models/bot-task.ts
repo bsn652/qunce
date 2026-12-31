@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { replaceInlineQuotesForPreview, type BotTaskEventKind } from "@alook/shared"
 import type { Msg } from "@/lib/community/models/message"
 
@@ -211,11 +213,11 @@ export function formatTaskBlockerLabel(
 
 export function formatTaskBlockerTooltip(
   blockers: readonly Pick<BotTaskBlocker, "name">[] | undefined,
-  prefix = "Waiting on",
+  prefix = currentText("Waiting on"),
 ): string | undefined {
   const names = blockerNames(blockers)
   if (names.length === 0) return undefined
-  const label = prefix ? `${prefix[0]!.toUpperCase()}${prefix.slice(1)}` : "Waiting on"
+  const label = prefix ? `${prefix[0]!.toUpperCase()}${prefix.slice(1)}` : currentText("Waiting on")
   return `${label} ${names.join(", ")}`
 }
 

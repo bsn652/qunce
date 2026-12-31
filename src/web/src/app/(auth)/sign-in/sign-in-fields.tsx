@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { lazy, Suspense, type ComponentProps } from "react"
 import { Input } from "@/components/ui/input"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -40,17 +42,18 @@ export function SignInEmailField({
   onChange: React.ChangeEventHandler<HTMLInputElement>
   onFocus?: React.FocusEventHandler<HTMLInputElement>
 }) {
+  const { t } = useLocale()
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor="email" className="sr-only">
-        Email
+        {t("Email")}
       </FieldLabel>
       <Input
         id="email"
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="you@example.com"
+        placeholder={t("you@example.com")}
         className="h-11 px-4"
         value={email}
         onChange={onChange}

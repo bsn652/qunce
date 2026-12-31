@@ -75,6 +75,7 @@ function lifecycleCommandResponse(
 
 export const machineControlRoutes = new Hono<AppEnv>()
   .post("/:id/reconnect", requireHumanAuth(), async (c) => {
+    if (c.env.QUNCE_LOCAL === "1") return c.body(null, 403)
     const human = c.get("humanAuth")!
     const id = c.req.param("id")
     if (!id) return c.json({ error: "machine id is required" }, 400)

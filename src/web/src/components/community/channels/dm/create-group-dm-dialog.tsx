@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useState } from "react"
 import { Bot, Search, X } from "@/components/icons/lucide"
@@ -114,6 +116,7 @@ export function CreateGroupDmDialog({
   onOpenChange: (open: boolean) => void
   onCreated?: (conversation: CommunityGroupDmReadItem) => void
 }) {
+  const { t } = useLocale()
   const createGroupDm = useCreateGroupDm()
   const [name, setName] = useState("")
   const [query, setQuery] = useState("")
@@ -157,7 +160,7 @@ export function CreateGroupDmDialog({
       onCreated?.(conversation)
       resetAndClose()
     } catch (err) {
-      toastApiError(err, "Failed to create group chat")
+      toastApiError(err, t("Failed to create group chat"))
     }
   }
 
@@ -190,8 +193,8 @@ export function CreateGroupDmDialog({
         className="flex h-[max(75%,min(34rem,calc(100%-2rem)))] max-h-[calc(100%-2rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-120"
       >
         <PeoplePickerHeader
-          title="New Group Chat"
-          subtitle="Pick friends or your bots. Members can also invite theirs."
+          title={t("New Group Chat")}
+          subtitle={t("Pick friends or your bots. Members can also invite theirs.")}
           trailing={(
             <Badge
               variant="secondary"
@@ -206,11 +209,11 @@ export function CreateGroupDmDialog({
         <div className="flex shrink-0 flex-col gap-2.5 px-5 pt-3 pb-2">
           <Input
             data-testid={tid.groupDmCreateName}
-            placeholder="Group name (optional)"
+            placeholder={t("Group name (optional)")}
             value={name}
             maxLength={MAX_GROUP_DM_NAME_LENGTH}
             onChange={(event) => setName(event.target.value)}
-            aria-label="Group name"
+            aria-label={t("Group name")}
             className="h-10 rounded-xl text-sm"
           />
           <label className="relative block">
@@ -218,10 +221,10 @@ export function CreateGroupDmDialog({
             <Input
               data-testid={tid.groupDmCreateSearch}
               className="h-10 rounded-xl pl-9.5 text-sm"
-              placeholder="Search friends or your bots"
+              placeholder={t("Search friends or your bots")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search friends or bots"
+              aria-label={t("Search friends or bots")}
             />
           </label>
           {selectedIds.length > 0 && (
@@ -245,7 +248,7 @@ export function CreateGroupDmDialog({
           )}
           {atLimit && (
             <p className="text-xs text-muted-foreground">
-              Maximum of {MAX_GROUP_DM_MEMBERS} members reached.
+              {t("Maximum of {count} members reached.", { count: MAX_GROUP_DM_MEMBERS })}
             </p>
           )}
         </div>
@@ -258,8 +261,8 @@ export function CreateGroupDmDialog({
           <PeoplePickerBody
             state={pickerState}
             loading={<PeoplePickerRowsSkeleton secondaryLine actionClassName="size-4 rounded-xs" />}
-            errorMessage="Couldn't load friends."
-            emptyMessage="Add friends or bots first to create a group."
+            errorMessage={t("Couldn't load friends.")}
+            emptyMessage={t("Add friends or bots first to create a group.")}
             retrying={retrying}
             refreshFailed={resolved && error}
             onRetry={retry}
@@ -287,7 +290,7 @@ export function CreateGroupDmDialog({
                         {candidate.isBot && (
                           <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs">
                             <Bot className="size-3" />
-                            {candidate.isOwnBot ? "Your Bot" : "Bot"}
+                            {candidate.isOwnBot ? t("Your Bot") : t("Bot")}
                           </Badge>
                         )}
                       </div>
@@ -299,7 +302,7 @@ export function CreateGroupDmDialog({
                       checked={selected}
                       disabled={disabled}
                       onCheckedChange={() => toggleCandidate(candidate.userId)}
-                      aria-label={`Select ${candidate.name}`}
+                      aria-label={t("Select {name}", { name: candidate.name })}
                       className="shrink-0"
                     />
                   </FieldLabel>
@@ -311,14 +314,14 @@ export function CreateGroupDmDialog({
 
         <DialogFooter className="shrink-0 px-5 py-3">
           <Button variant="outline" onClick={resetAndClose} disabled={submitting}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             data-testid={tid.groupDmCreateSubmit}
             onClick={() => { void handleConfirm() }}
             disabled={selectedIds.length === 0 || submitting}
           >
-            {submitting ? "Creating…" : `Create Group (${projectedTotal})`}
+            {submitting ? t("Creating…") : t("Create Group ({count})", { count: projectedTotal })}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -341,6 +344,7 @@ export function GroupDmInviteDialog({
   existingMemberIds: ReadonlySet<string>
   currentMemberCount: number
 }) {
+  const { t } = useLocale()
   const inviteMembers = useInviteGroupDmMembers(channelId)
   const { candidates, resolved, loading, error, retrying, retry } = useGroupDmInviteeCandidates(open, existingMemberIds)
   if (!open) return null
@@ -348,8 +352,8 @@ export function GroupDmInviteDialog({
   return (
     <AddMembersDialog
       scopeId={`group-dm:${channelId}`}
-      title={groupName ? `Add members to ${groupName}` : "Add members"}
-      subtitle={`Friends and your bots (${currentMemberCount} / ${MAX_GROUP_DM_MEMBERS}).`}
+      title={groupName ? t("Add members to {name}", { name: groupName }) : t("Add members")}
+      subtitle={t("Friends and your bots ({count} / {max}).", { count: currentMemberCount, max: MAX_GROUP_DM_MEMBERS })}
       candidates={candidates.map((candidate) => ({
         userId: candidate.userId,
         name: candidate.name,
@@ -369,7 +373,7 @@ export function GroupDmInviteDialog({
         } catch (err) {
           const status = typeof err === "object" && err !== null && "status" in err ? (err as { status?: number }).status : undefined
           if (status === 409) {
-            toast.error(`Group reached the ${MAX_GROUP_DM_MEMBERS}-member limit.`)
+            toast.error(t("Group reached the {max}-member limit.", { max: MAX_GROUP_DM_MEMBERS }))
             return
           }
           throw err

@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { MAX_GROUP_DM_MEMBERS, USE_SERVER_DEFAULT, type NotifLevel } from "@alook/shared"
 import { Badge } from "@/components/ui/badge"
 import { ChannelHeader } from "@/components/community/channels/channel-header"
@@ -8,6 +10,7 @@ import { CommunityPanel } from "@/components/community/shell/community-panel"
 import type { OpenProfile } from "@/components/community/social/profile-types"
 import { tid } from "@/lib/community/testids"
 import type { GroupDmViewController } from "./use-group-dm-view"
+import { ModelDiscussion } from "./model-discussion"
 
 export type GroupDmHeaderModel = Pick<
   GroupDmViewController,
@@ -17,31 +20,37 @@ export type GroupDmHeaderModel = Pick<
 >
 
 export function GroupDmHeader({
+  discussionRoom,
   group,
   notifLevel,
   onSetNotifLevel,
   onBack,
   showThreadsTool = true,
 }: {
+  discussionRoom?: string
   group: GroupDmHeaderModel
   notifLevel: NotifLevel
   onSetNotifLevel: (level: NotifLevel) => void
   onBack: () => void
   showThreadsTool?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <ChannelHeader
       channel={group.displayName}
       kind="text"
       leadingIcon={<GroupDmAvatar members={group.memberPreviews} size={24} />}
       badge={(
-        <Badge
-          variant="secondary"
-          data-testid={tid.groupDmHeaderCount}
-          className="tabular-nums text-muted-foreground"
-        >
-          {group.memberCount} / {MAX_GROUP_DM_MEMBERS}
-        </Badge>
+        <>
+          <Badge
+            variant="secondary"
+            data-testid={tid.groupDmHeaderCount}
+            className="tabular-nums text-muted-foreground"
+          >
+            {group.memberCount} / {MAX_GROUP_DM_MEMBERS}
+          </Badge>
+          {discussionRoom && process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" && <ModelDiscussion key={discussionRoom} room={discussionRoom} />}
+        </>
       )}
       rightPanel={group.rightPanel}
       onToggle={group.toggleRightPanel}
@@ -55,14 +64,14 @@ export function GroupDmHeader({
       }}
       allowFreeformRename={Boolean(group.onRename)}
       renameValue={group.rawName ?? ""}
-      renameTitle="Rename Group"
+      renameTitle={t("Rename Group")}
       onRename={group.onRename}
       onLeave={group.onLeave}
       leaveDescription={group.isCreator
-        ? "Another person in the group will become the owner. You'll lose access until invited back."
-        : "You'll lose access until invited back."}
+        ? t("Another person in the group will become the owner. You'll lose access until invited back.")
+        : t("You'll lose access until invited back.")}
       leaveDisabledReason={group.isLastHumanCreator
-        ? "You're the last person here — delete the group instead."
+        ? t("You're the last person here — delete the group instead.")
         : undefined}
       onDissolve={group.onDissolve}
     />
@@ -74,13 +83,14 @@ export function GroupDmHero({
 }: {
   group: Pick<GroupDmViewController, "displayName" | "memberCount" | "memberPreviews">
 }) {
+  const { t } = useLocale()
   return (
     <div className="mb-4 flex flex-col items-start gap-2.5">
       <GroupDmAvatar members={group.memberPreviews} size={56} />
       <div>
         <h2 className="font-heading text-2xl font-medium tracking-tight text-foreground">{group.displayName}</h2>
         <p className="mt-1 text-sm tabular-nums text-muted-foreground">
-          Group chat · {group.memberCount} / {MAX_GROUP_DM_MEMBERS} members.
+          {t("Group chat · {count} / {max} members.", { count: group.memberCount, max: MAX_GROUP_DM_MEMBERS })}
         </p>
       </div>
     </div>

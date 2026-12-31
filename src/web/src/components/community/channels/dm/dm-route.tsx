@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
@@ -70,6 +72,7 @@ function GroupDmThreadPane({
   onNavigateParent: () => void
   onOpenThread: (childId: string) => void
 }) {
+  const { t } = useLocale()
   const isDmSidechat = sidechatParentDm !== undefined
   const currentUser = useCurrentUser()
   const uiHandlers = useUiHandlers()
@@ -136,9 +139,9 @@ function GroupDmThreadPane({
   const notifLevel = (notifications.channel[threadId] ?? USE_SERVER_DEFAULT) as ChannelNotifLevel
   const handleSetNotifLevel = useCallback((level: ChannelNotifLevel) => {
     setNotification.mutate({ channelId: threadId, level }, {
-      onError: (error) => toastApiError(error, "Failed to update notification level"),
+      onError: (error) => toastApiError(error, t("Failed to update notification level")),
     })
-  }, [setNotification, threadId])
+  }, [t, setNotification, threadId])
 
   const {
     channelRefCandidates,
@@ -193,6 +196,7 @@ export function DmRoute({
   targetHref?: string
   routeCommitted?: boolean
 }) {
+  const { t } = useLocale()
   const runtime = useCommunityRuntime()
   const router = useRouter()
   const currentUser = useCurrentUser()
@@ -252,8 +256,8 @@ export function DmRoute({
     const wasThis = wasGroupScopedRef.current?.id === dmId ? wasGroupScopedRef.current : null
     if (wasThis && !consumeVoluntaryGroupDmExit(dmId)) {
       toast(wasThis.dmSidechat
-        ? "You no longer have access to this conversation."
-        : "You no longer have access to this group chat.")
+        ? t("You no longer have access to this conversation.")
+        : t("You no longer have access to this group chat."))
     }
     if (focusedDesktop) {
       closeDesktopSlotTab(desktopSlot, tabActions)
@@ -268,6 +272,7 @@ export function DmRoute({
     runtime.ui.get().uiHandlers.cancelPendingNavigation?.()
     router.replace(destination)
   }, [
+    t,
     currentUser.id, desktopSlot, dmId, focusedDesktop, isDmSidechat, isGroupDm, isGroupDmThread,
     parentGroupDmId, routeCommitted, router, runtime, tabActions, verification.status, verification.identityKnown, knownDm, blocked,
   ])
@@ -363,7 +368,7 @@ export function DmRoute({
                   <section
                     data-alook="thread-panel"
                     data-testid={tid.threadSplitPanel}
-                    aria-label="Thread"
+                    aria-label={t("Thread")}
                     className="flex min-h-0 min-w-0 flex-1 flex-col"
                   >
                     {threadPane}

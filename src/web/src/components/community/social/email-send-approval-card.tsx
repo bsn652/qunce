@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState } from "react"
 import { BOT_WEBHOOK_PROVIDER_META, type EmailSendApprovalEmbed } from "@alook/shared"
@@ -40,6 +42,7 @@ export function EmailSendApprovalCard({
   canDecide: boolean
   onDecision?: (decision: "approve" | "reject") => void | Promise<void>
 }) {
+  const { t } = useLocale()
   const [submitting, setSubmitting] = useState<"approve" | "reject" | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,10 +50,10 @@ export function EmailSendApprovalCard({
   const providerLabel = BOT_WEBHOOK_PROVIDER_META.gmail.label
   const pending = status === "pending"
   const actionable = pending && canDecide
-  const subjectTitle = summary.subject.trim() || "(No subject)"
-  const eyebrow = /^re:/i.test(subjectTitle) ? `Reply via ${providerLabel}` : "Send email approval"
+  const subjectTitle = summary.subject.trim() || t("(No subject)")
+  const eyebrow = /^re:/i.test(subjectTitle) ? t("Reply via {provider}", { provider: providerLabel }) : "Send email approval"
   const resolvedLabel = embed.decidedAt ? formatRelativeTime(embed.decidedAt) : null
-  const previewText = summary.snippet?.trim() || "(No preview text)"
+  const previewText = summary.snippet?.trim() || t("(No preview text)")
 
   const runAction = async (decision: "approve" | "reject") => {
     if (submitting) return
@@ -64,8 +67,8 @@ export function EmailSendApprovalCard({
           cause instanceof Error && cause.message
             ? cause.message
             : decision === "approve"
-              ? "Could not send this email. Try again."
-              : "Could not decline this request. Try again.",
+              ? t("Could not send this email. Try again.")
+              : t("Could not decline this request. Try again."),
         )
       }
     } finally {
@@ -76,7 +79,7 @@ export function EmailSendApprovalCard({
   return (
     <section
       className="flex w-full max-w-100 min-w-0 flex-col gap-2"
-      aria-label="Send email approval"
+      aria-label={t("Send email approval")}
       data-testid={tid.emailSendApprovalCard}
       data-approval-status={status}
       data-message-interactive-surface=""
@@ -91,36 +94,36 @@ export function EmailSendApprovalCard({
               <span className="truncate text-xs font-medium text-muted-foreground">{eyebrow}</span>
               {status === "approved" ? (
                 <Badge variant="secondary" className="shrink-0 gap-1 text-approval-pass">
-                  <Check aria-hidden className="size-3" />Sent
+                  <Check aria-hidden className="size-3" />{t("Sent")}
                 </Badge>
               ) : status === "rejected" ? (
                 <Badge variant="secondary" className="shrink-0 gap-1 text-destructive">
-                  <X aria-hidden className="size-3" />Declined
+                  <X aria-hidden className="size-3" />{t("Declined")}
                 </Badge>
               ) : status === "expired" ? (
-                <Badge variant="secondary" className="shrink-0 text-muted-foreground">Expired</Badge>
+                <Badge variant="secondary" className="shrink-0 text-muted-foreground">{t("Expired")}</Badge>
               ) : null}
             </div>
             <p title={subjectTitle} className="truncate text-base font-semibold leading-snug tracking-tight text-foreground">
               {subjectTitle}
             </p>
-            <p className="truncate text-xs text-muted-foreground">Requested by {botName}</p>
+            <p className="truncate text-xs text-muted-foreground">{t("Requested by")} {botName}</p>
           </div>
         </div>
 
         <dl className="space-y-1.5 rounded-lg bg-muted/40 p-2.5 text-xs">
           <div className="flex items-baseline gap-2">
-            <dt className="w-10 shrink-0 text-muted-foreground">From</dt>
+            <dt className="w-10 shrink-0 text-muted-foreground">{t("From")}</dt>
             <dd className="min-w-0 flex-1 truncate font-mono text-foreground">{embed.accountEmail}</dd>
           </div>
-          <EnvelopeRecipientRow label="To" addresses={summary.to} />
-          <EnvelopeRecipientRow label="Cc" addresses={summary.cc} />
-          <EnvelopeRecipientRow label="Bcc" addresses={summary.bcc} />
+          <EnvelopeRecipientRow label={t("To")} addresses={summary.to} />
+          <EnvelopeRecipientRow label={t("Cc")} addresses={summary.cc} />
+          <EnvelopeRecipientRow label={t("Bcc")} addresses={summary.bcc} />
         </dl>
 
         <OverlayScrollArea
           className="flex min-h-0 flex-col"
-          viewportProps={{ tabIndex: 0, "aria-label": "Email message preview" }}
+          viewportProps={{ tabIndex: 0, "aria-label": t("Email message preview") }}
           viewportClassName="max-h-40 overscroll-y-contain rounded-sm pr-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <p className="wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{previewText}</p>
@@ -132,7 +135,7 @@ export function EmailSendApprovalCard({
             className="flex items-center gap-1.5 rounded-lg border border-warning/35 bg-warning/10 px-2.5 py-1.5 text-xs font-medium text-warning"
           >
             <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />
-            <span>Preview truncated — {summary.bodyCharLength.toLocaleString()} chars total</span>
+            <span>{t("Preview truncated —")} {summary.bodyCharLength.toLocaleString()} {t("chars total")}</span>
           </div>
         ) : null}
 
@@ -155,7 +158,7 @@ export function EmailSendApprovalCard({
             <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-2.5 py-1 text-xs">
               <FileText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="font-medium tabular-nums text-foreground">
-                {summary.attachmentCount === 1 ? "1 attachment" : `${summary.attachmentCount} attachments`}
+                {summary.attachmentCount === 1 ? t("1 attachment") : `${summary.attachmentCount} attachments`}
               </span>
             </div>
           </div>
@@ -164,11 +167,11 @@ export function EmailSendApprovalCard({
         {status === "approved" ? (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <CircleCheck aria-hidden className="size-3.5 shrink-0 text-status-online" />
-            <span>{resolvedLabel ? `Sent · ${resolvedLabel}` : "Sent"}</span>
+            <span>{resolvedLabel ? t("Sent · {status}", { status: resolvedLabel }) : t("Sent")}</span>
           </div>
         ) : status === "rejected" || status === "expired" ? (
           <div className="text-xs text-muted-foreground">
-            {status === "rejected" ? "Declined — email was not sent." : "Approval expired — email was not sent."}
+            {status === "rejected" ? t("Declined — email was not sent.") : t("Approval expired — email was not sent.")}
           </div>
         ) : null}
       </article>
@@ -178,16 +181,16 @@ export function EmailSendApprovalCard({
           {error ? <p role="alert" className="wrap-anywhere text-sm text-destructive">{error}</p> : null}
           <div className="flex justify-start gap-2" aria-busy={Boolean(submitting)}>
             <Button type="button" size="lg" disabled={Boolean(submitting)} data-testid={tid.emailSendApprove} onClick={() => { void runAction("approve") }}>
-              {submitting === "approve" ? "Sending…" : "Send email"}
+              {submitting === "approve" ? t("Sending…") : t("Send email")}
             </Button>
             <Button type="button" size="lg" variant="ghost" disabled={Boolean(submitting)} data-testid={tid.emailSendDecline} onClick={() => { void runAction("reject") }}>
-              {submitting === "reject" ? "Declining…" : "Decline"}
+              {submitting === "reject" ? t("Declining…") : t("Decline")}
             </Button>
           </div>
         </>
       ) : pending ? (
         <p role="status" className="text-xs font-medium text-muted-foreground">
-          Waiting for the bot&apos;s owner to approve
+          {t("Waiting for the bot's owner to approve")}
         </p>
       ) : null}
     </section>

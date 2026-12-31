@@ -1,5 +1,8 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { isDesktop, isPresenceOnline, isTauri } from "@alook/shared"
 import { recordClientErrorBreadcrumb } from "@alook/shared/client-errors/collector"
@@ -862,7 +865,7 @@ export function useDesktopRuntimeBoot({
 function errorMessage(error: unknown): string {
   if (typeof error === "string" && error.trim()) return error.trim()
   if (error instanceof Error && error.message) return error.message
-  return "Couldn't connect this computer."
+  return currentText("Couldn't connect this computer.")
 }
 
 export function useDesktopLocalReconnect({
@@ -874,6 +877,7 @@ export function useDesktopLocalReconnect({
   origin: ReturnType<typeof useCommunityMutationOrigin>
   source: ReturnType<typeof useCommunityViewSource>
 }) {
+  const { t } = useLocale()
   const reconnectIfLocal = useCallback(
     async (machineId: string): Promise<LocalReconnectOutcome> => {
       if (!isDesktopLocalDaemonSupported()) return { status: "not_local" }
@@ -944,7 +948,7 @@ export function useDesktopLocalReconnect({
         }
         finish({ keepUntilOnlineMs: LOCAL_RECONNECT_SETTLE_MS })
         void refreshLocalBridgeStatus()
-        toast.success("Reconnecting machine…")
+        toast.success(t("Reconnecting machine…"))
         return { status: "started" }
       } catch (error) {
         finish?.()
@@ -955,7 +959,7 @@ export function useDesktopLocalReconnect({
         return { status: "fallback", reason }
       }
     },
-    [accountId, origin, source],
+    [t, accountId, origin, source],
   )
 
   return { reconnectIfLocal }

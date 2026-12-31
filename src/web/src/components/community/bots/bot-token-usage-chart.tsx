@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { useMemo } from "react"
@@ -61,6 +63,7 @@ export function BotTokenUsagePanel({
   windowDays: UsageWindowDays
   onWindowDaysChange: (days: UsageWindowDays) => void
 }) {
+  const { t, label: localize, locale } = useLocale()
   const allBots = useMemo(() => groups.flatMap((group) => group.bots), [groups])
   const rollup = useMemo(() => rollupCollectionUsage(allBots, windowDays), [allBots, windowDays])
   const machines = useMemo(
@@ -109,9 +112,9 @@ export function BotTokenUsagePanel({
         className="flex flex-col items-center justify-center gap-2 p-8 text-center"
       >
         <BarChart3 className="size-5 text-muted-foreground" />
-        <h2 className="text-balance text-base font-semibold text-foreground">No usage yet</h2>
+        <h2 className="text-balance text-base font-semibold text-foreground">{t("No usage yet")}</h2>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Usage shows up here once your bots start chatting.
+          {t("Usage shows up here once your bots start chatting.")}
         </p>
       </Card>
     )
@@ -141,7 +144,7 @@ export function BotTokenUsagePanel({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">
-              Total usage
+              {t("Total usage")}
             </h2>
             <span className="text-xs text-muted-foreground">
               {pluralCount(machines.length, "machine")} · {pluralCount(rollup.supportedBotCount, "bot")}
@@ -160,7 +163,7 @@ export function BotTokenUsagePanel({
                   value={String(days)}
                   data-testid={tid.botUsageOverviewPeriod(days)}
                 >
-                  {days}d
+                  {days}{t("d")}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -175,7 +178,7 @@ export function BotTokenUsagePanel({
           heightClass="h-24"
           barTestId={tid.botUsageOverviewDay}
           summaryTestId={tid.botUsageOverviewSummary}
-          ariaLabel={`Total token usage over the last ${windowDays} days`}
+          ariaLabel={t("Total token usage over the last {days} days", { days: windowDays })}
         />
       </Card>
 
@@ -183,10 +186,10 @@ export function BotTokenUsagePanel({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">
-              Top usage
+              {t("Top usage")}
             </h2>
             <span className="text-xs text-muted-foreground">
-              Last {windowDays} days · Select a row for daily details
+              {t("Last")} {windowDays} {t("days · Select a row for daily details")}
             </span>
           </div>
 
@@ -212,7 +215,7 @@ export function BotTokenUsagePanel({
                 {BOARD_TABS.map(({ value, label, icon: Icon }) => (
                   <TabsTrigger key={value} value={value}>
                     <Icon aria-hidden="true" className="hidden size-3.5 sm:inline-block" />
-                    {label}
+                    {localize(label)}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -238,24 +241,24 @@ export function BotTokenUsagePanel({
             </span>
             <p className="text-sm font-medium text-foreground">
               {boardTab === "bot"
-                ? "No agent time recorded yet"
+                ? t("No agent time recorded yet")
                 : boardTab === "agent"
-                  ? "No agent breakdown recorded yet"
-                  : "No model breakdown recorded yet"}
+                  ? t("No agent breakdown recorded yet")
+                  : t("No model breakdown recorded yet")}
             </p>
             <p className="max-w-sm text-xs text-muted-foreground">
               {boardTab === "bot"
-                ? "Agent time counts active work across your bots and their background tasks."
-                : "Update your machines on the Machines page to see usage by AI agent and model."}
+                ? t("Agent time counts active work across your bots and their background tasks.")
+                : t("Update your machines on the Machines page to see usage by AI agent and model.")}
             </p>
           </div>
         ) : (
         <div className="flex flex-col">
           <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-dashed border-border pb-2 text-xs font-medium text-muted-foreground sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem]">
-            <span>Rank</span>
-            <span>{activeBoardMeta.columnLabel}</span>
-            <span className="hidden text-right sm:block">Share</span>
-            <span className="text-right">{isBotActiveTimeBoard ? "Agent time" : "Tokens"}</span>
+            <span>{t("Rank")}</span>
+            <span>{localize(activeBoardMeta.columnLabel)}</span>
+            <span className="hidden text-right sm:block">{t("Share")}</span>
+            <span className="text-right">{isBotActiveTimeBoard ? t("Agent time") : t("Tokens")}</span>
           </div>
 
           <div className="-mx-2 flex flex-col divide-y divide-dashed divide-border/70">
@@ -282,7 +285,7 @@ export function BotTokenUsagePanel({
                 const group = groupById.get(item.machineId)
                 const hasStatus = group?.machine?.status !== undefined
                 const online = isPresenceOnline(group?.machine?.status)
-                const statusLabel = hasStatus ? (online ? "Online" : "Offline") : null
+                const statusLabel = hasStatus ? t(online ? "Online" : "Offline") : null
                 return (
                   <LeaderboardRowButton
                     key={item.machineId}
@@ -342,7 +345,7 @@ export function BotTokenUsagePanel({
                   total={item.total}
                   peak={breakdowns.byModel[0]?.total ?? 0}
                   cost={item.estimatedCost}
-                  unpricedLabel={item.pricing ? undefined : "Unpriced"}
+                  unpricedLabel={item.pricing ? undefined : t("Unpriced")}
                   onClick={() => setDetailTarget({ kind: "model", modelKey: item.key })}
                 />
               ))
@@ -350,7 +353,7 @@ export function BotTokenUsagePanel({
           </div>
           {(boardTab === "agent" || boardTab === "model") && breakdowns.unattributedTotal > 0 && (
             <p className="mt-2 border-t border-dashed border-border/70 pt-2 text-xs text-muted-foreground">
-              {formatCompactTokens(breakdowns.unattributedTotal)} tokens from earlier days have no agent/model breakdown.
+              {formatCompactTokens(breakdowns.unattributedTotal)} {t("tokens from earlier days have no agent/model breakdown.")}
             </p>
           )}
         </div>
@@ -359,9 +362,9 @@ export function BotTokenUsagePanel({
         {totalPages > 1 && (
           <div className="flex items-center justify-between gap-2 border-t border-dashed border-border pt-4">
             <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-              Page {safePage} / {totalPages}
+              {t("Page")} {safePage} / {totalPages}
               <span className="hidden sm:inline">
-                {" "}· {activeRowsCount} {activeBoardMeta.countUnit}
+                {" "}· {locale === "zh-CN" ? pluralCount(activeRowsCount, boardTab) : `${activeRowsCount} ${activeBoardMeta.countUnit}`}
               </span>
             </span>
             <div className="flex items-center gap-2">
@@ -373,7 +376,7 @@ export function BotTokenUsagePanel({
                 className="min-h-11 gap-1 px-3 text-xs sm:min-h-8 sm:px-2.5"
               >
                 <ChevronLeft className="size-3.5" />
-                Prev
+                {t("Prev")}
               </Button>
               <Button
                 variant="outline"
@@ -382,7 +385,7 @@ export function BotTokenUsagePanel({
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 className="min-h-11 gap-1 px-3 text-xs sm:min-h-8 sm:px-2.5"
               >
-                Next
+                {t("Next")}
                 <ChevronRight className="size-3.5" />
               </Button>
             </div>

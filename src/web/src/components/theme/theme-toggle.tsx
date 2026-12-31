@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client";
+
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useEffect } from "react";
@@ -9,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 /** The one light/dark switch: an icon key (public pages, landing hero and nav). */
 export function ThemeToggle({ className }: { className?: string }) {
+  const { t } = useLocale();
   const [resolvedTheme, rippleTrigger] = useThemeRippleTrigger();
   const [mounted, setMounted] = useAtom(useCreateAtom(false));
 
@@ -16,7 +20,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <IconButton variant="ghost" size="icon" className={cn("transition-opacity", className)} disabled tooltip="Toggle theme">
+      <IconButton variant="ghost" size="icon" className={cn("transition-opacity", className)} disabled tooltip={t("Toggle theme")}>
         <Sun className="size-4" />
       </IconButton>
     );
@@ -31,8 +35,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       className={cn("transition-opacity", className)}
       {...rippleTrigger}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      tooltip={isDark ? "Light theme" : "Dark theme"}
+      aria-label={t(isDark ? "Switch to light theme" : "Switch to dark theme")}
+      tooltip={t(isDark ? "Light theme" : "Dark theme")}
     >
       <Icon className="size-4" />
     </IconButton>

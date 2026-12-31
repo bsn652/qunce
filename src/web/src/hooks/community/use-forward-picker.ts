@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useMemo, useSyncExternalStore } from "react"
 import { evaluateChannelCapability } from "@alook/shared"
 import { FORUM_ARCHIVE_TAG } from "@alook/shared/constants/community"
@@ -222,6 +224,7 @@ export function useForwardPicker({
   query: string
   activeScope: "recent" | "dms" | string
 }) {
+  const { t } = useLocale()
   const currentUser = useCurrentUser()
   const accountId = currentUser.id
   const registry = useOptionalCommunityDbRegistry()
@@ -302,7 +305,7 @@ export function useForwardPicker({
             ? `${dm.memberCount ?? dm.memberPreviews?.length ?? 2} members`
             : dm.discriminator
               ? `@${dm.name}#${dm.discriminator}`
-              : "Direct Message",
+              : t("Direct Message"),
           href: dmHref(dm.id),
           pinnedAt: dm.pinnedAt ?? null,
           canWrite: true,
@@ -314,7 +317,7 @@ export function useForwardPicker({
           visitedRank: recentChannelRank.get(dm.id),
         }
       })
-  }, [blockedUserIds, dms, recentChannelRank])
+  }, [t, blockedUserIds, dms, recentChannelRank])
 
   const { topLevelChannelsByServer, allSearchableChannelTargets } = useMemo(() => {
     const topByServer = new Map<string, ForwardTarget[]>()

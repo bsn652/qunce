@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import type { NavigationServer } from "../models/navigation"
 import { ApiError } from "@/lib/errors"
 import { communityServerId } from "../navigation/community-route"
@@ -195,7 +197,7 @@ export function runAuthoritativeServerEject(args: {
   if (args.ownerDeleteRouteProtected) return false
   args.clearLastChannel(args.serverId)
   const voluntary = args.consumeVoluntaryLeave(args.serverId)
-  if (!voluntary) args.toast("You're no longer in this server")
+  if (!voluntary) args.toast(currentText("You're no longer in this server"))
   const coldEntryFailure = args.accountId && args.routeHref
     ? consumeCommunityColdEntryFailure(args.accountId, args.routeHref)
     : false

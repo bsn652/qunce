@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import "@/app/community-utilities.css"
 import { createStore } from "@tanstack/react-store";
@@ -83,6 +85,7 @@ export function InviteAcceptClient({ token }: { token: string }) {
 }
 
 function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinIntent: ReturnType<typeof createStore<boolean>> }) {
+  const { t, label, locale } = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const source = useApplicationViewSource(`community-invite:${token}`)
@@ -107,7 +110,7 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
     ? {
         message: formatInviteError(
           query.error,
-          "Couldn't load this invite right now. Check your connection and try again.",
+          t("Couldn't load this invite right now. Check your connection and try again."),
         ),
         dead: isDeadInvite(query.error),
       }
@@ -172,15 +175,15 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
         router.push(`/sign-in?redirect=${encodeURIComponent(returnTo)}`)
         return
       }
-      toast("Joined server")
+      toast(t("Joined server"))
       router.push(`/c/channels/${result.serverId}`)
     } catch (error) {
       try { original.assert() } catch { return }
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        toast(formatInviteError(error, "Couldn't join this server right now. Try again."))
+        toast(locale === "en" ? formatInviteError(error, t("Couldn't join this server right now. Try again.")) : t("Couldn't join this server right now. Try again."))
       }
     }
-  }, [source, mutateJoin, router, encodedToken, canJoin, autojoinIntent])
+  }, [source, mutateJoin, router, encodedToken, canJoin, autojoinIntent, t, locale])
   const autojoin = searchParams.get("autojoin") === "1"
   useEffect(() => {
     if (autojoin && info && canJoin && !autojoinIntent.get()) {
@@ -203,15 +206,15 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
           <CircleAlert className="size-7" />
         </div>
         <h1 data-testid={error.dead ? tid.inviteExpiredTitle : undefined} className="mt-5 text-2xl font-semibold">
-          {error.dead ? "This invite has expired" : "This invite isn't working"}
+          {error.dead ? t("This invite has expired") : t("This invite isn't working")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {error.dead
-            ? "Invite links can run out or be turned off. Ask whoever shared it for a fresh one."
-            : error.message}
+            ? t("Invite links can run out or be turned off. Ask whoever shared it for a fresh one.")
+            : locale === "zh-CN" && label(error.message) === error.message ? t("Couldn't load this invite right now. Check your connection and try again.") : label(error.message)}
         </p>
         <Button className="mt-6" variant="secondary" onClick={() => router.push("/c/me")}>
-          Back to Alook
+          {t("Back to Qunce")}
         </Button>
       </Shell>
     )
@@ -236,7 +239,7 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
         </div>
       )}
 
-      <p data-alook="invite-landing-eyebrow" className="mt-5 text-xs font-medium text-muted-foreground">You&apos;re invited to join</p>
+      <p data-alook="invite-landing-eyebrow" className="mt-5 text-xs font-medium text-muted-foreground">{t("You're invited to join")}</p>
       <h1 data-alook="invite-landing-title" className="mt-1 font-brand text-4xl leading-tight font-bold">{info?.serverName}</h1>
 
       {info?.serverDescription && (
@@ -245,14 +248,14 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
 
       {info?.inviter && (
         <div className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <span>Invited by</span>
+          <span>{t("Invited by")}</span>
           <Avatar label={info.inviter.avatar} seed={info.inviter.id} size={20} />
           <span className="font-medium text-foreground">{info.inviter.name}</span>
         </div>
       )}
 
       <Button className="mt-6 h-11 w-full rounded-xl text-base" onClick={handleJoin} disabled={!canJoin || joining}>
-        {joining ? "Joining…" : "Join server"}
+        {joining ? t("Joining…") : t("Join server")}
       </Button>
 
       {/* Members footer — avatar strip + count below the CTA as a quiet
@@ -272,12 +275,12 @@ function InviteAcceptInner({ token, autojoinIntent }: { token: string; autojoinI
             </div>
           )}
           <span>
-            {`${info.memberCount} ${info.memberCount === 1 ? "member" : "members"}`}
+            {t(info.memberCount === 1 ? "{count} member" : "{count} members", { count: info.memberCount })}
           </span>
         </div>
       )}
 
-      <p className="mt-3 text-xs text-muted-foreground">Free to join · leave anytime</p>
+      <p className="mt-3 text-xs text-muted-foreground">{t("Free to join · leave anytime")}</p>
     </Shell>
   )
 }

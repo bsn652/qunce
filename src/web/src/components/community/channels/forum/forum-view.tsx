@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { memo, useCallback, useMemo, useRef, useState } from "react"
@@ -85,6 +87,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
   onTogglePin?: (post: ForumThread) => void
   onDeleteClick: (post: ForumThread) => void
 }) {
+  const { t } = useLocale()
   const archived = post.tags.includes(FORUM_ARCHIVE_TAG)
   const actions = canEdit || canDelete ? (
     <div
@@ -101,7 +104,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onEditTagsClick(post.id, event.currentTarget)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-foreground")}
-          tooltip="Edit tags"
+          tooltip={t("Edit tags")}
           aria-expanded={editingTagsOpen}
         >
           <Tag className="size-4" />
@@ -117,7 +120,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onToggleArchive(post)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-foreground")}
-          tooltip={archived ? "Unarchive post" : "Archive post"}
+          tooltip={archived ? t("Unarchive post") : t("Archive post")}
           aria-pressed={archived}
         >
           {archived
@@ -135,7 +138,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onDeleteClick(post)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-destructive")}
-          tooltip="Delete post"
+          tooltip={t("Delete post")}
         >
           <Trash2 className="size-4" />
         </IconButton>
@@ -205,6 +208,7 @@ export function ForumView({
   onTogglePinPost?: (post: ForumThread) => void
   onScrollRoot?: (node: HTMLDivElement | null) => void
 }) {
+  const { t } = useLocale()
   const desktopActions = useHydratedClient() && getClientPlatform() === "desktop"
   const suppressSkeleton = useSuppressHydratedSkeleton()
   const postActionsClassName = cn(
@@ -312,15 +316,15 @@ export function ForumView({
                 ref={tagScrollerRef}
                 data-testid={suppressSkeleton ? undefined : tid.forumTagScroller}
                 role="region"
-                aria-label="Forum tag filters"
+                aria-label={t("Forum tag filters")}
                 tabIndex={0}
                 onKeyDown={onTagRailKeyDown}
                 className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain snap-x snap-proximity rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring scroll-fade-x scroll-fade-4 scroll-px-4 px-4 thin-scrollbar scrollbar-none [&_button]:focus-visible:ring-inset"
               >
                 {!tagsKnown ? tagsError ? (
-                  <Button variant="ghost" size="sm" type="button" className="h-auto min-h-7 shrink-0 rounded-lg px-2.75 py-1 text-[0.8125rem] leading-snug text-muted-foreground hover:text-foreground" onClick={onRetryTags}>Retry tags</Button>
+                  <Button variant="ghost" size="sm" type="button" className="h-auto min-h-7 shrink-0 rounded-lg px-2.75 py-1 text-[0.8125rem] leading-snug text-muted-foreground hover:text-foreground" onClick={onRetryTags}>{t("Retry tags")}</Button>
                 ) : (
-                  <div role="status" aria-label="Loading tag filters" className="flex h-7 shrink-0 items-center gap-2">
+                  <div role="status" aria-label={t("Loading tag filters")} className="flex h-7 shrink-0 items-center gap-2">
                     <Skeleton className="h-7 w-16 rounded-lg" /><Skeleton className="h-7 w-20 rounded-lg" /><Skeleton className="h-7 w-16 rounded-lg" />
                   </div>
                 ) : (
@@ -336,24 +340,24 @@ export function ForumView({
                       )}
                       onClick={() => onTagChange("All")}
                     >
-                      All
+                      {t("All")}
                     </Button>
-                    {displayFilterTags.map((t) => (
+                    {displayFilterTags.map((filterTag) => (
                       <Button variant="ghost" size="sm"
-                        key={t}
-                        aria-pressed={tag === t}
-                        ref={tag === t ? activeFilterRef : undefined}
+                        key={filterTag}
+                        aria-pressed={tag === filterTag}
+                        ref={tag === filterTag ? activeFilterRef : undefined}
                         type="button"
-                        style={tagColorStyle(t)}
+                        style={tagColorStyle(filterTag)}
                         className={cn(
                           "shrink-0 rounded-lg px-2.75 py-1 text-[0.8125rem] leading-snug transition-opacity",
                           tagColorClassName,
-                          tag === t ? "opacity-100 ring-1 ring-inset ring-current/20" : "opacity-95 hover:opacity-100",
+                          tag === filterTag ? "opacity-100 ring-1 ring-inset ring-current/20" : "opacity-95 hover:opacity-100",
                         )}
-                        data-testid={tid.forumTagChip(t)}
-                        onClick={() => onTagChange(t)}
+                        data-testid={tid.forumTagChip(filterTag)}
+                        onClick={() => onTagChange(filterTag)}
                       >
-                        {t === FORUM_ARCHIVE_TAG ? "Archived" : `#${t}`}
+                        {filterTag === FORUM_ARCHIVE_TAG ? t("Archived") : `#${filterTag}`}
                       </Button>
                     ))}
                   </>
@@ -366,8 +370,8 @@ export function ForumView({
                 <Input
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Filter posts"
-                  aria-label="Filter forum posts"
+                  placeholder={t("Filter posts")}
+                  aria-label={t("Filter forum posts")}
                   className={cn("h-8 pl-7 text-xs sm:text-xs", searchQuery ? "pr-7" : "pr-2.5")}
                 />
                 {searchQuery && (
@@ -375,7 +379,7 @@ export function ForumView({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    tooltip="Clear post filter"
+                    tooltip={t("Clear post filter")}
                     onClick={() => setSearchQuery("")}
                     className="absolute right-1 top-1/2 size-5 -translate-y-1/2 rounded text-muted-foreground hover:text-foreground"
                   >
@@ -389,10 +393,10 @@ export function ForumView({
                   className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-muted px-2.5 text-xs font-medium text-muted-foreground"
                 >
                   <PencilOff className="size-3.5 shrink-0" aria-hidden="true" />
-                  Read-only
+                  {t("Read-only")}
                 </span>
               ) : (
-                <Button data-testid={tid.forumNewPost} size="sm" ref={newPostTriggerRef} onClick={() => setComposing(true)}><Plus className="size-4" /> New Post</Button>
+                <Button data-testid={tid.forumNewPost} size="sm" ref={newPostTriggerRef} onClick={() => setComposing(true)}><Plus className="size-4" /> {t("New Post")}</Button>
               )}
             </div>
           </div>
@@ -461,9 +465,9 @@ export function ForumView({
         <ConfirmDialog
           open
           onOpenChange={(v) => { if (!v) setDeletingFor(null) }}
-          title="Delete post?"
-          description={`This permanently deletes “${deletingFor.name}” and all of its replies. This can't be undone.`}
-          confirmLabel="Delete post"
+          title={t("Delete post?")}
+          description={t("This permanently deletes “{name}” and all of its replies. This can't be undone.", { name: deletingFor.name })}
+          confirmLabel={t("Delete post")}
           onConfirm={() => { const post = deletingFor; setDeletingFor(null); onDeletePost?.(post) }}
         />
       )}

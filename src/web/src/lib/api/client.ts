@@ -1,3 +1,7 @@
+// Modified by Qunce for bilingual local use.
+import { presentError } from "@/i18n/errors"
+import { documentLocale } from "@/i18n/messages"
+import { readLocale } from "@/i18n/preference"
 import { createStore } from "@tanstack/store"
 import { COMMUNITY_CONTRACT_VERSION } from "@alook/shared/community-contract"
 import {
@@ -138,8 +142,9 @@ export const assertCommunityContractHeader = (response: Response, path?: string)
 export const apiFetch = <T>(path: string, options?: ApiRequestOptions): Promise<T> =>
   webTransport.request<T>(path, options)
 
-export const getErrorMessage = (err: unknown, fallback: string): string =>
-  err instanceof ApiError ? err.message || fallback : err instanceof Error && err.message ? err.message : fallback
+export const getErrorMessage = (err: unknown, fallback: string, locale = readLocale(documentLocale())): string =>
+  presentError(locale, err instanceof Error ? err.message : undefined, fallback,
+    err instanceof ApiError ? err.status : undefined)
 
 export function toastApiError(err: unknown, fallback: string, assertActive?: () => void): void {
   if (isAbortError(err)) return

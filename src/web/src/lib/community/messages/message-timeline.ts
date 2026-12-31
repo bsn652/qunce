@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { messagePreviewText } from "@alook/shared"
 import type { Msg } from "@/lib/community/models/message"
 import type { BotTask, BotTaskStatus } from "@/lib/community/models/bot-task"
@@ -83,7 +85,7 @@ export function formatTimelineMessagePreview(
   msg: Msg | undefined,
   externalText?: string,
 ): { text: string; deleted?: boolean } {
-  if (msg?.deletedAt) return { text: "Original message deleted", deleted: true }
+  if (msg?.deletedAt) return { text: currentText("Original message deleted"), deleted: true }
   const hasRichOnly = Boolean(
     msg
     && !(msg.content ?? "").trim()

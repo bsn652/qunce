@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { BotMachineField } from "./bot-machine-field"
 import { normalizeRuntimes, firstHealthyRuntimeId, type MachineSummary } from "@/lib/community/bots/machines"
 
@@ -72,6 +74,7 @@ export function CreateBotSheet({
   askingBotToCreate?: boolean
   onOpenMachines?: () => void
 }) {
+  const { t } = useLocale()
   const source = useCommunityViewSource("create-bot", open)
   const client = useQueryClient()
   const uiHandlers = useUiHandlers()
@@ -247,27 +250,27 @@ export function CreateBotSheet({
           try { assert() } catch { return }
           if (isAbortError(e)) return
           avatarFailed = true
-          toastApiError(e, "Bot created, but the avatar photo failed to upload", assert)
+          toastApiError(e, t("Bot created, but the avatar photo failed to upload"), assert)
         }
       }
       const dmId = data.dmId
       const openDmAction = dmId
         ? {
-            label: "Open DM",
+            label: t("Open DM"),
             onClick: () => {
               uiHandlers.cancelPendingNavigation?.()
               uiHandlers.navigatePath?.(`/c/me/${dmId}`)
             },
           }
         : undefined
-      if (!avatarFailed) toast.success(`Created ${name.trim()}`, openDmAction ? { action: openDmAction } : undefined)
+      if (!avatarFailed) toast.success(t("Created {name}", { name: name.trim() }), openDmAction ? { action: openDmAction } : undefined)
       assert()
       await onCreated?.(data.bot)
       assert()
       handleOpenChange(false)
     } catch (e) {
       if (isAbortError(e)) return
-      toastApiError(e, "Couldn't create the bot", assert)
+      toastApiError(e, t("Couldn't create the bot"), assert)
     }
   }
 
@@ -292,12 +295,12 @@ export function CreateBotSheet({
       open={open}
       onOpenChange={handleOpenChange}
       dirty={dirty && !isSubmitting}
-      title="Create a bot"
+      title={t("Create a bot")}
       bodyClassName="flex flex-col gap-6"
       footer={(requestClose) => (
         <>
           <Button variant="outline" onClick={requestClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             onClick={submit}
@@ -307,7 +310,7 @@ export function CreateBotSheet({
               || Boolean(liveModelFormatError)
             }
           >
-            {create.isPending ? "Creating…" : "Create bot"}
+            {create.isPending ? t("Creating…") : t("Create bot")}
           </Button>
         </>
       )}
@@ -316,7 +319,7 @@ export function CreateBotSheet({
             <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                 <Bot aria-hidden="true" className="size-4 shrink-0" />
-                <span className="truncate">Or let a bot set this up</span>
+                <span className="truncate">{t("Or let a bot set this up")}</span>
               </div>
               <Button
                 variant="outline"
@@ -327,7 +330,7 @@ export function CreateBotSheet({
                 aria-busy={askingBotToCreate}
                 className="h-9 shrink-0 sm:h-7"
               >
-                {askingBotToCreate ? "Opening chat…" : "Ask your bot"}
+                {askingBotToCreate ? t("Opening chat…") : t("Ask your bot")}
               </Button>
             </div>
           ) : null}

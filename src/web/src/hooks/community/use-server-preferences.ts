@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import type { AlookServerBotPreference } from "@alook/sdk"
@@ -157,6 +159,7 @@ function stepCount(prev: ReadonlyMap<string, number>, key: string, delta: 1 | -1
 }
 
 export function useServerPrivacyMutation() {
+  const { t } = useLocale()
   const updatePrefs = useUpdateServerMyPreferences()
   const [pendingKeys, setPendingKeys] = useState<ReadonlyMap<string, number>>(() => new Map())
 
@@ -166,11 +169,11 @@ export function useServerPrivacyMutation() {
     return updatePrefs
       .mutateAsync(input)
       .then((res) => {
-        toast("Bot privacy updated")
+        toast(t("Bot privacy updated"))
         return res
       })
       .catch((error) => {
-        toastApiError(error, "Failed to update bot privacy")
+        toastApiError(error, t("Failed to update bot privacy"))
         return undefined
       })
       .finally(() => {

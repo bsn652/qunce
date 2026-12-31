@@ -1,4 +1,6 @@
+// Modified by Qunce for membership checks on the local discussion service.
 import { Hono } from "hono"
+import { localDiscussionAccess } from "./routes/qunce-access"
 import { communityResponseMiddleware } from "./middleware/community-contract"
 import { apiErrorHandler, requestIdMiddleware } from "./middleware/error-handler"
 import { privateMediaCacheMiddleware } from "./middleware/private-media-cache"
@@ -50,6 +52,7 @@ const apiApp = new Hono<AppEnv>()
   .use("/community/*", privateMediaCacheMiddleware)
   .use("/community/*", communityResponseMiddleware)
   .route("/health", healthRoutes)
+  .route("/qunce/access", localDiscussionAccess)
   .route("/analytics", analyticsEventsRoutes)
   .route("/client-errors", clientErrorsRoutes)
   .route("/auth", authRoutes)

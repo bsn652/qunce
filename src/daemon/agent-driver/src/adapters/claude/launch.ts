@@ -7,6 +7,7 @@
  * onto which new user messages can be appended at safe boundaries.
  */
 import type { AdapterLaunchConfig } from "../../internal/adapter.js";
+import { discussionPort } from "../../internal/discussion-profile.js";
 import { resolveLaunchFieldsOrDefault } from "../../internal/config.js";
 import {
   assertSafeDriverArg,
@@ -23,12 +24,15 @@ const CLAUDE_DISALLOWED_TOOLS = "EnterPlanMode,ExitPlanMode,ScheduleWakeup,CronC
 
 export function buildClaudeArgs(config: AdapterLaunchConfig, appendSystemPrompt?: string): string[] {
   const f = resolveLaunchFieldsOrDefault(config.runtimeConfig);
+  const restricted = discussionPort(config) !== undefined;
   const args = [
-    "--allow-dangerously-skip-permissions",
-    "--dangerously-skip-permissions",
+    ...(restricted ? [
+      "--print", "--bare", "--disable-slash-commands", "--tools", "", "--permission-mode", "dontAsk",
+      "--strict-mcp-config", "--no-session-persistence",
+    ] : [
+      "--allow-dangerously-skip-permissions", "--dangerously-skip-permissions", "--permission-mode", "bypassPermissions",
+    ]),
     "--verbose",
-    "--permission-mode",
-    "bypassPermissions",
     "--output-format",
     "stream-json",
     "--input-format",

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from "react"
 import { useReportSkeletonVisibility } from "@/hooks/use-pending-skeleton-host"
@@ -198,6 +200,7 @@ export function ChannelMessageSurfaceShell({
   secondary?: boolean
   passContextSheetType?: boolean
 }) {
+  const { t } = useLocale()
   const canWrite = canPost
   const isThread = subtype === "thread"
 
@@ -233,7 +236,7 @@ export function ChannelMessageSurfaceShell({
               embedded={embedded}
               {...(isThread ? {} : { secondary })}
               loadingPending={activeFeed.isLoading}
-              loadingPendingLabel={isThread ? "Loading thread" : "Loading conversation"}
+              loadingPendingLabel={isThread ? t("Loading thread") : t("Loading conversation")}
               navSeqKey={anchorSeq}
               header={header}
               topOverlay={serverId !== null ? (

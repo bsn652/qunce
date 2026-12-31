@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import type { BotRuntimeOption } from "@/lib/community/bots/machines"
 
 import type { ComponentProps } from "react"
@@ -60,6 +62,7 @@ export function BotRuntimeFields({
   disableUnhealthyOptions?: boolean
   onOpenMachines?: () => void
 }) {
+  const { t } = useLocale()
   const selectedRuntime = options.find((option) => option.id === runtime) ?? null
 
   function selectRuntime(next: string) {
@@ -72,14 +75,14 @@ export function BotRuntimeFields({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <Label className="text-xs text-muted-foreground">AI agent</Label>
+        <Label className="text-xs text-muted-foreground">{t("AI agent")}</Label>
         {options.length === 0 ? (
           <div
             data-slot="bot-runtime-empty"
             className="flex flex-col items-start gap-2.5 rounded-lg bg-muted/35 p-3"
           >
             <p className="text-xs leading-relaxed text-muted-foreground">
-              No AI agents found on this machine yet. Install Claude Code, Codex, OpenCode, or Cursor, then restart Alook on this machine.
+              {t("No AI agents found on this machine yet. Install Claude Code, Codex, OpenCode, or Cursor, then restart Alook on this machine.")}
             </p>
             {onOpenMachines ? (
               <Button
@@ -89,7 +92,7 @@ export function BotRuntimeFields({
                 className="min-h-11 sm:min-h-8"
                 onClick={onOpenMachines}
               >
-                Open Machines
+                {t("Open Machines")}
               </Button>
             ) : null}
           </div>
@@ -99,7 +102,7 @@ export function BotRuntimeFields({
             name={radioName}
             onValueChange={(value) => selectRuntime(value as string)}
             className="flex flex-col gap-2"
-            aria-label="AI agent"
+            aria-label={t("AI agent")}
             data-testid={tid.botProviderPicker}
           >
             {options.map((option) => {
@@ -128,7 +131,7 @@ export function BotRuntimeFields({
                   <ProviderLogo provider={option.id} className="size-4 shrink-0" />
                   <span className="text-sm">{runtimeLabel(option.id)}</span>
                   {option.unhealthy && (
-                    <span className="ml-auto text-xs text-muted-foreground">unavailable</span>
+                    <span className="ml-auto text-xs text-muted-foreground">{t("unavailable")}</span>
                   )}
                 </FieldLabel>
               )

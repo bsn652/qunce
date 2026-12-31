@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import type { Locale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import {
@@ -48,7 +51,9 @@ export function BotActivityRow({ event }: { event: AuditEvent }) {
 }
 
 function KindTag({ kind }: { kind: AuditKind }) {
-  const { label, tone } = kindMeta(kind)
+  const { label: localize } = useLocale()
+  const { label: action, tone } = kindMeta(kind)
+  const label = localize(action)
   return (
     <span
       className={`select-none font-mono text-2xs font-medium uppercase tracking-wider ${tone}`}
@@ -79,11 +84,11 @@ const lifecycleText: Partial<Record<AuditKind, { lead: string; detail: string }>
   nap: { lead: "Started a fresh chat", detail: "— will begin clean on the next message." },
 }
 
-function formatWakeChannelRef(rawChannel: string, seq?: number | null): string {
+function formatWakeChannelRef(locale: Locale, rawChannel: string, seq?: number | null): string {
   const canonical = typeof seq === "number" && Number.isSafeInteger(seq) && seq > 0
     ? formatCanonicalMessageRef(rawChannel, seq)
     : rawChannel
-  const parts = parseDisplayRefParts(canonical)
+  const parts = parseDisplayRefParts(canonical, locale)
   const label = parts.showIcon && parts.icon !== "group" && parts.serverPrefix
     ? `#${parts.label}`
     : parts.label
@@ -92,6 +97,7 @@ function formatWakeChannelRef(rawChannel: string, seq?: number | null): string {
 }
 
 function RowBody({ event }: { event: AuditEvent }) {
+  const { t, label, locale } = useLocale()
   if (event.kind === "cli_invocation") {
     const action = formatAlookAuditCommand(event.payload)
     return (
@@ -113,7 +119,8 @@ function RowBody({ event }: { event: AuditEvent }) {
     }
     return <TruncatedAuditLog fullText={name}>{name}</TruncatedAuditLog>
   }
-  const lifecycle = lifecycleText[event.kind]
+  const copy = lifecycleText[event.kind]
+  const lifecycle = copy && { lead: label(copy.lead), detail: label(copy.detail) }
   if (lifecycle) {
     return (
       <TruncatedAuditLog fullText={`${lifecycle.lead} ${lifecycle.detail}`} data-testid={`bot-activity-event-${event.kind}`}>
@@ -125,8 +132,8 @@ function RowBody({ event }: { event: AuditEvent }) {
     const p = event.payload as { from?: string | null; to?: string | null } | null
     // Developer-facing audit surface — print the RAW stored ids (no card-style
     // shortening), with the literal `default` standing in for `null`.
-    const from = p?.from ?? "default"
-    const to = p?.to ?? "default"
+    const from = p?.from ?? t("default")
+    const to = p?.to ?? t("default")
     return (
       <TruncatedAuditLog
         fullText={`${from} → ${to}`}
@@ -156,9 +163,9 @@ function RowBody({ event }: { event: AuditEvent }) {
       message?: string
       model?: string | null
     } | null
-    const message = p?.message || "Something went wrong"
+    const message = p?.message || t("Something went wrong")
     const codeLabel = p?.code ? lookupKnownBotErrorTitle(p.code) : undefined
-    const detail = [codeLabel, p?.model].filter(Boolean).join(" · ")
+    const detail = [codeLabel && label(codeLabel), p?.model].filter(Boolean).join(" · ")
     return (
       <TruncatedAuditLog
         fullText={detail ? `${message} · ${detail}` : message}
@@ -193,9 +200,9 @@ function RowBody({ event }: { event: AuditEvent }) {
       const platformLabel =
         p.platform && Object.hasOwn(BOT_WEBHOOK_PROVIDER_META, p.platform)
           ? BOT_WEBHOOK_PROVIDER_META[p.platform as BotWebhookProvider].label
-          : p.triggerName?.trim() || "Messaging"
+          : p.triggerName?.trim() || t("Messaging")
       const chatLabel = p.chatLabel?.trim() || null
-      const senderLabel = p.senderLabel?.trim() || "Unknown sender"
+      const senderLabel = p.senderLabel?.trim() || t("Unknown sender")
       const displaySenderLabel = formatImSenderLabel(senderLabel) || senderLabel
       const summary = p.summary?.trim() || ""
       const header = chatLabel
@@ -228,16 +235,16 @@ function RowBody({ event }: { event: AuditEvent }) {
         Object.hasOwn(BOT_WEBHOOK_PROVIDER_META, p.provider)
           ? BOT_WEBHOOK_PROVIDER_META[p.provider as BotWebhookProvider].label
           : null
-      const triggerName = p.triggerName?.trim() || "Trigger"
+      const triggerName = p.triggerName?.trim() || t("Trigger")
       const showProvider = Boolean(
         providerLabel && providerLabel.toLowerCase() !== triggerName.toLowerCase(),
       )
       const source = showProvider ? `${providerLabel} · ${triggerName}` : triggerName
       const summary = p.summary?.trim() || ""
-      const detail = summary ? `Triggered by ${source} — ${summary}` : `Triggered by ${source}`
+      const detail = summary ? t("Triggered by {source} — {summary}", { source, summary }) : t("Triggered by {source}", { source })
       return (
         <TruncatedAuditLog fullText={detail} data-testid="bot-activity-event-wake_trigger">
-          <span className="text-muted-foreground">Triggered by</span>{" "}
+          <span className="text-muted-foreground">{t("Triggered by")}</span>{" "}
           {showProvider ? (
             <>
               {providerLabel} <span className="text-muted-foreground/60">·</span> {triggerName}
@@ -256,34 +263,34 @@ function RowBody({ event }: { event: AuditEvent }) {
       )
     }
     if (p?.reason === "schedule") {
-      const title = p.title?.trim() || "Scheduled task"
+      const title = p.title?.trim() || t("Scheduled task")
       const rawChannel = p.channel?.trim() || null
-      const channelLabel = rawChannel ? formatWakeChannelRef(rawChannel, p.seq) : null
+      const channelLabel = rawChannel ? formatWakeChannelRef(locale, rawChannel, p.seq) : null
       const detail = channelLabel
-        ? `Scheduled · ${title} in ${channelLabel}`
-        : `Scheduled · ${title}`
+        ? t("Scheduled · {title} in {channel}", { title, channel: channelLabel })
+        : t("Scheduled · {title}", { title })
       return (
         <TruncatedAuditLog fullText={detail} data-testid="bot-activity-event-wake_trigger">
-          <span className="text-muted-foreground">Scheduled</span>{" "}
+          <span className="text-muted-foreground">{t("Scheduled")}</span>{" "}
           <span className="text-muted-foreground/60">·</span> {title}
           {channelLabel ? (
             <>
               {" "}
-              <span className="text-muted-foreground">in</span> {channelLabel}
+              <span className="text-muted-foreground">{t("in")}</span> {channelLabel}
             </>
           ) : null}
         </TruncatedAuditLog>
       )
     }
-    const sender = p?.senderHandle ?? "Sender unavailable"
+    const sender = p?.senderHandle ?? t("Sender unavailable")
     const rawChannel = p?.channel?.trim() || null
-    const channelLabel = rawChannel ? formatWakeChannelRef(rawChannel, p?.seq) : "Conversation unavailable"
-    const verb = p?.reason === "mention" ? "Mentioned by" : "Woken by"
-    const detail = `${verb} ${sender} in ${channelLabel}`
+    const channelLabel = rawChannel ? formatWakeChannelRef(locale, rawChannel, p?.seq) : t("Conversation unavailable")
+    const verb = p?.reason === "mention" ? t("Mentioned by") : t("Woken by")
+    const detail = `${verb} ${sender} ${t("in")} ${channelLabel}`
     return (
       <TruncatedAuditLog fullText={detail} data-testid="bot-activity-event-wake_trigger">
         <span className="text-muted-foreground">{verb}</span> {sender}{" "}
-        <span className="text-muted-foreground">in</span> {channelLabel}
+        <span className="text-muted-foreground">{t("in")}</span> {channelLabel}
       </TruncatedAuditLog>
     )
   }
@@ -293,13 +300,15 @@ function RowBody({ event }: { event: AuditEvent }) {
   const chars = p?.chars ?? countCodepoints(text)
   const omittedChars = truncated ? Math.max(0, chars - countCodepoints(text)) : 0
   const fullText = omittedChars > 0
-    ? `${text}\n… ${omittedChars} character${omittedChars === 1 ? "" : "s"} not retained in the activity log`
+    ? text + "\n" + (omittedChars === 1
+      ? t("… {count} character not retained in the activity log", { count: omittedChars })
+      : t("… {count} characters not retained in the activity log", { count: omittedChars }))
     : text
   if (event.kind === "text") {
     return (
       <div className="flex min-w-0 items-center gap-2" data-testid="bot-activity-event-text">
-        <TruncatedAuditLog fullText={fullText}>{text || "Text unavailable"}</TruncatedAuditLog>
-        {truncated && <span className="shrink-0 text-2xs text-muted-foreground">Truncated</span>}
+        <TruncatedAuditLog fullText={fullText}>{text || t("Text unavailable")}</TruncatedAuditLog>
+        {truncated && <span className="shrink-0 text-2xs text-muted-foreground">{t("Truncated")}</span>}
       </div>
     )
   }
@@ -324,6 +333,7 @@ function TruncatedAuditLog({
   className?: string
   "data-testid"?: string
 }) {
+  const { t } = useLocale()
   const mobile = useIsMobile()
   const trigger = (
     <button
@@ -343,7 +353,7 @@ function TruncatedAuditLog({
     <Dialog>
       <DialogTrigger render={trigger} />
       <DialogContent>
-        <DialogTitle className="pr-11">Activity details</DialogTitle>
+        <DialogTitle className="pr-11">{t("Activity details")}</DialogTitle>
         <ScrollArea
           className="rounded-none"
           viewportProps={{ "data-testid": tid.botActivityDetail }}

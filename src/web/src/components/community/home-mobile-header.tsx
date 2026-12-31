@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ChevronLeft } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
@@ -15,6 +17,7 @@ export function HomeMobileHeader({
   reserveBackSlot?: boolean
   titleTestId?: string
 }) {
+  const { t } = useLocale()
   if (!onBack && !reserveBackSlot) return null
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/40 px-4 sm:hidden">
@@ -25,7 +28,7 @@ export function HomeMobileHeader({
           size="icon-sm"
           onClick={onBack}
           className="shrink-0 text-muted-foreground hover:text-foreground"
-          aria-label="Back"
+          aria-label={t("Back")}
         >
           <ChevronLeft className="size-5" />
         </Button>

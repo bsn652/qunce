@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ChevronRight, CreditCard, KeyRound, LockKeyhole, Mail, Shield } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
@@ -48,6 +50,7 @@ export function BotPiiStarterPresets({
   disabled?: boolean
   onSelectPreset?: (prompt: string) => void
 }) {
+  const { t } = useLocale()
   return (
     <div data-slot="pii-starter-presets" className="flex flex-col gap-4">
       <div className={`flex items-start gap-3 ${SURFACE_TONAL_CLASS} p-4`}>
@@ -55,9 +58,9 @@ export function BotPiiStarterPresets({
           <Shield aria-hidden="true" className="size-4" />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm font-medium text-foreground">No filters yet</p>
+          <p className="text-sm font-medium text-foreground">{t("No filters yet")}</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Pick a starter preset to ask {botName} to block sensitive info on your computer.
+            {t("Pick a starter preset to ask {name} to block sensitive info on your computer.", { name: botName })}
           </p>
         </div>
       </div>
@@ -72,16 +75,16 @@ export function BotPiiStarterPresets({
               variant="ghost"
               disabled={disabled || !onSelectPreset}
               data-testid={`pii-preset-${preset.id}`}
-              onClick={() => onSelectPreset?.(preset.prompt)}
+              onClick={() => onSelectPreset?.(t(preset.prompt))}
               className="h-auto min-h-11 w-full items-start justify-start gap-3 rounded-xl bg-muted/25 p-3 text-left font-normal whitespace-normal hover:bg-accent/50"
             >
               <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
                 <Icon aria-hidden="true" className="size-3.5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-foreground">{preset.title}</span>
+                <span className="block text-sm font-medium text-foreground">{t(preset.title)}</span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                  {preset.description}
+                  {t(preset.description)}
                 </span>
               </span>
               <ChevronRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { createContext, useCallback, useContext, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react"
 import { MoreHorizontal } from "@/components/icons/lucide"
@@ -53,6 +55,7 @@ export function RailLowerMenuView({
   onToggleTasks: (next: boolean) => void
   children: ReactNode
 }) {
+  const { t } = useLocale()
   const isMobile = useIsMobile()
   const [menuState, setMenuState] = useState({ menuOpen: false, closeSignal: 0 })
 
@@ -76,7 +79,7 @@ export function RailLowerMenuView({
           <IconButton
             unstyled
             type="button"
-            tooltip="Customize bottom-left bar"
+            tooltip={t("Customize bottom-left bar")}
             tooltipSide="right"
             data-slot="community-server-rail-lower-customize"
             data-testid={RAIL_DOCK_TID.lowerCustomize}
@@ -100,20 +103,20 @@ export function RailLowerMenuView({
           className="min-w-44"
         >
           <ContextMenuGroup>
-            <ContextMenuLabel>Bottom-left bar</ContextMenuLabel>
+            <ContextMenuLabel>{t("Bottom-left bar")}</ContextMenuLabel>
             <ContextMenuCheckboxItem
               checked={showTasks}
               onCheckedChange={onToggleTasks}
               closeOnClick={false}
             >
-              Tasks
+              {t("Tasks")}
             </ContextMenuCheckboxItem>
             <ContextMenuCheckboxItem
               checked={showCombo}
               onCheckedChange={onToggleCombo}
               closeOnClick={false}
             >
-              Bots
+              {t("Bots")}
             </ContextMenuCheckboxItem>
           </ContextMenuGroup>
         </ContextMenuContent>

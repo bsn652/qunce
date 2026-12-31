@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { CSSProperties } from "react"
 import { parseDisplayRefParts } from "@/lib/community/messages/channel-ref"
@@ -58,11 +60,12 @@ export function ScheduleRecurrenceBadge({
   recurrence: ScheduleRecurrenceSummary
   compact?: boolean
 }) {
+  const { t } = useLocale()
   if (!recurrence.recurring) {
     if (compact) return null
     return (
       <Badge variant="secondary" className={cn(SCHEDULE_BADGE_CLASS, "bg-muted text-muted-foreground")}>
-        One-time
+        {t("One-time")}
       </Badge>
     )
   }
@@ -83,12 +86,13 @@ export function ScheduleSourceStatusBadge({
   runStatus?: ScheduleOccurrenceRunStatus | null
   compact?: boolean
 }) {
+  const { t } = useLocale()
   if (source.accessible) return null
   if (runStatus === "blocked_access") return null
   return (
     <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/15 text-warning hover:bg-warning/15 hover:text-warning")}>
       <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />
-      <span>{compact ? "No chat" : "Chat unavailable"}</span>
+      <span>{compact ? t("No chat") : t("Chat unavailable")}</span>
     </Badge>
   )
 }
@@ -100,34 +104,35 @@ export function ScheduleRunStatusBadge({
   status?: ScheduleOccurrenceRunStatus | null
   className?: string
 }) {
+  const { t } = useLocale()
   if (!status || status === "scheduled") return null
   switch (status) {
     case "completed":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-approval-pass/12 text-approval-pass hover:bg-approval-pass/12 hover:text-approval-pass", className)}>
           <Check className="size-3 shrink-0" aria-hidden />
-          <span>Completed</span>
+          <span>{t("Completed")}</span>
         </Badge>
       )
     case "dispatched":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary", className)}>
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
-          <span>Running</span>
+          <span>{t("Running")}</span>
         </Badge>
       )
     case "pending":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/15 text-warning hover:bg-warning/15 hover:text-warning", className)}>
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
-          <span>Pending</span>
+          <span>{t("Pending")}</span>
         </Badge>
       )
     case "blocked_access":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/15 text-warning hover:bg-warning/15 hover:text-warning", className)}>
           <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />
-          <span>Can&apos;t post</span>
+          <span>{t("Can't post")}</span>
         </Badge>
       )
   }
@@ -142,8 +147,9 @@ export function ScheduleSourceRefPill({
   testId?: string
   onOpenSource?: (source: ScheduleSourceMessageView) => void
 }) {
+  const { locale } = useLocale()
   if (!source.accessible) return null
-  const parts = parseDisplayRefParts(source.channelLabel)
+  const parts = parseDisplayRefParts(source.channelLabel, locale)
   const canNavigate = Boolean(onOpenSource && source.channelId)
   return (
     <ChannelPill

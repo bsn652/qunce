@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { stripInternalRedirectQueryParams } from "@alook/shared/safe-redirect"
 import { useEffect, useState } from "react"
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
@@ -41,6 +43,7 @@ export function CommunityLayoutClient() {
 }
 
 function CommunityAccountEntry({ pathname }: { pathname: string }) {
+  const { t } = useLocale()
   const session = useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -129,7 +132,7 @@ function CommunityAccountEntry({ pathname }: { pathname: string }) {
 
   if (!currentUser) return <CommunityAccountPendingFrame pathname={pathname}>
     {session.error || signOutFailed ? <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8" role="alert">
-      <p>Couldn&apos;t check your account.</p>
+      <p>{t("Couldn't check your account.")}</p>
       <Button
         variant="outline"
         onClick={() => {
@@ -141,7 +144,7 @@ function CommunityAccountEntry({ pathname }: { pathname: string }) {
           void session.refetch()
         }}
       >
-        Retry
+        {t("Retry")}
       </Button>
     </div> : undefined}
   </CommunityAccountPendingFrame>

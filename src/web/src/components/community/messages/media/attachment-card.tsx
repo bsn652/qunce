@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { canonicalMediaAttachmentUrl, mediaEdgeFallbackUrl } from "@alook/shared/constants/community"
 import { useOpenDesktopPane } from "@/contexts/community/desktop-pane-context"
@@ -70,6 +72,7 @@ const VIDEO_FRAME_CLASS =
   + "[--attachment-image-max-height:200px] transition-colors hover:border-primary/40 sm:[--attachment-image-max-height:240px]"
 
 function VideoAttachmentCard({ attachment, contextMenuDisabled }: { attachment: FileAttachment; contextMenuDisabled?: boolean }) {
+  const { t } = useLocale()
   const [intent, setIntent] = useState<{ mode: "play" | "expand"; clickedAt: number } | null>(null)
   const [cardElement, setCardElement] = useState<HTMLElement | null>(null)
   const [posterStep, setPosterStep] = useState<{ raw: string; step: "fallback" | "failed" } | null>(null)
@@ -119,7 +122,7 @@ function VideoAttachmentCard({ attachment, contextMenuDisabled }: { attachment: 
       )
     }
     const startButton = (
-      <button type="button" className="alook-video-start" aria-label={`Play video ${attachment.name}`}
+      <button type="button" className="alook-video-start" aria-label={t("Play video {name}", { name: attachment.name })}
         onFocus={preload} onTouchStart={preload} onClick={() => setIntent({ mode: "play", clickedAt: analyticsNowMs() })}>
         <span className="alook-video-start-badge"><Play /></span>
       </button>
@@ -139,7 +142,7 @@ function VideoAttachmentCard({ attachment, contextMenuDisabled }: { attachment: 
             }} />
         )}
         {hoverCapable
-          ? <Tooltip><TooltipTrigger render={startButton} /><TooltipContent>Play video</TooltipContent></Tooltip>
+          ? <Tooltip><TooltipTrigger render={startButton} /><TooltipContent>{t("Play video")}</TooltipContent></Tooltip>
           : startButton}
       </div>,
       undefined, true,
@@ -149,16 +152,16 @@ function VideoAttachmentCard({ attachment, contextMenuDisabled }: { attachment: 
         <AttachmentContextMenu attachmentName={attachment.name} trigger={card} disabled={contextMenuDisabled}
           onOpen={() => setIntent({ mode: "expand", clickedAt: analyticsNowMs() })}
           onDownload={() => { void download.start() }} downloading={download.state.status === "downloading"}
-          downloadLabel={transfer.preferSaveToFilesLabel ? "Save file" : "Download"}
+          downloadLabel={transfer.preferSaveToFilesLabel ? t("Save file") : t("Download")}
           onSaveToPhotos={transfer.canSaveToPhotos ? () => { void transfer.saveToPhotos() } : undefined}
           savingToPhotos={transfer.busyAction === "photos"}
-          saveToPhotosLabel="Save video"
+          saveToPhotosLabel={t("Save video")}
           onShare={transfer.canShare ? () => { void transfer.share() } : undefined}
           sharing={transfer.busyAction === "share"} />
         {download.state.status === "error" && (
           <div className="alook-video-download-error" role="alert">
             <span>{fileDownloadStatusText(download.state)}</span>
-            <button type="button" onClick={() => { void download.start() }}>Retry download</button>
+            <button type="button" onClick={() => { void download.start() }}>{t("Retry download")}</button>
           </div>
         )}
       </>
@@ -216,6 +219,7 @@ function FileAttachmentCard({
   onPreview?: (attachment: FileAttachment) => void
   contextMenuDisabled?: boolean
 }) {
+  const { t } = useLocale()
   const openPane = useOpenDesktopPane()
   const preloadMediaOverlays = useOptionalMediaOverlaysPreload()
   const presentation = resolveAttachmentPresentation(attachment.name, attachment.contentType)
@@ -321,7 +325,7 @@ function FileAttachmentCard({
       onOpen={canPreview ? () => preview(attachment) : undefined}
       onDownload={() => { if (hasUrl) void download.start() }}
       downloading={download.state.status === "downloading"}
-      downloadLabel={transfer.preferSaveToFilesLabel ? "Save file" : "Download"}
+      downloadLabel={transfer.preferSaveToFilesLabel ? t("Save file") : t("Download")}
       onShare={hasUrl && transfer.canShare ? () => { void transfer.share() } : undefined}
       sharing={transfer.busyAction === "share"}
     />

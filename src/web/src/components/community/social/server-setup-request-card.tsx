@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ArrowUpRight, Check, X } from "@/components/icons/lucide"
 import type { ServerSetupMemberPreview, ServerSetupPayload } from "@alook/shared"
@@ -66,6 +68,7 @@ export function ServerSetupRequestCard({
   viewerUserId?: string
   onOpenProfile?: OpenProfile
 }) {
+  const { t } = useLocale()
   const decide = useServerSetupDecision()
   const uiHandlers = useUiHandlers()
   const pending = request.status === "pending"
@@ -83,7 +86,7 @@ export function ServerSetupRequestCard({
   return (
     <section
       className="flex w-full max-w-100 min-w-0 flex-col gap-2"
-      aria-label="Server setup request"
+      aria-label={t("Server setup request")}
       data-testid={tid.serverSetupRequestCard}
       data-request-status={request.status}
       data-message-interactive-surface=""
@@ -104,7 +107,7 @@ export function ServerSetupRequestCard({
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-muted-foreground">
-                {pending ? "New server proposal" : "Server"}
+                {pending ? t("New server proposal") : t("Server")}
               </span>
               {!pending && (
                 <Badge
@@ -114,7 +117,7 @@ export function ServerSetupRequestCard({
                   {request.status === "approved"
                     ? <Check aria-hidden className="size-3" />
                     : <X aria-hidden className="size-3" />}
-                  <span>{request.status === "approved" ? "Approved" : "Declined"}</span>
+                  <span>{request.status === "approved" ? t("Approved") : t("Declined")}</span>
                 </Badge>
               )}
             </div>
@@ -151,7 +154,7 @@ export function ServerSetupRequestCard({
           <div className="flex min-w-0 items-center gap-2">
             <div
               role="group"
-              aria-label="Invited members"
+              aria-label={t("Invited members")}
               className="flex items-center -space-x-1.5"
             >
               {visibleMembers.map((member) => (
@@ -167,7 +170,7 @@ export function ServerSetupRequestCard({
               )}
             </div>
             <span className="text-xs tabular-nums text-muted-foreground">
-              {request.members.length} {request.members.length === 1 ? "member" : "members"}
+              {request.members.length} {request.members.length === 1 ? t("member") : t("members")}
             </span>
           </div>
 
@@ -179,7 +182,7 @@ export function ServerSetupRequestCard({
               data-testid={tid.serverSetupOpen}
               onClick={() => uiHandlers.navigate?.(request.createdServer!.id, request.createdServer!.defaultChannelId)}
             >
-              Open server
+              {t("Open server")}
               <ArrowUpRight aria-hidden className="size-3.5" />
             </Button>
           )}
@@ -200,7 +203,7 @@ export function ServerSetupRequestCard({
               data-testid={tid.serverSetupApprove}
               onClick={() => submit("approve")}
             >
-              {decide.isPending && decide.variables?.decision === "approve" ? "Creating…" : "Create server"}
+              {decide.isPending && decide.variables?.decision === "approve" ? t("Creating…") : t("Create server")}
             </Button>
             <Button
               size="lg"
@@ -209,13 +212,13 @@ export function ServerSetupRequestCard({
               data-testid={tid.serverSetupDecline}
               onClick={() => submit("decline")}
             >
-              {decide.isPending && decide.variables?.decision === "decline" ? "Declining…" : "Decline"}
+              {decide.isPending && decide.variables?.decision === "decline" ? t("Declining…") : t("Decline")}
             </Button>
           </div>
         </div>
       ) : !pending ? null : (
         <p role="status" className="text-xs font-medium text-muted-foreground">
-          Waiting for the bot’s owner to approve
+          {t("Waiting for the bot’s owner to approve")}
         </p>
       )}
     </section>

@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Staging Route Benchmark
 
 on:
@@ -65,6 +66,7 @@ concurrency:
 
 jobs:
   route-benchmark:
+    if: github.repository == 'alookai/alook'
     name: Staging route benchmark (${{ inputs.scale }} / ${{ inputs.routes }})
     runs-on: ubuntu-latest
     environment: staging-loadtest

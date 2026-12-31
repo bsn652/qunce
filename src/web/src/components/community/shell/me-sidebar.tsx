@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useMemo, useState } from "react"
 import { startAnalyticsTimer } from "@/lib/analytics-foundation"
 import { useCommunityRuntime } from "@/stores/community/runtime"
@@ -46,6 +48,7 @@ function MeDmSidebar({
   routeDmId: string | null
   onShowMachines: () => void
 }) {
+  const { t } = useLocale()
   const communityRuntime = useCommunityRuntime()
   const {
     dms,
@@ -119,9 +122,9 @@ function MeDmSidebar({
     const nextPinned = !dm.pinnedAt
     pinDm.mutate(
       { channelId: dm.id, pinned: nextPinned },
-      { onError: (error) => toastApiError(error, nextPinned ? "Failed to pin conversation" : "Failed to unpin conversation") },
+      { onError: (error) => toastApiError(error, nextPinned ? t("Failed to pin conversation") : t("Failed to unpin conversation")) },
     )
-  }, [pinDm])
+  }, [t, pinDm])
   const retryDms = useCallback(() => { void refetch({ cancelRefetch: false }) }, [refetch])
   const openCreateGroup = useCallback(() => setCreateGroupOpen(true), [])
   const openCreateBot = useCallback(() => setCreateBotOpen(true), [])

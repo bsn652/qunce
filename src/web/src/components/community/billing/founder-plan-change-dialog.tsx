@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { BillingSummary } from "@alook/shared"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
@@ -11,15 +13,16 @@ export function FounderPlanChangeDialog({ offer, busy, confirmDisabled = false, 
   onCancel: () => void
   onConfirm: () => void
 }) {
+  const { t, label } = useLocale()
   return <Dialog open={offer !== null} onOpenChange={(open) => { if (!open && !busy) onCancel() }}>
     <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
       <DialogHeader>
-        <DialogTitle>Leave Founder for {offer?.plan.displayName}?</DialogTitle>
-        <DialogDescription>Completing this purchase permanently ends your Founder access. You can’t restore it, even if you later cancel your subscription. If you leave checkout without paying, you keep Founder.</DialogDescription>
+        <DialogTitle>{t("Leave Founder for")} {label(offer?.plan.displayName ?? "")}?</DialogTitle>
+        <DialogDescription>{t("Completing this purchase permanently ends your Founder access. You can’t restore it, even if you later cancel your subscription. If you leave checkout without paying, you keep Founder.")}</DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button variant="outline" disabled={busy} onClick={onCancel}>Keep Founder</Button>
-        <Button disabled={busy || confirmDisabled} onClick={onConfirm}>{busy ? "Opening…" : "Continue to checkout"}</Button>
+        <Button variant="outline" disabled={busy} onClick={onCancel}>{t("Keep Founder")}</Button>
+        <Button disabled={busy || confirmDisabled} onClick={onConfirm}>{busy ? t("Opening…") : t("Continue to checkout")}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>

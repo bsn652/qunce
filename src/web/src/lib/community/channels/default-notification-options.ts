@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import {
   normalizeNotifLevel,
   notifLevelDisplay,
@@ -38,11 +40,11 @@ export function getChannelDefaultNotificationOptions(serverDefault?: ServerDefau
       desc: `Follows server default (${DISPLAY_LABEL[s]})`,
     },
     { value: "all" as const, label: "All messages", shortLabel: "All", desc: "Notify members and wake bots for every message" },
-    { value: "mentions" as const, label: "Only @mentions", shortLabel: "Mentions", desc: "Only notify on @mentions and replies" },
+    { value: "mentions" as const, label: "Only @mentions", shortLabel: currentText("Mentions"), desc: "Only notify on @mentions and replies" },
     {
       value: "nothing" as const,
-      label: "Nothing",
-      shortLabel: "Nothing",
+      label: currentText("Nothing"),
+      shortLabel: currentText("Nothing"),
       desc: "Muted by default (members can still turn alerts on)",
     },
   ]

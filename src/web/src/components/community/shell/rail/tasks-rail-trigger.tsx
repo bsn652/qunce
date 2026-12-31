@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useId, useState, type CSSProperties } from "react"
 import { TASK_RAIL_GLYPH_CLASS } from "@/components/community/tasks/task-status-indicator"
@@ -92,8 +94,9 @@ function isCellLit(state: TasksRailGlyphState, row: number, col: number): boolea
 const TASK_SKELETON_WIDTHS = ["w-36", "w-28", "w-32"] as const
 
 function TasksPopoverSkeleton() {
+  const { t } = useLocale()
   return (
-    <SkeletonGroup role="status" aria-label="Bot tasks" aria-busy="true" className="flex flex-col p-3">
+    <SkeletonGroup role="status" aria-label={t("Bot tasks")} aria-busy="true" className="flex flex-col p-3">
       <div aria-hidden="true" className="flex min-h-7 items-center px-1">
         <Skeleton className="h-3.5 w-14 rounded" />
       </div>
@@ -269,6 +272,7 @@ export function TasksRailTriggerView({
   closeSignal?: number
   onOpen?: () => void
 }) {
+  const { t } = useLocale()
   const contextViewerId = useOptionalCurrentUserId()
   const resolvedViewerId = viewerUserId !== undefined ? viewerUserId : contextViewerId
   const preload = useCallback(() => { void LazyBotTasksOverview.preload().catch(() => undefined) }, [])
@@ -279,12 +283,12 @@ export function TasksRailTriggerView({
   const state = resolveTasksRailGlyphState(tasks, resolvedViewerId)
 
   const triggerAriaLabel = state === "blocked-by-you"
-    ? `${openTasksCount} open ${openTasksCount === 1 ? "task" : "tasks"}, waiting on you`
+    ? t("{count} open {unit}, waiting on you", { count: openTasksCount, unit: openTasksCount === 1 ? t("task") : t("tasks") })
     : state === "blocked"
-      ? `${openTasksCount} open ${openTasksCount === 1 ? "task" : "tasks"}, blocked`
+      ? t("{count} open {unit}, blocked", { count: openTasksCount, unit: openTasksCount === 1 ? t("task") : t("tasks") })
       : state === "hold"
-        ? `${openTasksCount} ${openTasksCount === 1 ? "task" : "tasks"} on hold`
-        : `${openTasksCount} open ${openTasksCount === 1 ? "task" : "tasks"}`
+        ? t("{count} {unit} on hold", { count: openTasksCount, unit: openTasksCount === 1 ? t("task") : t("tasks") })
+        : t("{count} open {unit}", { count: openTasksCount, unit: openTasksCount === 1 ? t("task") : t("tasks") })
 
   return (
     <RailMeterPopover

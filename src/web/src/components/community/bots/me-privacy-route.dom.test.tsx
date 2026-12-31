@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { LanguageProvider } from "@/i18n/locale"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, setupUser } from "@/test/react-dom-harness"
 import { CommunityModuleRouteContext } from "@/contexts/community/module-route"
@@ -206,6 +208,35 @@ describe("MePrivacyPage", () => {
         },
       ],
     }
+  })
+
+  it("renders both privacy tabs in Chinese for a new account", async () => {
+    mocks.bots = []
+    mocks.servers = []
+    const route = (href: string) => <LanguageProvider>{renderAt(href)}</LanguageProvider>
+    const view = render(route("/c/me/privacy"))
+    expect(screen.getByRole("heading", { name: "隐私" })).toBeVisible()
+    expect(screen.getByRole("tab", { name: "本地过滤" })).toBeVisible()
+    expect(screen.getByRole("tab", { name: "智能体可见性" })).toBeVisible()
+    expect(screen.getByRole("heading", { name: "请先创建智能体" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "打开「我的智能体」" })).toBeVisible()
+    expect(view.container.textContent).not.toMatch(/[A-Za-z]/)
+    const user = setupUser()
+    await user.click(screen.getByRole("button", { name: "仅在本机运行" }))
+    expect(await screen.findByText("本地检查的工作原理")).toBeVisible()
+    await user.keyboard("{Escape}")
+    view.rerender(route("/c/me/privacy?tab=visibility"))
+    expect(await screen.findByText("暂无协作空间")).toBeVisible()
+    expect(view.container.textContent).not.toMatch(/[A-Za-z]/)
+  })
+
+  it("keeps personal names intact in localized privacy controls", () => {
+    mocks.bots[0]!.name = "Friends"
+    render(<LanguageProvider>{renderAt("/c/me/privacy?tab=visibility")}</LanguageProvider>)
+    expect(screen.getByText("隐藏我的智能体")).toBeVisible()
+    expect(screen.getByText("Friends")).toBeVisible()
+    expect(screen.getByLabelText("隐藏Friends")).toBeVisible()
+    expect(screen.getByText("我在此空间的智能体")).toBeVisible()
   })
 
   it("deep-links via ?bot=, syncs URL on dropdown switch, and honors revisiting the original ?bot= without stale override", async () => {

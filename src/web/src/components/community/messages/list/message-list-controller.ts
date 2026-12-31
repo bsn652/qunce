@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { isApprovalCardMessage, type RenderMsg } from "@/lib/community/models/message"
@@ -81,6 +83,7 @@ export function useMessageListController({
   hasFloatingTopBar,
   tasksByMessageId,
 }: ResolvedMessageListProps, capsuleHeight = 0, virtualizerBridge?: VirtualizerScrollBridge) {
+  const { t } = useLocale()
   const [jumpRevision, setJumpRevision] = useAtom(useCreateAtom(0))
   const [jumped, setJumped] = useAtom(useCreateAtom<string | null>(null))
   const resolvedChannelId = channelId ?? positionScope?.proof.channelId ?? null
@@ -364,15 +367,15 @@ export function useMessageListController({
       await copyTextToClipboard(text)
       toast(
         selectedMessages.length === 1
-          ? "Copied to clipboard"
-          : `Copied ${selectedMessages.length} messages`,
+          ? t("Copied to clipboard")
+          : t("Copied {count} messages", { count: selectedMessages.length }),
       )
       exitSelect()
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return
-      toast.error("Couldn't copy selected messages")
+      toast.error(t("Couldn't copy selected messages"))
     }
-  }, [exitSelect, resolveUserName, selectedMessages])
+  }, [t, exitSelect, resolveUserName, selectedMessages])
 
   const isLoading = (!!loading || !!initialLoadError) && messages.length === 0
   const tailPaddingEnd = messageRailTailPaddingEnd(items.at(-1), capsuleHeight)

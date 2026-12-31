@@ -1,3 +1,4 @@
+// Modified by Qunce for bilingual local use.
 import type { NextConfig } from "next";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -8,6 +9,7 @@ const buildId = process.env.ALOOK_WEB_BUILD_ID;
 
 const nextConfig: NextConfig = {
   output: "export",
+  ...(process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? { devIndicators: false as const } : {}),
   generateBuildId: async () => {
     if (!buildId || !/^[a-zA-Z0-9_-]+$/.test(buildId)) throw new Error("Use pnpm build:next to produce the Web build identity");
     return buildId;

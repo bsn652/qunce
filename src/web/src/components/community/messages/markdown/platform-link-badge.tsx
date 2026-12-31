@@ -1,3 +1,5 @@
+// Modified by Qunce for dynamic user interface messages.
+import { useLocale } from "@/i18n/locale"
 import type { ComponentPropsWithoutRef } from "react"
 import { Link2, Mail, MonitorDot } from "@/components/icons/lucide";
 import {
@@ -79,14 +81,15 @@ export function PlatformLinkBadge({
   node: _node,
   ...props
 }: PlatformLinkBadgeProps) {
+  const { t } = useLocale()
   const href = sanitizeMessageLinkHref(rawHref)
   const platform = matchPlatformLink(href)
   const visibleLabel = typeof children === "string" ? children.trim() : ""
   if (!platform) {
     const fallbackLabel = href
       ? visibleLabel && visibleLabel !== href
-        ? `${visibleLabel} — Link: ${href}`
-        : `Link: ${href}`
+        ? t("{label} — Link: {link}", { label: visibleLabel, link: href })
+        : t("Link: {link}", { link: href })
       : (visibleLabel || undefined)
     return (
       <MessageExternalLink

@@ -1,3 +1,4 @@
+/* Modified by Qunce for bilingual local use. */
 /*
  * Pure-GPU seamless-loop animations for community concept explainer tiles.
  * Community-only: NEVER import into connect-tile.tsx or tile-defs.tsx so the
@@ -308,6 +309,11 @@
   84% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.9); }
 }
 
+@keyframes cr-message {
+  0%, 46%, 77%, 100% { opacity: 0; transform: translate3d(4px, 0, 0); }
+  52%, 70% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 @keyframes cr-online-dot {
   0%, 26%, 84%, 100% { opacity: 0; transform: scale(0.75); }
   32% { opacity: 1; transform: scale(1.25); }
@@ -400,7 +406,7 @@
 .svg .crPlus { --ot-scale: 1.12; animation: ot-bump 6s ease-in-out infinite; }
 .svg .crAvatar { animation: cr-avatar 6s ease-in-out infinite; }
 .svg .crOnlineDot { animation: cr-online-dot 6s ease-in-out infinite; }
-.svg .crMessage { --ot-dx: -6px; --ot-dy: 0px; animation: ot-reveal 6s ease-in-out -4.2s infinite; }
+.svg .crMessage { animation: cr-message 6s ease-in-out infinite; }
 
 /* ==========================================================================
    Reduced Motion: crisp, complete, calm static hero compositions

@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { readCommunityServerRailServers } from "@/lib/community-db/server-rail"
 
 import { useCallback, useMemo, useLayoutEffect } from "react"
@@ -67,6 +69,7 @@ export function useShellRailController({
   accountId,
   subscribeRailHrefs = true,
 }: Options) {
+  const { t } = useLocale()
   const communityDb = useOptionalCommunityDbRegistry()
   const origin = useCommunityMutationOrigin()
   const serversQuery = useServers()
@@ -147,18 +150,18 @@ export function useShellRailController({
       const data = await createServerAsync({ name })
       assertUi()
       const newId = data.server.id
-      toast(`Server "${name}" created`)
+      toast(t("Server \"{name}\" created", { name }))
       if (icon) {
         uploadServerIconMutate(
           { serverId: newId, file: icon },
-          { onError: (error) => toastApiError(error, "Server created, but the icon failed to upload", assertUi) },
+          { onError: (error) => toastApiError(error, t("Server created, but the icon failed to upload"), assertUi) },
         )
       }
       viewOwner.get().navigation.push(`/c/channels/${newId}`)
     } catch (error) {
-      toastApiError(error, "Failed to create server", assertUi)
+      toastApiError(error, t("Failed to create server"), assertUi)
     }
-  }, [captureOperation, createServerAsync, uploadServerIconMutate, viewOwner, viewCurrent])
+  }, [t, captureOperation, createServerAsync, uploadServerIconMutate, viewOwner, viewCurrent])
   const onLeaveServer = useCallback((id: string) => {
     const generation = viewOwner.get().generation
     if (!viewCurrent(generation)) return
@@ -170,7 +173,7 @@ export function useShellRailController({
       {
         onSuccess: () => {
           try { assertAccount() } catch { return }
-          try { assertUi(); toast("Left server") } catch {}
+          try { assertUi(); toast(t("Left server")) } catch {}
           const currentNavigation = viewOwner.get().navigation
           if (currentNavigation && communityServerId(currentNavigation.navigationPending
             ? currentNavigation.pendingHref ?? ""
@@ -181,11 +184,11 @@ export function useShellRailController({
         },
         onError: (error) => {
           consumeVoluntaryLeave(queryClient, id)
-          toastApiError(error, "Failed to leave server", assertUi)
+          toastApiError(error, t("Failed to leave server"), assertUi)
         },
       },
     )
-  }, [captureOperation, communityDb, leaveServerMutate, queryClient, viewCurrent, viewOwner])
+  }, [t, captureOperation, communityDb, leaveServerMutate, queryClient, viewCurrent, viewOwner])
   const onOpenSettings = useCallback((id?: string) => {
     if (!id) return
     const currentNavigation = viewOwner.get().navigation

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Button } from "@/components/ui/button"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
@@ -28,6 +30,7 @@ export function StatusEditor({
   side?: "top" | "bottom" | "left" | "right"
   align?: "start" | "center" | "end"
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useAtom(useCreateAtom(false))
   const [draftText, setDraftText] = useAtom(useCreateAtom(text ?? ""))
 
@@ -72,7 +75,7 @@ export function StatusEditor({
           <EmojiPickerPopover side="top" align="start" onPick={(e) => onChange(e, draftTextTrimmed() || null)}>
             <Button variant="ghost" size="icon"
               className="grid size-8 shrink-0 place-items-center rounded-md border border-border text-base hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              aria-label="Choose emoji"
+              aria-label={t("Choose emoji")}
             >
               {emoji || "🙂"}
             </Button>
@@ -86,7 +89,7 @@ export function StatusEditor({
               commitText()
               setBoth(false)
             }}
-            placeholder="Custom status…"
+            placeholder={t("Custom status…")}
             maxLength={MAX_STATUS_TEXT_LENGTH}
             className="h-8"
           />
@@ -96,7 +99,7 @@ export function StatusEditor({
             onClick={() => { onChange(null, null); setBoth(false) }}
             className="h-auto justify-start p-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded"
           >
-            <X className="size-3.5" /> Clear status
+            <X className="size-3.5" /> {t("Clear status")}
           </Button>
         )}
       </PopoverContent>

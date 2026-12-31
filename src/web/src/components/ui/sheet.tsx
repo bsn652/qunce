@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import * as React from "react"
 import { Drawer as SheetPrimitive } from "@base-ui/react/drawer"
@@ -65,6 +67,7 @@ function SheetContent({
   showCloseButton?: boolean
   showOverlay?: boolean
 }) {
+  const { t } = useLocale()
   const hoverCapable = useHoverCapable()
   const popupRef = React.useRef<HTMLDivElement>(null)
   const mergedRef = useOverlayPopupRef(popupRef, ref)
@@ -92,14 +95,14 @@ function SheetContent({
               render={<TooltipTrigger render={closeButton} />}
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("Close")}</span>
             </SheetPrimitive.Close>
-            <TooltipContent>Close</TooltipContent>
+            <TooltipContent>{t("Close")}</TooltipContent>
           </Tooltip>
         ) : (
           <SheetPrimitive.Close data-slot="sheet-close" render={closeButton}>
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("Close")}</span>
           </SheetPrimitive.Close>
         )
       )}

@@ -1,4 +1,5 @@
-import rawContractInput0 from "../../../../../README.md?raw"
+// Modified by Qunce. The upstream banner is preserved in the original README.
+import rawContractInput0 from "../../../../../README.upstream.md?raw"
 import { existsSync, readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
 import sharp from "sharp"
@@ -24,7 +25,7 @@ describe("homepage social images", () => {
     expect(existsSync(new URL("twitter-image.tsx", home))).toBe(false)
   })
 
-  it("retains the complete current README banner, including its text and paper", async () => {
+  it("retains the complete upstream README banner, including its text and paper", async () => {
     const readme = rawContractInput0
     expect(readme.match(/<img\s+src="([^"]+)"/)?.[1]).toBe("./assets/readme/banner.png")
     const expected = await sharp(readFileSync(banner))

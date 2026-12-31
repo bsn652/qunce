@@ -7318,6 +7318,20 @@
     ],
     "reason": "The authored story mounts DmMentionGroupDialog directly inside AccountFixtures across light, dark, and overflow/pending/error states."
   },
+  "src/web/src/components/community/channels/dm/model-discussion.tsx": {
+    "kind": "direct",
+    "examples": [
+      {
+        "story": "web-business-model-discussion--no-credentials",
+        "region": "Bilingual setup and model availability guide"
+      },
+      {
+        "story": "web-business-model-discussion--participants-and-roles",
+        "region": "Group roles, speaking order, budget, consent and topic composer"
+      }
+    ],
+    "reason": "The real discussion panel reads isolated example responses. Live room membership, stopping and provider behavior have separate integration tests."
+  },
   "src/web/src/components/community/channels/dm/group-dm-chrome.tsx": {
     "kind": "composition",
     "examples": [

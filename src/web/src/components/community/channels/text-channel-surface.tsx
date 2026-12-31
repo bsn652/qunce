@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo } from "react"
 import { useBreakpoint, type Breakpoint } from "@/hooks/use-mobile"
@@ -57,6 +59,7 @@ export function TextChannelSurface(props: SharedChannelSurfaceProps & {
   breakpoint?: Breakpoint
   secondary?: boolean
 }) {
+  const { t } = useLocale()
   const {
     channelId,
     serverId,
@@ -120,7 +123,7 @@ export function TextChannelSurface(props: SharedChannelSurfaceProps & {
         <EntityIcon kind="text" className="text-xl text-muted-foreground" />
       </div>
       <h2 className="text-2xl font-semibold leading-tight">{channelName}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{PRIVATE_CHANNEL_SOLO_MESSAGE}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t(PRIVATE_CHANNEL_SOLO_MESSAGE)}</p>
       {canAddSoloPrivateMembers && memberPanelProps.onAddMember ? (
         <div className="mt-4">
           <Button
@@ -131,7 +134,7 @@ export function TextChannelSurface(props: SharedChannelSurfaceProps & {
             onClick={memberPanelProps.onAddMember}
           >
             <UserPlus aria-hidden="true" className="size-4" />
-            Add members
+            {t("Add members")}
           </Button>
         </div>
       ) : null}
@@ -152,7 +155,7 @@ export function TextChannelSurface(props: SharedChannelSurfaceProps & {
       mobileBack={onNavigateParent}
       isPrivate={isPrivate}
       isReadOnly={isReadOnly}
-      leaveDescription={isPrivate ? PRIVATE_CHANNEL_LEAVE_DESCRIPTION : undefined}
+      leaveDescription={isPrivate ? t(PRIVATE_CHANNEL_LEAVE_DESCRIPTION) : undefined}
       showLeave={canShowLeaveChannel}
       onLeave={handleLeaveChannel}
     />
@@ -169,6 +172,7 @@ export function TextChannelSurface(props: SharedChannelSurfaceProps & {
     onNavigateParent,
     onSetNotificationLevel,
     rightPanel,
+    t,
     togglePanel,
   ])
 

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState, type ComponentType, type KeyboardEvent } from "react"
 
@@ -43,6 +45,7 @@ export function HelpGalleryDialog({
   idPrefixBase,
   testId,
 }: HelpGalleryDialogProps) {
+  const { t, label } = useLocale()
   const [state, setState] = useState({ open, index: 0 })
   if (open !== state.open) {
     setState({ open, index: open ? 0 : state.index })
@@ -80,7 +83,7 @@ export function HelpGalleryDialog({
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Close"
+      aria-label={t("Close")}
       className="-mr-1 shrink-0 text-muted-foreground hover:text-foreground"
     />
   )
@@ -107,7 +110,7 @@ export function HelpGalleryDialog({
                 <DialogClose render={<TooltipTrigger render={closeButton} />}>
                   <X className="size-4" />
                 </DialogClose>
-                <TooltipContent>Close</TooltipContent>
+                <TooltipContent>{t("Close")}</TooltipContent>
               </Tooltip>
             ) : (
               <DialogClose render={closeButton}>
@@ -133,12 +136,12 @@ export function HelpGalleryDialog({
               className="flex min-h-22 flex-col items-center justify-start gap-1 text-center"
             >
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-medium text-foreground">{slide.title}</h3>
+                <h3 className="text-sm font-medium text-foreground">{label(slide.title)}</h3>
                 <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {safeIndex + 1}/{slides.length}
                 </span>
               </div>
-              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{slide.body}</p>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{label(slide.body)}</p>
             </div>
 
             <footer className="flex items-center justify-between gap-2 pt-1">
@@ -146,8 +149,8 @@ export function HelpGalleryDialog({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Previous"
-                tooltip="Previous"
+                aria-label={t("Previous")}
+                tooltip={t("Previous")}
                 onClick={() => step(-1)}
                 disabled={isFirst}
                 className="shrink-0 text-muted-foreground hover:text-foreground"
@@ -155,7 +158,7 @@ export function HelpGalleryDialog({
                 <ChevronLeft className="size-5" />
               </IconButton>
 
-              <div role="group" aria-label="Slides" className="flex items-center gap-5 sm:gap-3">
+              <div role="group" aria-label={t("Slides")} className="flex items-center gap-5 sm:gap-3">
                 {slides.map((entry, idx) => {
                   const active = idx === safeIndex
                   return (
@@ -163,7 +166,7 @@ export function HelpGalleryDialog({
                       key={entry.key}
                       type="button"
                       aria-current={active ? "step" : undefined}
-                      aria-label={`Go to ${entry.title}`}
+                      aria-label={t("Go to {name}", { name: label(entry.title) })}
                       onClick={() => setIndex(idx)}
                       className={cn(
                         "relative size-2 rounded-full transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none max-sm:after:absolute max-sm:after:-inset-4.5 max-sm:after:content-['']",
@@ -183,7 +186,7 @@ export function HelpGalleryDialog({
                   onClick={() => onOpenChange(false)}
                   className="shrink-0"
                 >
-                  Done
+                  {t("Done")}
                 </Button>
               ) : (
                 <Button
@@ -193,7 +196,7 @@ export function HelpGalleryDialog({
                   onClick={() => step(1)}
                   className="shrink-0 gap-1"
                 >
-                  Next
+                  {t("Next")}
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </Button>
               )}

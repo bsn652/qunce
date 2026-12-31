@@ -1,6 +1,8 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
 
+import { useLocale } from "@/i18n/locale"
 import { isSelfHostedPlan, type BotContextUsage, type OwnedBotRuntimeEntry } from "@alook/shared"
 import { createStore, useSelector, useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useMutationState, useQueryClient } from "@tanstack/react-query"
@@ -46,6 +48,7 @@ const emptyBotRuntimeWsStore = createStore({
 })
 
 export function useBotListController(): BotListController {
+  const { t } = useLocale()
   const client = useQueryClient()
   const protocol = useMemo(() => createStore({ scrolledFor: null as string | null, suppressedAudit: null as string | null, targetAudit: null as string | null, activityOpen: false, activityGeneration: 0 }), [])
   const patchProtocol = useCallback((patch: Partial<ReturnType<typeof protocol.get>>) => protocol.setState((state) => ({ ...state, ...patch })), [protocol])
@@ -187,7 +190,7 @@ export function useBotListController(): BotListController {
       assertUi()
       router.push(`/c/me/${data.conversation.id}`)
     } catch (e) {
-      toastApiError(e, "Failed to open chat", assertUi)
+      toastApiError(e, t("Failed to open chat"), assertUi)
     }
   }
 
@@ -202,9 +205,9 @@ export function useBotListController(): BotListController {
     ) ?? bots[0]
     if (bot) await startBotChat({
       botId: bot.id,
-      content: "Help me create a bot. Ask me what I need.",
+      content: t("Help me create a bot. Ask me what I need."),
       onAccepted: () => setCreateOpen(false),
-      errorMessage: "Failed to start bot creation chat",
+      errorMessage: t("Failed to start bot creation chat"),
     })
   }
 
@@ -223,7 +226,7 @@ export function useBotListController(): BotListController {
     try {
       await setActive.mutateAsync({ id: bot.id, active, assertActive: assert })
       assert()
-      toast.success(`${bot.name} is now ${active ? "Active" : "Inactive"}`)
+      toast.success(t("{name} is now {status}", { name: bot.name, status: active ? t("Active") : t("Inactive") }))
     } catch (error) {
       try { assert() } catch { return }
       const status = (error as { status?: number } | undefined)?.status
@@ -232,21 +235,21 @@ export function useBotListController(): BotListController {
         const upgradeable = canUpgradePlan("bot", planSummary, billing.data?.offers)
         toast.error(
           upgradeable
-            ? "Active bot limit reached — pause another bot or upgrade your plan."
-            : "Active bot limit reached — pause another bot to activate this one.",
+            ? t("Active bot limit reached — pause another bot or upgrade your plan.")
+            : t("Active bot limit reached — pause another bot to activate this one."),
           upgradeable
             ? { action: { label: "Upgrade plan", onClick: () => (canShowLimit ? setBillingOpen(true) : viewPlan()) } }
             : undefined,
         )
       } else {
-        toastApiError(error, `Couldn't make ${bot.name} ${active ? "active" : "inactive"}`)
+        toastApiError(error, t("Couldn't make {name} {status}", { name: bot.name, status: active ? t("active") : t("inactive") }))
       }
     }
   }
 
   const machineName = (id: string): string => {
     const machine = machines.find((item) => item.id === id)
-    if (!machine) return "Machine unavailable"
+    if (!machine) return t("Machine unavailable")
     return resolveMachineName(machine)
   }
 
@@ -375,9 +378,9 @@ export function useBotListController(): BotListController {
     try {
       await del.mutateAsync({ id: confirmDelete.id, assertActive: assert })
       assert()
-      toast.success(`Deleted ${name}`)
+      toast.success(t("Deleted {name}", { name }))
     } catch (e) {
-      toastApiError(e, "Couldn't delete the bot", assert)
+      toastApiError(e, t("Couldn't delete the bot"), assert)
     } finally {
       try { assert(); setDeleteBotId((current) => current === id ? null : current) } catch {}
     }
@@ -390,15 +393,15 @@ export function useBotListController(): BotListController {
     try {
       await resetSession.mutateAsync({ id: confirmReset.id, assertActive: assert })
       assert()
-      toast.success("Restart requested.")
+      toast.success(t("Restart requested."))
     } catch (e) {
       try { assert() } catch { return }
       const status = (e as { status?: number } | undefined)?.status
       const message = (e as { message?: string } | undefined)?.message ?? ""
       if (status === 409 && message.toLowerCase().includes("offline")) {
-        toast.error("Bot is offline — bring it online before restarting.")
+        toast.error(t("Bot is offline — bring it online before restarting."))
       } else {
-        toastApiError(e, "Couldn't restart the bot")
+        toastApiError(e, t("Couldn't restart the bot"))
       }
     } finally {
       try { assert(); setResetBotId((current) => current === id ? null : current) } catch {}
@@ -414,16 +417,17 @@ export function useBotListController(): BotListController {
       const { dispatched } = await resetMachineAgents.mutateAsync({ id: confirmResetMachine, assertActive: assert })
       assert()
       toast.success(
-        `Restarting ${dispatched} bot${dispatched === 1 ? "" : "s"} on ${name}.`,
+        dispatched === 1 ? t("Restarting {count} bot on {name}.", { count: dispatched, name })
+          : t("Restarting {count} bots on {name}.", { count: dispatched, name }),
       )
     } catch (e) {
       try { assert() } catch { return }
       const status = (e as { status?: number } | undefined)?.status
       const message = (e as { message?: string } | undefined)?.message ?? ""
       if (status === 409 && message.toLowerCase().includes("offline")) {
-        toast.error(`${name} is offline — bring it online before restarting.`)
+        toast.error(t("{name} is offline — bring it online before restarting.", { name }))
       } else {
-        toastApiError(e, "Couldn't restart the bots on this machine")
+        toastApiError(e, t("Couldn't restart the bots on this machine"))
       }
     } finally {
       try { assert(); setConfirmResetMachine((current) => current === id ? null : current) } catch {}

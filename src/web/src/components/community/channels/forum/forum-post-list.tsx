@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual"
@@ -89,6 +91,7 @@ export function ForumPostList(props: Props) {
 }
 
 function ForumPostListOwner({ posts, loading, tag, hasSearchQuery = false, readOnly = false, onResetFilter, positionScope, hasMore, loadingMore, isFetching, isError, onLoadMore, onScrollRoot, onOpenPost, renderPost, loadingContent }: Props) {
+  const { t } = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
   const initialized = useRef(false)
   const activeTag = tag ?? positionScope?.tag ?? null
@@ -200,23 +203,23 @@ function ForumPostListOwner({ posts, loading, tag, hasSearchQuery = false, readO
   const hasActiveTag = Boolean(tag && tag !== "All")
   const hasActiveFilter = hasActiveTag || hasSearchQuery
   const emptyLabel = hasSearchQuery
-    ? "No matching posts"
+    ? t("No matching posts")
     : hasActiveTag
-      ? "No posts with this tag"
-      : "No posts yet"
+      ? t("No posts with this tag")
+      : t("No posts yet")
   const emptyDescription = hasActiveFilter
-    ? "Try a different filter or reset to see all posts."
+    ? t("Try a different filter or reset to see all posts.")
     : readOnly
-      ? "Posts shared here will appear in this list."
-      : "Start a topic to kick off the conversation."
+      ? t("Posts shared here will appear in this list.")
+      : t("Start a topic to kick off the conversation.")
   const emptyAction = hasActiveFilter && onResetFilter ? (
     <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" onClick={onResetFilter}>
-      Reset filter
+      {t("Reset filter")}
     </Button>
   ) : undefined
   return <ScrollAreaRoot className="relative flex min-h-0 flex-1 flex-col">
     <ScrollAreaViewport ref={bindScrollRoot} role="main" data-testid={suppressSkeleton ? undefined : tid.forumPostList} data-community-conversation-subtype="forum"
-      aria-busy={presentation.showSkeleton && !suppressSkeleton || undefined} aria-label={presentation.showSkeleton && !suppressSkeleton ? "Loading forum" : undefined}
+      aria-busy={presentation.showSkeleton && !suppressSkeleton || undefined} aria-label={presentation.showSkeleton && !suppressSkeleton ? t("Loading forum") : undefined}
       className={`min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4 [overflow-anchor:none] ${FORUM_LIST_SPACING_CLASS}`}>
       <ScrollAreaContent
         ref={listContentRef}

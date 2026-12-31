@@ -1,6 +1,9 @@
+// Modified by Qunce for localized loading states and reduced motion.
 "use client";
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useEffect, useRef } from "react";
+import { useLocale } from "@/i18n/locale";
+import { AnimatedAlookLogo } from "../animated-alook-logo";
 import { LoadingFrame } from "./loading-frame";
 import { DURATION, REDUCED_MOTION_FRAME } from "./motion";
 export type AlookLoadingProps = {
@@ -9,7 +12,24 @@ export type AlookLoadingProps = {
   label?: string;
   className?: string;
 };
-export const AlookLoading = ({
+export const AlookLoading = (props: AlookLoadingProps) => {
+  const { label, t } = useLocale();
+  const description = props.label ? label(props.label) : t("Loading");
+  if (process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1") {
+    return <UpstreamLoading {...props} label={description} />;
+  }
+  const size = props.size ?? 96;
+  return (
+    <span role="status" aria-label={description} className={props.className}
+      style={{ display: "inline-grid", placeItems: "center", width: size, height: size, flexShrink: 0 }}>
+      <span aria-hidden="true" className={props.paused ? "size-2/3" : "size-2/3 motion-safe:animate-pulse"}>
+        <AnimatedAlookLogo className="size-full" />
+      </span>
+    </span>
+  );
+};
+
+const UpstreamLoading = ({
   size = 96,
   paused = false,
   label = "Loading",

@@ -1,3 +1,5 @@
+// Modified by Qunce for local bilingual help.
+import { LocalHelp } from "@/i18n/local-help"
 import { DISCORD_INVITE_URL } from "@/lib/discord-invite"
 import { buildPublicPageMetadata } from "@/lib/seo/public-page-metadata"
 import Image from "next/image"
@@ -9,7 +11,9 @@ import landing from "@/components/home/landing-page.module.css"
 import styles from "./contact.module.css"
 import { HandAccent } from "@/components/brand/hand-accent"
 
-export const metadata = buildPublicPageMetadata({
+export const metadata = process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1"
+  ? { title: { absolute: "帮助与反馈 · 群策" }, robots: { index: false, follow: false } }
+  : buildPublicPageMetadata({
   title: "Contact — Alook",
   description: "Contact Gus, the builder of Alook, by email or on X. Find the Alook Support community and Discord for questions and feedback.",
   path: "/contact",
@@ -21,6 +25,7 @@ const contacts = [
 ]
 
 export default function ContactPage() {
+  if (process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1") return <LocalHelp page="contact" />
   return (
     <div className={`landing ${landing.page} ${styles.page}`}>
       <PublicSiteHeader currentPath="/contact" />

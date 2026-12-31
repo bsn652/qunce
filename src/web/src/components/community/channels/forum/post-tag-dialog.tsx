@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
@@ -55,17 +57,18 @@ function PostTagEditorBody({
   onToggle,
   onAddDraft,
 }: TagEditorBodyProps) {
+  const { t } = useLocale()
   const atTagLimit = ordinaryTagCount >= MAX_FORUM_TAGS_PER_POST
   const content = (
     <>
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-muted-foreground">Tags</p>
+        <p className="text-xs font-medium text-muted-foreground">{t("Tags")}</p>
 
         <div
           className="flex flex-wrap items-center gap-1.5"
         >
           {ordinaryChips.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No tags yet</p>
+            <p className="text-xs text-muted-foreground">{t("No tags yet")}</p>
           ) : ordinaryChips.map((tag) => {
             const active = selected.includes(tag)
             const additionBlocked = !active && (
@@ -78,7 +81,7 @@ function PostTagEditorBody({
                 type="button"
                 data-testid={tid.forumTagDialogChip(tag)}
                 disabled={busy || additionBlocked}
-                aria-label={`${active ? "Remove" : "Add"} tag ${tag}`}
+                aria-label={`${active ? t("Remove") : t("Add")} tag ${tag}`}
                 title={`#${tag}`}
                 style={tagColorStyle(tag)}
                 className={cn(
@@ -99,18 +102,18 @@ function PostTagEditorBody({
               <Input
                 ref={inputRef}
                 autoFocus
-                aria-label="Add a tag"
+                aria-label={t("Add a tag")}
                 data-testid={tid.forumTagDialogInput}
                 value={draft}
                 onChange={(event) => onDraftChange(event.target.value.slice(0, MAX_FORUM_TAG_LENGTH))}
                 onKeyDown={onEnterSubmit(onAddDraft)}
                 maxLength={MAX_FORUM_TAG_LENGTH}
-                placeholder="Add a tag…"
+                placeholder={t("Add a tag…")}
                 className="h-11 border-0 bg-transparent px-1 pr-16 text-sm shadow-none focus-visible:border-transparent focus-visible:ring-0 disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent"
                 disabled={busy || atTagLimit}
               />
               <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center text-2xs text-muted-foreground">
-                {busy ? "Saving…" : atTagLimit ? `${MAX_FORUM_TAGS_PER_POST} tags max` : "Add"}
+                {busy ? t("Saving…") : atTagLimit ? t("{count} tags max", { count: MAX_FORUM_TAGS_PER_POST }) : t("Add")}
               </span>
             </div>
           )}
@@ -121,19 +124,19 @@ function PostTagEditorBody({
         <>
           <Input
             ref={inputRef}
-            aria-label="Add a tag"
+            aria-label={t("Add a tag")}
             data-testid={tid.forumTagDialogInput}
             value={draft}
             onChange={(event) => onDraftChange(event.target.value.slice(0, MAX_FORUM_TAG_LENGTH))}
             onKeyDown={onEnterSubmit(onAddDraft)}
             maxLength={MAX_FORUM_TAG_LENGTH}
-            placeholder="Add a tag…"
+            placeholder={t("Add a tag…")}
             className="h-8 text-sm"
             disabled={busy || atTagLimit}
           />
 
           <p className="text-right text-2xs text-muted-foreground">
-            {busy ? "Saving…" : "↵ to add · saves on close"}
+            {busy ? t("Saving…") : t("↵ to add · saves on close")}
           </p>
         </>
       )}
@@ -181,6 +184,7 @@ export function PostTagDialog({
   onSave: (tags: string[]) => Promise<void> | void
   saving?: boolean
 }) {
+  const { t } = useLocale()
   const breakpoint = useBreakpoint()
   const shell: ResolvedShell | null = breakpoint === "unknown" ? null : breakpoint
   const activeShellRef = useRef<ResolvedShell | null>(shell)
@@ -356,7 +360,7 @@ export function PostTagDialog({
           tabIndex={-1}
           showCloseButton={false}
           data-testid={tid.forumTagDialog}
-          aria-label={`Edit tags for ${postName}`}
+          aria-label={t("Edit tags for {name}", { name: postName })}
           className="flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-sm flex-col gap-0 rounded-2xl p-0"
           onClick={(event) => event.stopPropagation()}
         >
@@ -366,7 +370,7 @@ export function PostTagDialog({
               variant="ghost"
               size="icon"
               className="-my-2 size-11 transition-colors"
-              tooltip="Close"
+              tooltip={t("Close")}
               data-testid={tid.forumTagDialogCancel}
               disabled={busy}
               onClick={discard}
@@ -374,7 +378,7 @@ export function PostTagDialog({
               <X aria-hidden="true" />
             </IconButton>
             <DialogTitle className="min-w-0 flex-1 truncate text-sm font-medium">
-              Tags
+              {t("Tags")}
             </DialogTitle>
             <Button
               type="button"
@@ -384,7 +388,7 @@ export function PostTagDialog({
               disabled={busy}
               onClick={() => void saveMobile()}
             >
-              {busy ? "Saving…" : "Save"}
+              {busy ? t("Saving…") : t("Save")}
             </Button>
           </div>
 
@@ -406,7 +410,7 @@ export function PostTagDialog({
             align="end"
             className="w-64 space-y-3 p-3"
             data-testid={tid.forumTagDialog}
-            aria-label={`Edit tags for ${postName}`}
+            aria-label={t("Edit tags for {name}", { name: postName })}
             onClick={(event) => event.stopPropagation()}
           >
             {body(false)}
@@ -420,7 +424,7 @@ export function PostTagDialog({
               tabIndex={-1}
               className="w-64 space-y-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md outline-none"
               data-testid={tid.forumTagDialog}
-              aria-label={`Edit tags for ${postName}`}
+              aria-label={t("Edit tags for {name}", { name: postName })}
               onClick={(event) => event.stopPropagation()}
             >
               {body(false)}

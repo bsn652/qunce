@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   useCallback,
@@ -96,6 +98,7 @@ export function InboxUnreadCardDeck<T>({
   onSwipeUpAction = null,
   className,
 }: InboxUnreadCardDeckProps<T>) {
+  const { t } = useLocale()
   const [entering, setEntering] = useState(true)
   const cancelParentSwipe = useCancelActiveSwipe()
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -859,7 +862,7 @@ export function InboxUnreadCardDeck<T>({
                           styles.deckTailScript,
                         )}
                       >
-                        and {tailCount} more
+                        {t("and")} {tailCount} {t("more")}
                       </span>
                     </span>
                   </div>
@@ -907,7 +910,7 @@ export function InboxUnreadCardDeck<T>({
                 )}
               >
                 <ArrowUp className="size-3.5 shrink-0" />
-                <span>Mark read</span>
+                <span>{t("Mark read")}</span>
               </div>
               <div
                 className={cn(
@@ -918,7 +921,7 @@ export function InboxUnreadCardDeck<T>({
                 )}
               >
                 <Check className="size-3.5 shrink-0" />
-                <span>Release to mark read</span>
+                <span>{t("Release to mark read")}</span>
               </div>
             </div>
           )}
@@ -929,7 +932,7 @@ export function InboxUnreadCardDeck<T>({
             <div
               data-testid={tid.inboxDeckDots}
               data-slot="inbox-deck-dots"
-              aria-label={`${itemLabel === "unread channel" ? "Unread card" : "Marked card"} ${countedIndex} of ${countedTotal}`}
+              aria-label={`${itemLabel === "unread channel" ? t("Unread card") : t("Marked card")} ${countedIndex} of ${countedTotal}`}
               className="pointer-events-auto flex shrink-0 items-center"
             >
               <div

@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useLayoutEffect, useRef } from "react"
 import { useCreateAtom } from "@tanstack/react-store"
 import { toastApiError } from "@/lib/api/client"
@@ -26,6 +28,7 @@ export function useSidebarThreadLeaveAction({
   cancelPendingNavigation: () => void
   replace: (destination: string) => void
 }) {
+  const { t } = useLocale()
   const { mutateAsync: leaveThreadMutateAsync } = useLeaveSidebarThread()
   const { mutateAsync: pinThreadMutateAsync } = usePinThread()
   const pendingIdsRef = useRef<Set<string>>(new Set())
@@ -104,11 +107,11 @@ export function useSidebarThreadLeaveAction({
           navigateParentIfViewing()
         },
         (error) => {
-          toastApiError(error, "Failed to leave thread", assertUi)
+          toastApiError(error, t("Failed to leave thread"), assertUi)
         },
       )
       .finally(() => {
         pendingIdsRef.current.delete(thread.id)
       })
-  }, [cancelPendingNavigation, communityDb, leaveThreadMutateAsync, pinThreadMutateAsync, replace, serverId, stateAtom, viewerUserId])
+  }, [t, cancelPendingNavigation, communityDb, leaveThreadMutateAsync, pinThreadMutateAsync, replace, serverId, stateAtom, viewerUserId])
 }

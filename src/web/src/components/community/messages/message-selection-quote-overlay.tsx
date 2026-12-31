@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { MouseEvent, PointerEvent } from "react"
 import { createPortal } from "react-dom"
@@ -33,6 +35,7 @@ export function SelectionQuotePill({
   hoverCapable?: boolean
   onQuote: () => void
 }) {
+  const { t } = useLocale()
   const portalContainer = usePortalContainer()
   if (typeof document === "undefined") return null
 
@@ -56,7 +59,7 @@ export function SelectionQuotePill({
       data-placement={position.placement}
       {...{ [SELECTION_QUOTE_ATTR]: "floating" }}
       role="toolbar"
-      aria-label="Selection quote action"
+      aria-label={t("Selection quote action")}
       className="fixed z-40 inline-flex items-center"
       style={{
         left: `${position.left}px`,
@@ -73,7 +76,7 @@ export function SelectionQuotePill({
         onClick={onQuote}
       >
         <Reply aria-hidden="true" className="size-3.5" />
-        <span>Quote</span>
+        <span>{t("Quote")}</span>
       </Button>
     </div>,
     portalContainer ?? document.body,

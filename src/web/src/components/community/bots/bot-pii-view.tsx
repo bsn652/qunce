@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useEffect, useRef, useState } from "react"
 import { RefreshCw } from "@/components/icons/lucide";
@@ -30,6 +32,7 @@ function ReconnectMachineButton({
   machineId: string
   onReconnectMachine?: () => void
 }) {
+  const { t } = useLocale()
   if (onReconnectMachine) {
     return (
       <Button
@@ -39,7 +42,7 @@ function ReconnectMachineButton({
         className="min-h-11 shrink-0 sm:min-h-8"
         onClick={onReconnectMachine}
       >
-        Reconnect machine
+        {t("Reconnect machine")}
       </Button>
     )
   }
@@ -47,6 +50,7 @@ function ReconnectMachineButton({
 }
 
 function DefaultReconnectMachineButton({ machineId }: { machineId: string }) {
+  const { t } = useLocale()
   const uiHandlers = useUiHandlers()
   return (
     <Button
@@ -59,7 +63,7 @@ function DefaultReconnectMachineButton({ machineId }: { machineId: string }) {
         uiHandlers.navigatePath?.(`/c/me/machines?reconnect=${encodeURIComponent(machineId)}`)
       }}
     >
-      Reconnect machine
+      {t("Reconnect machine")}
     </Button>
   )
 }
@@ -81,7 +85,14 @@ function BotPipeline({
   onDismissFilterHighlight?: () => void
   onReconnectMachine?: () => void
 }) {
-  const pii = useBotPii(botId, machineId, online)
+  const { t, label } = useLocale()
+  const state = useBotPii(botId, machineId, online)
+  const pii = {
+    ...state,
+    error: state.error && label(state.error),
+    unavailable: state.unavailable && label(state.unavailable),
+    previewError: state.previewError && label(state.previewError),
+  }
   const { startPrompt, pending: startingPreset } = useBotPiiChatStarter(botId)
   const [input, setInput] = useAtom(useCreateAtom(""))
   const active = useConversationActivity()
@@ -100,7 +111,7 @@ function BotPipeline({
   return (
     <BotPiiWorkspace
       action={<BotPiiChatAction botId={botId} />}
-      reload={<Button variant="outline" className="gap-2" aria-busy={pii.pending && !pii.previewPending} disabled={pii.pending || !online} onClick={() => { void pii.reload() }}><RefreshCw aria-hidden="true" className={pii.pending && !pii.previewPending ? "animate-spin motion-reduce:animate-none" : undefined} />Reload filters</Button>}
+      reload={<Button variant="outline" className="gap-2" aria-busy={pii.pending && !pii.previewPending} disabled={pii.pending || !online} onClick={() => { void pii.reload() }}><RefreshCw aria-hidden="true" className={pii.pending && !pii.previewPending ? "animate-spin motion-reduce:animate-none" : undefined} />{t("Reload filters")}</Button>}
       playground={<BotPiiPlayground value={input} onValueChange={value => { setInput(value); pii.clearPreview() }}
         result={pii.output} triggeredFilters={pii.triggeredFilters} enabledFilterCount={enabledFilterCount} pending={pii.previewPending} error={pii.previewError ?? pii.unavailable}
         disabled={pii.pending || !pii.snapshot || Boolean(pii.unavailable)} onRun={() => { void pii.preview(input) }} />}
@@ -117,16 +128,17 @@ function BotPipeline({
             {reconnectAction}
           </div>
         )
-        : <div role="status" aria-label="Loading filters" className="flex flex-col gap-4">{[0, 1, 2].map(id => <Skeleton key={id} className="h-24 w-full rounded-md" />)}</div>}
+        : <div role="status" aria-label={t("Loading filters")} className="flex flex-col gap-4">{[0, 1, 2].map(id => <Skeleton key={id} className="h-24 w-full rounded-md" />)}</div>}
     </BotPiiWorkspace>
   )
 }
 
 // Mounted only in the no-bots empty state, so the route hooks stay out of the bot pipeline.
 function OpenBotsButton() {
+  const { t } = useLocale()
   const uiHandlers = useUiHandlers()
   const { router } = useCommunityModuleLocation()
-  return <Button onClick={() => { uiHandlers.cancelPendingNavigation?.(); router.push("/c/me/bots") }}>Open My Bots</Button>
+  return <Button onClick={() => { uiHandlers.cancelPendingNavigation?.(); router.push("/c/me/bots") }}>{t("Open My Bots")}</Button>
 }
 
 export function BotPiiView({
@@ -144,6 +156,7 @@ export function BotPiiView({
   onReconnectMachine?: (machineId: string) => void
   embedded?: boolean
 } = {}) {
+  const { t } = useLocale()
   const owner = useCommunityWsStore(state => `${state.profileViewerId}:${state.profileAccountEpoch}`)
   const bots = useBots()
   const machines = useMachines()
@@ -156,19 +169,19 @@ export function BotPiiView({
   if (bots.isPending || bots.profilesPending) {
     if (embedded) {
       return (
-        <div role="status" aria-busy="true" aria-label="Loading bots" className="flex flex-col gap-6">
+        <div role="status" aria-busy="true" aria-label={t("Loading bots")} className="flex flex-col gap-6">
           <Skeleton className="h-5 w-80 max-w-full rounded" />
           <Skeleton className="h-12 w-full rounded-md sm:max-w-xs" />
         </div>
       )
     }
-    return <BotPiiSkeleton includeHeader={false} label="Loading bots" />
+    return <BotPiiSkeleton includeHeader={false} label={t("Loading bots")} />
   }
   if (bots.isError && !bots.data) {
     const errorFrame = (
       <ConversationResolutionErrorFrame
         as="div"
-        title="Could not load your bots."
+        title={t("Could not load your bots.")}
         source="bot_pii"
         error={bots.error}
         retrying={bots.isFetching}
@@ -208,8 +221,8 @@ export function BotPiiView({
       {selected && machines.isPending ? <Skeleton className="h-20 w-full" />
         : selected && machine?.status === undefined ? (
           <div role="status" className="flex flex-col items-start gap-3">
-            <p className="text-sm text-muted-foreground">Could not confirm this machine’s status.</p>
-            <Button variant="outline" onClick={() => { void machines.refetch() }}>Retry</Button>
+            <p className="text-sm text-muted-foreground">{t("Could not confirm this machine’s status.")}</p>
+            <Button variant="outline" onClick={() => { void machines.refetch() }}>{t("Retry")}</Button>
           </div>
         )
         : selected ? (

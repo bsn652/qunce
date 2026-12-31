@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { CSSProperties } from "react"
 import { flushSync } from "react-dom"
@@ -75,6 +77,7 @@ function buildModeSwatchSpec(
 }
 
 export function AppearanceSettings() {
+  const { t, label } = useLocale()
   const { theme, resolvedTheme, setTheme } = useTheme()
   const { scaleId, setScaleId, options: textScaleOptions } = useTextScale()
   const personal = usePersonalAppearance()
@@ -92,7 +95,7 @@ export function AppearanceSettings() {
       {/* 1. Theme — 3 Mode tiles reusing shared ThemePackSwatch (System 50/50 split | Light | Dark) */}
       <FieldSet className="min-w-0 space-y-2">
         <FieldLegend variant="label" className="mb-2 text-xs font-normal text-muted-foreground">
-          Theme
+          {t("Theme")}
         </FieldLegend>
         <div className={styles.modeGrid}>
           {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
@@ -126,7 +129,7 @@ export function AppearanceSettings() {
               )}
               <span className={styles.modeLabel}>
                 <Icon aria-hidden="true" className="size-3.5" />
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </span>
             </button>
           ))}
@@ -136,9 +139,9 @@ export function AppearanceSettings() {
       {/* 2. Palette — 6 dual-orb OKLCH cards */}
       <FieldSet className="min-w-0 space-y-2">
         <FieldLegend variant="label" className="mb-2 text-xs font-normal text-muted-foreground">
-          Palette
+          {t("Palette")}
         </FieldLegend>
-        <div role="radiogroup" aria-label="Color palette" className={styles.paletteGrid}>
+        <div role="radiogroup" aria-label={t("Color palette")} className={styles.paletteGrid}>
           {PERSONAL_PALETTE_SPECIMENS.map((specimen) => {
             const selected = activePreset === specimen.id
             const lightColors = getPresetSwatchColors(specimen.id, "light", activeStyle)
@@ -174,7 +177,7 @@ export function AppearanceSettings() {
                   <span className={cn(styles.orb, styles.orbLight)} />
                   <span className={cn(styles.orb, styles.orbDark)} />
                 </span>
-                <span className={styles.paletteName}>{specimen.label}</span>
+                <span className={styles.paletteName}>{label(specimen.label)}</span>
               </button>
             )
           })}
@@ -184,7 +187,7 @@ export function AppearanceSettings() {
       {/* 3. Settings Form — grouped Technostalgia panel without internal hairlines */}
       <Card className="gap-0 bg-card/40 py-1.5" data-slot="appearance-settings-group">
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 px-2.5 py-2 sm:px-4">
-          <Label id="appearance-text-size-label">Text size</Label>
+          <Label id="appearance-text-size-label">{t("Text size")}</Label>
           <Tabs
             value={activeScaleId}
             onValueChange={(nextValue) => setScaleId(nextValue as TextScaleId)}
@@ -201,7 +204,7 @@ export function AppearanceSettings() {
                   value={option.id}
                   className="max-sm:flex-auto max-sm:group-data-[size=sm]/tabs-list:px-1"
                 >
-                  {option.label}
+                  {label(option.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -209,7 +212,7 @@ export function AppearanceSettings() {
         </div>
 
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 px-2.5 py-2 sm:px-4">
-          <Label id="appearance-style-label">Style</Label>
+          <Label id="appearance-style-label">{t("Style")}</Label>
           <Tabs
             value={activeStyle}
             onValueChange={(nextValue) => {
@@ -228,7 +231,7 @@ export function AppearanceSettings() {
                   value={option.id}
                   data-testid={tid.appearanceStyleOption(option.id)}
                 >
-                  {option.label}
+                  {label(option.label)}
                 </TabsTrigger>
               ))}
             </TabsList>

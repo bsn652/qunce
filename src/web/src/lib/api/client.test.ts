@@ -1,5 +1,8 @@
 import { SESSION_ACCOUNT_HEADER, SESSION_ACCOUNT_MISMATCH_HEADER } from "@/lib/session-account"
+// Modified by Qunce. Keep the original English assertions independent of the stored browser preference.
 import { describe, it, expect, vi, beforeEach } from "vitest"
+const browserLocale = vi.hoisted(() => ({ current: "en" }))
+vi.mock("@/i18n/preference", () => ({ readLocale: () => browserLocale.current }))
 import { ApiError } from "@/lib/errors"
 
 const toastErrorMock = vi.fn()
@@ -41,6 +44,16 @@ describe("getErrorMessage", () => {
 })
 
 describe("toastApiError", () => {
+  it("uses the selected language for unknown API errors", async () => {
+    browserLocale.current = "zh-CN"
+    try {
+      toastApiError(new ApiError("unrecognized diagnostic", 400), "Failed to send message")
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(toastErrorMock).toHaveBeenCalledWith("无法发送消息")
+    } finally {
+      browserLocale.current = "en"
+    }
+  })
   beforeEach(() => { toastErrorMock.mockReset() })
 
   // `toastApiError` lazily `import("sonner")`s (see client.ts's doc comment

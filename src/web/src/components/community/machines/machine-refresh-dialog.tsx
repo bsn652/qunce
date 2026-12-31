@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { MachineSummary } from "@/hooks/community/use-machines"
 import { machineName } from "@/lib/community/bots/machine-name"
@@ -19,19 +21,20 @@ export function MachineRefreshDialog({ machine, onOpenChange, onConfirm }: {
   onOpenChange: (open: boolean) => void
   onConfirm: (machine: MachineSummary) => void
 }) {
+  const { t } = useLocale()
   return (
     <AlertDialog open={Boolean(machine)} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Restart {machine ? machineName(machine) : "machine"}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Restart")} {machine ? machineName(machine) : t("machine")}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Restarts Alook on this machine so it picks up newly installed AI agents or sign-in changes. Active bots will pause briefly and reconnect automatically.
+            {t("Restarts Alook on this machine so it picks up newly installed AI agents or sign-in changes. Active bots will pause briefly and reconnect automatically.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" data-testid={tid.machineRefreshConfirm} onClick={() => machine && onConfirm(machine)}>
-            Restart
+            {t("Restart")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

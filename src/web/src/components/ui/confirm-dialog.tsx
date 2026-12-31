@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client";
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react";
 import { LoaderCircle } from "@/components/icons/lucide";
@@ -48,8 +50,8 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  cancelLabel = "Cancel",
-  confirmLabel = "Remove",
+  cancelLabel: customCancelLabel,
+  confirmLabel: customConfirmLabel,
   loadingLabel,
   confirmVariant = "destructive",
   loading = false,
@@ -63,6 +65,9 @@ export function ConfirmDialog({
   showLoadingSpinner = false,
   children,
 }: ConfirmDialogProps) {
+  const { t } = useLocale()
+  const cancelLabel = customCancelLabel ?? t("Cancel")
+  const confirmLabel = customConfirmLabel ?? t("Remove")
   const actionLabel = loading ? (loadingLabel ?? `${confirmLabel}...`) : confirmLabel;
   const spinner = loading && showLoadingSpinner
     ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
@@ -143,16 +148,17 @@ export function UnsavedChangesDialog({
   onKeepEditing: () => void;
   onDiscard: () => void;
 }) {
+  const { t } = useLocale()
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onKeepEditing();
       }}
-      title="Discard unsaved changes?"
-      description="Your changes haven't been saved yet. If you close now, they will be lost."
-      cancelLabel="Keep editing"
-      confirmLabel="Discard"
+      title={t("Discard unsaved changes?")}
+      description={t("Your changes haven't been saved yet. If you close now, they will be lost.")}
+      cancelLabel={t("Keep editing")}
+      confirmLabel={t("Discard")}
       confirmVariant="destructive"
       onConfirm={onDiscard}
     />

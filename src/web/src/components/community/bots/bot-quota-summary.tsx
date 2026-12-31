@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { ChevronRight, Gauge } from "@/components/icons/lucide"
@@ -89,12 +92,12 @@ function productLabel(limit: QuotaLimit): string {
 function modelLabel(limit: QuotaLimit): string | null {
   const model = limit.bucket.model
   if (model.kind === "not_applicable") return null
-  return model.kind === "unknown" ? "Model unavailable" : model.id
+  return model.kind === "unknown" ? currentText("Model unavailable") : model.id
 }
 
 export function quotaRowWindowLabel(limit: QuotaLimit): string {
   const raw = limit.bucket.window.displayName.trim()
-  if (/^five\s+hour\s+limit(?:\s+remaining)?$/i.test(raw)) return "5h limit"
+  if (/^five\s+hour\s+limit(?:\s+remaining)?$/i.test(raw)) return currentText("5h limit")
   const periodLimit = /^(weekly|daily|monthly|session)\s+limit(?:\s+remaining)?$/i.exec(raw)
   if (periodLimit) {
     const period = periodLimit[1]!
@@ -119,7 +122,7 @@ function quotaLimitCompactLabel(limit: QuotaLimit): string {
 function resetExactLabel(limit: QuotaLimit): string | undefined {
   if (!limit.resetsAt) return undefined
   const parsed = new Date(limit.resetsAt)
-  return Number.isNaN(parsed.getTime()) ? undefined : `Resets ${RESET_FMT.format(parsed)}`
+  return Number.isNaN(parsed.getTime()) ? undefined : currentText("Resets {time}", { time: RESET_FMT.format(parsed) })
 }
 
 function formatDayShort(day: string): string {
@@ -180,14 +183,14 @@ function quotaPlaceholder(entries: MachineBackendQuota[] | undefined): string | 
   if (entries?.some(hasQuotaLimits)) return null
   if (!entries?.length) return "Quota unavailable"
   if (entries.some((entry) => entry.capability === "supported" && entry.snapshot.status === "pending")) {
-    return "Quota pending"
+    return currentText("Quota pending")
   }
-  if (entries.every((entry) => entry.capability === "unsupported")) return "Quota not supported"
+  if (entries.every((entry) => entry.capability === "unsupported")) return currentText("Quota not supported")
   return "Quota unavailable"
 }
 
 function backendPlaceholder(entry: MachineBackendQuota): string {
-  if (entry.capability === "unsupported") return "Not supported"
+  if (entry.capability === "unsupported") return currentText("Not supported")
   if (entry.capability === "supported" && entry.snapshot.status === "pending") return "Pending"
   return "Unavailable"
 }
@@ -254,6 +257,7 @@ function QuotaHistoryBarStrip({
   selectedDay: string | null
   onSelectDay: (day: string | null) => void
 }) {
+  const { t } = useLocale()
   if (points.length === 0) return null
   const firstDay = points[0]?.day
   const lastDay = points.at(-1)?.day
@@ -263,7 +267,7 @@ function QuotaHistoryBarStrip({
       <TooltipProvider delay={120}>
         <div
           role="group"
-          aria-label={`Daily remaining quota for ${label}`}
+          aria-label={t("Daily remaining quota for {name}", { name: label })}
           className="flex h-10 w-full items-end gap-0.5 border-b border-border/60 pb-1"
         >
           {points.map((point) => {
@@ -273,7 +277,7 @@ function QuotaHistoryBarStrip({
             const barHeight = pct !== null ? Math.max(10, Math.round(pct)) : 0
             const observed = formatObservedClock(point.entry?.observedAt)
             const ariaLabel = pct !== null
-              ? `${formatDayShort(point.day)}: ${pct}% usage left`
+              ? t("{date}: {percent}% usage left", { date: formatDayShort(point.day), percent: pct })
               : `${formatDayShort(point.day)}: No data`
 
             return (
@@ -324,7 +328,7 @@ function QuotaHistoryBarStrip({
                       {point.entry?.planName && <span className="opacity-75">{point.entry.planName}</span>}
                     </div>
                     {!point.entry || point.entry.limits.length === 0 ? (
-                      <span className="opacity-75">No data</span>
+                      <span className="opacity-75">{t("No data")}</span>
                     ) : (
                       <div className="flex flex-col gap-0.5 opacity-90">
                         {point.entry.limits.map((limit, idx) => (
@@ -364,6 +368,7 @@ export function MachineQuotaCard({
   hideHistory?: boolean
   headlineLimitOverride?: QuotaLimit
 }) {
+  const { t } = useLocale()
   const backendId = entry.scope.agentBackendId
   const label = backendLabel(backendId)
   const snapshot = entry.snapshot
@@ -391,7 +396,7 @@ export function MachineQuotaCard({
             </span>
           </div>
           <span className="shrink-0 text-xs text-muted-foreground">
-            {isAvailable ? "Unavailable" : backendPlaceholder(entry)}
+            {isAvailable ? t("Unavailable") : backendPlaceholder(entry)}
           </span>
         </div>
         {hasHistory && onSelectDay && (
@@ -441,17 +446,17 @@ export function MachineQuotaCard({
               </Badge>
             )}
             {snapshot.status === "stale" && (
-              <span className="shrink-0 text-xs font-medium text-warning">Outdated</span>
+              <span className="shrink-0 text-xs font-medium text-warning">{t("Outdated")}</span>
             )}
           </div>
 
           <div className="shrink-0 text-right">
             {headlinePct !== null ? (
               <span className={cn("font-mono text-sm font-semibold tabular-nums", quotaToneTextClass(headlinePct))}>
-                {headlinePct}% left
+                {headlinePct}{t("% left")}
               </span>
             ) : (
-              <span className="text-xs text-muted-foreground">No data</span>
+              <span className="text-xs text-muted-foreground">{t("No data")}</span>
             )}
           </div>
         </div>
@@ -471,11 +476,11 @@ export function MachineQuotaCard({
               onClick={() => onSelectDay?.(null)}
               className="shrink-0 text-xs font-medium text-foreground underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              Live
+              {t("Live")}
             </button>
           ) : (
             <span className="shrink-0 text-xs tabular-nums">
-              Updated {timeAgo(snapshot.observedAt)}
+              {t("Updated")} {timeAgo(snapshot.observedAt)}
             </span>
           )}
         </div>
@@ -494,7 +499,7 @@ export function MachineQuotaCard({
       {selectedPoint ? (
         <div className="flex min-w-0 flex-col gap-1 border-t border-border/50 pt-2 text-xs">
           {!selectedPoint.entry || selectedPoint.entry.limits.length === 0 ? (
-            <span className="text-muted-foreground">No usage recorded for this day</span>
+            <span className="text-muted-foreground">{t("No usage recorded for this day")}</span>
           ) : (
             selectedPoint.entry.limits.map((limit, idx) => (
               <div key={`${backendId}-hist-${limit.bucket.limitId}-${idx}`} className="flex min-w-0 items-baseline justify-between gap-3">
@@ -552,6 +557,7 @@ export function MachineQuotaSummary({
   machineId: string
   entries?: MachineBackendQuota[]
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useAtom(useCreateAtom(false))
   const [selectedDaysByBackend, setSelectedDaysByBackend] = useAtom(
     useCreateAtom<Record<string, string | null>>({}),
@@ -567,8 +573,8 @@ export function MachineQuotaSummary({
       <div
         data-testid={tid.machineQuota(machineId)}
         role="img"
-        aria-label="Quota unavailable"
-        title="Quota unavailable"
+        aria-label={t("Quota unavailable")}
+        title={t("Quota unavailable")}
         className="flex h-11 items-center text-muted-foreground sm:h-7"
       >
         <Gauge aria-hidden="true" className="size-3.5 shrink-0" />
@@ -612,10 +618,22 @@ export function MachineQuotaSummary({
     .filter((item): item is typeof item & { remaining: number } => item.remaining !== null)
     .map((item) => `${item.remaining}%`)
   const quotaAriaLabel = placeholder
-    ? `Quota details: ${summaryEntries.map((entry) => backendLabel(entry.scope.agentBackendId)).join(", ")}. ${placeholder}`
+    ? t("Quota details: {name}. {detail}", {
+      name: summaryEntries.map((entry) => backendLabel(entry.scope.agentBackendId)).join(", "),
+      detail: placeholder,
+    })
     : visiblePercentList.length > 1
-      ? `Quota details: ${visiblePercentList.join(" ")} — ${summary}. ${limitCount} ${limitCount === 1 ? "limit" : "limits"}`
-      : `Quota details: ${summary}. ${limitCount} ${limitCount === 1 ? "limit" : "limits"}`
+      ? t("Quota details: {usage} — {detail}. {count} {unit}", {
+        usage: visiblePercentList.join(" "),
+        detail: summary,
+        count: limitCount,
+        unit: limitCount === 1 ? t("limit") : t("limits"),
+      })
+      : t("Quota details: {detail}. {count} {unit}", {
+        detail: summary,
+        count: limitCount,
+        unit: limitCount === 1 ? t("limit") : t("limits"),
+      })
 
   return (
     <Popover
@@ -660,9 +678,9 @@ export function MachineQuotaSummary({
           contentClassName="flex flex-col gap-3 p-4"
         >
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-sm font-medium text-foreground">Machine quota</h3>
+            <h3 className="text-sm font-medium text-foreground">{t("Machine quota")}</h3>
             {hasAnyHistory && (
-              <span className="text-xs text-muted-foreground">30d daily history</span>
+              <span className="text-xs text-muted-foreground">{t("30d daily history")}</span>
             )}
           </div>
           {sortedEntries.map((entry) => {

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useDesktopPaneGuard, useDesktopPaneItem } from "@/contexts/community/desktop-pane-context"
 import { useCallback, useMemo, useRef, useState } from "react"
@@ -66,6 +68,7 @@ export function AlookDocSheetSurface({
   tocTrigger: (headings: DocHeading[]) => React.ReactNode
   shareTrigger: (pageId: string) => React.ReactNode
 }) {
+  const { t } = useLocale()
   const [savedDoc, setSavedDoc] = useState<AlookDocPayload | null>(null)
   const [editing, setEditing] = useState(false)
   const [editorSessionKey, setEditorSessionKey] = useState(0)
@@ -140,18 +143,18 @@ export function AlookDocSheetSurface({
       setDraftTitle(updated.title)
       setBodyDirty(false)
       setEditing(false)
-      toast.success("Doc saved")
+      toast.success(t("Doc saved"))
     } catch (error) {
       if (error instanceof AlookDocConflictError) {
         setConflict(error.current ?? null)
-        toast.error("This doc was updated elsewhere")
+        toast.error(t("This doc was updated elsewhere"))
       } else {
-        toast.error(error instanceof Error ? error.message : "Could not save doc")
+        toast.error(error instanceof Error ? error.message : t("Could not save doc"))
       }
     } finally {
       setSaving(false)
     }
-  }, [doc, draftTitle, editorInitialDoc, owner, page, saving, sourceMessageId])
+  }, [t, doc, draftTitle, editorInitialDoc, owner, page, saving, sourceMessageId])
 
   const handleReloadConflict = useCallback(() => {
     if (!doc || !conflict) return
@@ -196,14 +199,14 @@ export function AlookDocSheetSurface({
           onPointerEnter={warmEditorChunk} onPointerDown={warmEditorChunk} onFocus={warmEditorChunk} onClick={handleEnterEdit}
           className={cn(actionBtn, "gap-1.5")}>
           <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>Edit</span>
+          <span>{t("Edit")}</span>
         </Button>
       )}
       {editing && (
         <>
-          <Button type="button" variant="ghost" size="sm" disabled={saving} data-testid={tid.docCancelButton} onClick={handleCancelEdit} className={actionBtn}>Cancel</Button>
+          <Button type="button" variant="ghost" size="sm" disabled={saving} data-testid={tid.docCancelButton} onClick={handleCancelEdit} className={actionBtn}>{t("Cancel")}</Button>
           <Button type="button" variant="default" size="sm" disabled={saving || !isDirty} data-testid={tid.docSaveButton} onClick={() => { void performSave() }}
-            className={cn(actionBtn, "px-3")}>{saving ? "Saving…" : "Save"}</Button>
+            className={cn(actionBtn, "px-3")}>{saving ? t("Saving…") : t("Save")}</Button>
         </>
       )}
       {page && doc?.canManageShare && !editing && shareTrigger(page.id)}
@@ -213,7 +216,7 @@ export function AlookDocSheetSurface({
   const editingStatusBadge = (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
       <span className={cn("size-1.5 rounded-full", isDirty ? "bg-warning" : "bg-primary")} aria-hidden="true" />
-      <span className={showEmbeddedEditHeader ? undefined : "hidden sm:inline"}>{saving ? "Saving…" : isDirty ? "Unsaved" : "Editing"}</span>
+      <span className={showEmbeddedEditHeader ? undefined : "hidden sm:inline"}>{saving ? t("Saving…") : isDirty ? t("Unsaved") : t("Editing")}</span>
     </span>
   )
   const headerActionGroup = (
@@ -223,7 +226,7 @@ export function AlookDocSheetSurface({
         fullscreen={fullscreen}
         onToggleFullscreen={onToggleFullscreen}
         onClose={onClose}
-        closeTooltip="Close doc"
+        closeTooltip={t("Close doc")}
       />
     </div>
   )
@@ -256,7 +259,7 @@ export function AlookDocSheetSurface({
             fullscreen={fullscreen}
             onToggleFullscreen={onToggleFullscreen}
             onClose={onClose}
-            closeTooltip="Close doc"
+            closeTooltip={t("Close doc")}
             leading={embedded ? docActions : (!fullscreen && headings.length >= 3 ? tocTrigger(headings) : undefined)}
           />
         </>
@@ -265,7 +268,7 @@ export function AlookDocSheetSurface({
       <div className={styles.shell}>
         {conflict && editing && (
           <ArtifactConflictBanner
-            message="Someone else updated this doc while you were editing. Your changes are still here."
+            message={t("Someone else updated this doc while you were editing. Your changes are still here.")}
             saving={saving}
             onReload={handleReloadConflict}
             onOverwrite={() => { void performSave(conflict.etag) }}
@@ -275,7 +278,7 @@ export function AlookDocSheetSurface({
         {docQuery.isPending && !doc && (
           <PageLoadingOverlay
             compact
-            label="Opening Doc…"
+            label={t("Opening Doc…")}
             testId={tid.openArtifactStatus}
           />
         )}

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import "../markdown/streamdown-message.css"
 import {
@@ -153,6 +155,7 @@ export function TableBlockSheet({
   onOpenChange: (open: boolean) => void
   children: ReactNode
 }) {
+  const { t } = useLocale()
   const tableRef = useRef<HTMLTableElement | null>(null)
   const dimensions = useMemo(() => measureTableDimensions(children), [children])
   const description = formatTableDimensions(dimensions.rows, dimensions.cols)
@@ -174,15 +177,15 @@ export function TableBlockSheet({
       minWidth={MIN_TABLE_SHEET_WIDTH}
       fullscreenKind="table"
       streamdownAttr="table-fullscreen"
-      title="Table"
+      title={t("Table")}
       description={description}
-      toolbarLabel="Table preview actions"
+      toolbarLabel={t("Table preview actions")}
       wrapTestId={tid.tablePreviewWrap}
-      wrapEnabledLabel="Disable cell wrap"
-      wrapDisabledLabel="Wrap cells"
+      wrapEnabledLabel={t("Disable cell wrap")}
+      wrapDisabledLabel={t("Wrap cells")}
       copyTestId={tid.tablePreviewCopy}
-      copyIdleLabel="Copy table"
-      closeLabel="Close table preview"
+      copyIdleLabel={t("Copy table")}
+      closeLabel={t("Close table preview")}
       sourceKey={`table-sheet:${dimensions.rows}x${dimensions.cols}`}
       defaultWrap={false}
       onCopy={copyTable}

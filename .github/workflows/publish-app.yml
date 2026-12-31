@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Publish App
 
 on:
@@ -12,7 +13,7 @@ concurrency:
 jobs:
   publish:
     name: Publish @alook/app to npm
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'alookai/alook' && (github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

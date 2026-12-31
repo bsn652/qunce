@@ -1,13 +1,27 @@
 import { fireEvent, render } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { storageKey } from "@/i18n/messages"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as lifecycle from "@/lib/business-schema-lifecycle"
 import GlobalError from "./global-error"
 
 describe("GlobalError", () => {
+  beforeEach(() => { window.localStorage.setItem(storageKey, "en") })
   afterEach(() => {
+    window.localStorage.removeItem(storageKey)
     vi.restoreAllMocks()
     window.history.replaceState(null, "", "/")
     delete (window as Window & { __TAURI__?: unknown }).__TAURI__
+  })
+
+  it("defaults to a Chinese fallback even outside the application layout", () => {
+    window.localStorage.removeItem(storageKey)
+    const reset = vi.fn()
+    const view = render(<GlobalError error={new Error("internal details")} reset={reset} />)
+    expect(view.getByRole("alert").textContent).not.toMatch(/[a-z]/i)
+    expect(view.getByRole("link", { name: "返回首页" })).toHaveAttribute("href", "/")
+    expect(view.getByRole("button", { name: "重新加载" })).toBeEnabled()
+    fireEvent.click(view.getByRole("button", { name: "重试" }))
+    expect(reset).toHaveBeenCalledOnce()
   })
 
   it("renders alert fallback with reset action, reload action, and home link", () => {

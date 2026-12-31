@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import type { QuotaLimit } from "@alook/shared"
 import { runtimeLabel } from "@/lib/community/bots/runtime-label"
 
@@ -9,14 +11,14 @@ const RESET_FMT = new Intl.DateTimeFormat(undefined, {
 })
 
 export function resetLabel(limit: Pick<QuotaLimit, "resetsAt">, nowMs = Date.now()): string {
-  if (!limit.resetsAt) return "Reset unavailable"
+  if (!limit.resetsAt) return currentText("Reset unavailable")
   const parsed = new Date(limit.resetsAt)
   const resetMs = parsed.getTime()
-  if (Number.isNaN(resetMs)) return "Reset unavailable"
+  if (Number.isNaN(resetMs)) return currentText("Reset unavailable")
   const diffMs = resetMs - nowMs
   if (diffMs <= 0) return `Resets ${RESET_FMT.format(parsed)}`
   const totalMinutes = Math.floor(diffMs / 60_000)
-  if (totalMinutes < 1) return "Resets in <1m"
+  if (totalMinutes < 1) return currentText("Resets in <1m")
   const days = Math.floor(totalMinutes / 1440)
   const hours = Math.floor((totalMinutes % 1440) / 60)
   const minutes = totalMinutes % 60

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { BotCloneSummary } from "@alook/shared"
 import { ProviderLogo } from "@/components/brand/provider-logo"
@@ -37,6 +39,7 @@ export function BotParallelTasksList({
   className?: string
   viewportClassName?: string
 }) {
+  const { t } = useLocale()
   const orderedTasks = sortParallelTasks(tasks)
   const hasWorkingTasks = orderedTasks.some((task) => task.status === "working")
   const liveNowMs = useParallelTaskClockMs(hasWorkingTasks && nowMs === undefined)
@@ -45,7 +48,7 @@ export function BotParallelTasksList({
   return (
     <ScrollAreaRoot className={cn("min-h-0 flex-1", className)}>
       <ScrollAreaViewport
-        aria-label="Parallel tasks"
+        aria-label={t("Parallel tasks")}
         className={cn(
           "size-full rounded-b-xl overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4",
           viewportClassName,
@@ -87,7 +90,7 @@ export function BotParallelTasksList({
                   >
                     <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
                       {isWorking ? (
-                        <BotTaskSpinner dataSlot="parallel-task-spinner" label="Working" />
+                        <BotTaskSpinner dataSlot="parallel-task-spinner" label={t("Working")} />
                       ) : (
                         <span
                           data-slot="parallel-task-idle-dot"
@@ -145,7 +148,7 @@ export function BotParallelTasksList({
                                   {hasModel && (
                                     <span aria-hidden="true" className="shrink-0 text-muted-foreground/50">·</span>
                                   )}
-                                  <span className="shrink-0 text-muted-foreground/80">Idle</span>
+                                  <span className="shrink-0 text-muted-foreground/80">{t("Idle")}</span>
                                 </>
                               )}
                               {elapsed && (

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { ConversationResolutionErrorFrame } from "../channels/conversation-resolution-error-frame"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { getCommunityRuntime } from "@/stores/community/runtime"
@@ -128,14 +130,15 @@ export function MachineUpdateDialog({
   onOpenChange: (open: boolean) => void
   onConfirm: (machine: MachineSummary) => void
 }) {
+  const { t } = useLocale()
   return (
     <ConfirmDialog
       alert
       open={!!machine}
       onOpenChange={onOpenChange}
-      title={`Update ${machine ? machineName(machine) : "this machine"}?`}
-      description="Alook on this machine will install the latest update and restart. Active bots on this machine will pause and reconnect automatically when the update finishes."
-      confirmLabel="Install update"
+      title={t("Update {name}?", { name: machine ? machineName(machine) : t("this machine") })}
+      description={t("Alook on this machine will install the latest update and restart. Active bots on this machine will pause and reconnect automatically when the update finishes.")}
+      confirmLabel={t("Install update")}
       confirmTestId={tid.machineUpdateConfirm}
       onConfirm={() => { if (machine) onConfirm(machine) }}
     />
@@ -143,6 +146,7 @@ export function MachineUpdateDialog({
 }
 
 export function MachineList({ onBack }: { onBack?: () => void } = {}) {
+  const { t } = useLocale()
   const { router, searchParams, routeCommitted } = useCommunityModuleLocation()
   const queryClient = useQueryClient()
   const origin = useCommunityMutationOrigin()
@@ -254,7 +258,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     if (!isSelfHosted) {
       if (!capacity) {
         void queryClient.invalidateQueries({ queryKey: communityKeys.machines() })
-        toast.error("Couldn’t load your machine allowance. Refresh and try again.")
+        toast.error(t("Couldn’t load your machine allowance. Refresh and try again."))
         return
       }
       if (capacity.ownedCount >= capacity.limit) {
@@ -266,7 +270,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     setConnectedHostname(null)
     getCommunityRuntime(queryClient).ui.actions.setAcceptedMachinePairing(null)
     setPairOpen(true)
-  }, [capacity, isSelfHosted, queryClient, setConnectedHostname, setLimitOpen, setPairMode, setPairOpen, setPendingTokenId])
+  }, [t, capacity, isSelfHosted, queryClient, setConnectedHostname, setLimitOpen, setPairMode, setPairOpen, setPendingTokenId])
 
   const closePair = useCallback((open: boolean) => {
     setPairOpen(open)
@@ -287,9 +291,9 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
       setLimitOpen(true)
     } catch {
       try { assert() } catch { return }
-      toast.error("Couldn’t refresh your machine allowance. Refresh and try again.")
+      toast.error(t("Couldn’t refresh your machine allowance. Refresh and try again."))
     }
-  }, [closePair, queryClient, setLimitOpen, source])
+  }, [t, closePair, queryClient, setLimitOpen, source])
 
   const openReconnectSheet = useCallback((machine: MachineSummary) => {
     setPairMode({
@@ -357,7 +361,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
       try { assert() } catch { return }
       if (error instanceof DOMException && error.name === "AbortError") return
       toast.error(error instanceof Error && error.message === "MACHINE_HAS_BOTS"
-        ? "This machine now has bots on it — delete or move them first" : getErrorMessage(error, "Couldn't delete the machine"))
+        ? t("This machine now has bots on it — delete or move them first") : getErrorMessage(error, "Couldn't delete the machine"))
     }
   }
 
@@ -412,14 +416,14 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
       void queryClient.invalidateQueries({ queryKey: communityKeys.machines(), exact: true })
       try { assert.assertOwner() } catch { return }
       if (getMachineUpdateSnapshot(queryClient).get(machine.id)?.phase === "accepted") {
-        toast.success("Update requested — the machine will restart and reconnect")
+        toast.success(t("Update requested — the machine will restart and reconnect"))
       }
     } catch (error) {
       if (!isOwnerCurrent()) {
         clearMachineUpdates(queryClient, { machineId: machine.id, requestId })
         return
       }
-      const reason = formatMachineUpdateRequestError(error, "Couldn't start the update")
+      const reason = formatMachineUpdateRequestError(error, t("Couldn't start the update"))
       settleMachineUpdates(queryClient, requestId, [], [machine.id], { [machine.id]: reason })
       try { assert.assertOwner() } catch { return }
       toast.error(reason)
@@ -434,7 +438,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     try {
       await machineCommand.mutateAsync({ kind, id: machine.id, token, assert })
       assert()
-      toast.success(kind === "stop" ? "Disconnect requested" : "Restart requested")
+      toast.success(kind === "stop" ? t("Disconnect requested") : t("Restart requested"))
     } catch (error) {
       try { assert() } catch { return }
       if (!(error instanceof DOMException && error.name === "AbortError")) toast.error(getErrorMessage(error, kind === "stop" ? "Couldn't disconnect this machine" : "Couldn't restart this machine"))
@@ -447,7 +451,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     ? bots.filter((b) => b.machineId === confirmDelete.id)
     : []
 
-  const backBar = <HomeMobileHeader title="Machines" onBack={onBack} />
+  const backBar = <HomeMobileHeader title={t("Machines")} onBack={onBack} />
   const limitDialog = isSelfHosted ? null : <MachineLimitDialog open={limitOpen} onOpenChange={setLimitOpen} onViewPlan={viewPlan} summary={capacity} offers={billing.data?.offers} reconnect={pairMode.kind === "reconnect"} />
   const usage = isSelfHosted ? null : <MachineCapacityUsage summary={capacity} onViewPlan={viewPlan} />
   const isAtCapacity = !isSelfHosted && Boolean(capacity && capacity.limit > 0 && capacity.ownedCount >= capacity.limit)
@@ -464,7 +468,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         {backBar}
-        <ConversationResolutionErrorFrame as="div" title="Couldn't load your machines" source="machines" error={machinesError} retrying={retryingMachines} onRetry={() => { void retryMachines() }} />
+        <ConversationResolutionErrorFrame as="div" title={t("Couldn't load your machines")} source="machines" error={machinesError} retrying={retryingMachines} onRetry={() => { void retryMachines() }} />
       </div>
     )
   }
@@ -491,13 +495,13 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
     if (outcome === "shared") {
       trackMobilePairingAction("machines_empty", "desktop_link_share")
       setShareFeedback("shared")
-      toast.success("Desktop link shared")
+      toast.success(t("Desktop link shared"))
     } else if (outcome === "copied") {
       trackMobilePairingAction("machines_empty", "desktop_link_copy")
       setShareFeedback("copied")
-      toast.success("Desktop link copied")
+      toast.success(t("Desktop link copied"))
     } else if (outcome === "failed") {
-      toast.error("Couldn't copy link")
+      toast.error(t("Couldn't copy link"))
     }
   }
 
@@ -512,7 +516,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
         <div data-slot="home-tab-column" className={cn(HOME_TAB_COLUMN_CLASS, "flex flex-col gap-6", isEmpty && "flex-1")}>
           <header data-slot="community-machines-heading" className={MACHINE_LIST_HEADING_CLASS}>
             <div data-slot="community-machines-heading-copy" className={MACHINE_LIST_HEADING_COPY_CLASS}>
-              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>Machines</h1>
+              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>{t("Machines")}</h1>
               {usage}
             </div>
             <div
@@ -522,8 +526,8 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
               <IconButton
                 variant="ghost"
                 size="icon"
-                tooltip="How machines work"
-                aria-label="How machines work"
+                tooltip={t("How machines work")}
+                aria-label={t("How machines work")}
                 onClick={() => setHelpOpen(true)}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -538,12 +542,12 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                     title={
                       isAtCapacity
                         ? canUpgradeMachines
-                          ? "Machine limit reached — click to upgrade or free a slot"
-                          : "Machine limit reached — remove a machine to free a slot"
+                          ? t("Machine limit reached — click to upgrade or free a slot")
+                          : t("Machine limit reached — remove a machine to free a slot")
                         : undefined
                     }
                   >
-                    Connect a machine
+                    {t("Connect a machine")}
                   </Button>
                 </div>
               ) : null}
@@ -559,7 +563,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
               className="flex flex-col gap-2 rounded-xl border border-border/80 bg-card/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
             >
               <p className="min-w-0 text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">Ready</span> — add one or more bots.
+                <span className="font-medium text-foreground">{t("Ready")}</span> {t("— add one or more bots.")}
               </p>
               <Button
                 variant="secondary"
@@ -575,7 +579,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                   getCommunityRuntime(queryClient).ui.get().uiHandlers.navigatePath?.("/c/me/bots")
                 }}
               >
-                Create a bot
+                {t("Create a bot")}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -621,12 +625,12 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
               </div>
               <div className="flex flex-col items-center gap-1.5">
                 <h2 className="text-lg font-medium tracking-tight text-foreground">
-                  {isMobilePairing ? "Connect a computer" : "No machines yet"}
+                  {isMobilePairing ? t("Connect a computer") : t("No machines yet")}
                 </h2>
                 <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
                   {isMobilePairing
-                    ? "Run bots on your computer, chat here."
-                    : "Connect a computer to run local coding agents and keep your bots online."}
+                    ? t("Run bots on your computer, chat here.")
+                    : t("Connect a computer to run local coding agents and keep your bots online.")}
                 </p>
               </div>
               {isMobilePairing ? (
@@ -650,12 +654,12 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                     )}
                     <span>
                       {shareFeedback === "shared"
-                        ? "Link shared"
+                        ? t("Link shared")
                         : shareFeedback === "copied"
-                          ? "Link copied"
+                          ? t("Link copied")
                           : canShareDesktopLink
-                            ? "Send link to computer"
-                            : "Copy desktop link"}
+                            ? t("Send link to computer")
+                            : t("Copy desktop link")}
                     </span>
                   </Button>
                   <Button
@@ -669,7 +673,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                     }}
                     disabled={capacityPending}
                   >
-                    I have a computer nearby
+                    {t("I have a computer nearby")}
                   </Button>
                 </div>
               ) : (
@@ -684,7 +688,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                     onClick={openPair}
                     disabled={capacityPending}
                   >
-                    Connect a machine
+                    {t("Connect a machine")}
                   </Button>
                   {!isDesktopApp ? (
                     <Button
@@ -714,7 +718,7 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
                         }
                         className="size-4"
                       />
-                      Download Desktop app
+                      {t("Download Desktop app")}
                       <ArrowUpRight aria-hidden="true" className="size-4" />
                     </Button>
                   ) : null}
@@ -757,9 +761,9 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
         alert
         open={Boolean(confirmStop)}
         onOpenChange={(open) => !open && setStopMachineId(null)}
-        title={`Disconnect ${confirmStop ? machineName(confirmStop) : "this machine"}?`}
-        description="Bots running on this machine will go offline until you reconnect it."
-        confirmLabel="Disconnect"
+        title={t("Disconnect {name}?", { name: confirmStop ? machineName(confirmStop) : t("this machine") })}
+        description={t("Bots running on this machine will go offline until you reconnect it.")}
+        confirmLabel={t("Disconnect")}
         onConfirm={() => {
           if (!confirmStop) return
           const target = confirmStop
@@ -772,18 +776,17 @@ export function MachineList({ onBack }: { onBack?: () => void } = {}) {
         open={!!confirmDelete}
         onOpenChange={(o) => !o && setConfirmDelete(null)}
         title={botsToDelete.length > 0
-          ? `Can't delete ${confirmDelete?.hostname || "machine"}`
-          : `Delete ${confirmDelete?.hostname || "machine"}?`}
+          ? t("Can't delete {name}", { name: confirmDelete?.hostname || t("machine") })
+          : t("Delete {name}?", { name: confirmDelete?.hostname || t("machine") })}
         description={botsToDelete.length > 0
-          ? `This machine still hosts ${
-            botsToDelete.length === 1
-              ? `a bot ("${botsToDelete[0].name}")`
-              : `${botsToDelete.length} bots (${botsToDelete.map((b) => b.name).join(", ")})`
-          }. Delete ${botsToDelete.length === 1 ? "it" : "them"} in My Bots first, then you can delete the machine.`
-          : "Alook on this machine will disconnect right away. "
-            + "You'll need to connect it again if you want to use it later."}
-        cancelLabel={botsToDelete.length > 0 ? "Close" : "Cancel"}
-        confirmLabel={botsToDelete.length > 0 ? "Manage bots" : "Delete"}
+          ? botsToDelete.length === 1
+            ? t("This machine still hosts a bot (\"{name}\"). Delete it in My Bots first, then you can delete the machine.", { name: botsToDelete[0].name })
+            : t("This machine still hosts {count} bots ({names}). Delete them in My Bots first, then you can delete the machine.", {
+                count: botsToDelete.length, names: botsToDelete.map(bot => bot.name).join(", "),
+              })
+          : t("Alook on this machine will disconnect right away. You'll need to connect it again if you want to use it later.")}
+        cancelLabel={botsToDelete.length > 0 ? t("Close") : t("Cancel")}
+        confirmLabel={botsToDelete.length > 0 ? t("Manage bots") : t("Delete")}
         confirmVariant={botsToDelete.length > 0 ? "default" : "destructive"}
         onConfirm={() => {
           if (botsToDelete.length > 0) {

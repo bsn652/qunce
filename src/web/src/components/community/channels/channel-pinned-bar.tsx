@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useRef, useState } from "react"
 import { PinOff } from "lucide-react"
@@ -64,6 +66,7 @@ function PinnedMessagesBody(
     mobile: boolean
   },
 ) {
+  const { t } = useLocale()
   const { pinned, pinnedLoading, pinnedKnown = true, pinnedError, onRetryPinned } = props
   const { profilesByUserId, pendingUnpinIds, canManagePins, mobile, onJumpToMessage, onUnpinMessage } = props
 
@@ -80,16 +83,16 @@ function PinnedMessagesBody(
     <>
       {pinnedError && (
         <div role="alert" className="mb-3 flex items-center gap-2 font-sans text-sm text-muted-foreground">
-          <span>Could not {pinnedKnown ? "refresh" : "load"} pinned messages.</span>
+          <span>{t("Could not")} {pinnedKnown ? t("refresh") : t("load")} {t("pinned messages.")}</span>
           <Button
-            type="button" variant="ghost" size="sm" aria-label="Retry pinned messages"
+            type="button" variant="ghost" size="sm" aria-label={t("Retry pinned messages")}
             disabled={!onRetryPinned} onClick={() => void onRetryPinned?.()}
           >
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       )}
-      {pinnedKnown && pinned.length === 0 && <EmptyState icon={Pin} label="No pinned messages yet" />}
+      {pinnedKnown && pinned.length === 0 && <EmptyState icon={Pin} label={t("No pinned messages yet")} />}
       {pinned.length > 0 && (
         <div className="flex flex-col gap-5">
           {pinned.map((message) => {
@@ -126,12 +129,12 @@ function PinnedMessagesBody(
                           mobile && "min-h-11 min-w-11 px-3",
                         )}
                       >
-                        Jump
+                        {t("Jump")}
                       </Button>
                     )}
                     {canManagePins && onUnpinMessage && (
                       <IconButton
-                        type="button" variant="ghost" size="icon-sm" tooltip="Unpin message"
+                        type="button" variant="ghost" size="icon-sm" tooltip={t("Unpin message")}
                         disabled={pendingUnpinIds.has(message.id)}
                         onClick={() => onUnpinMessage(message.id)}
                         className={cn("text-muted-foreground hover:text-foreground", mobile ? "size-11" : "size-7")}
@@ -167,6 +170,7 @@ function PinnedMessagesBody(
 }
 
 export function ChannelPinnedBar(props: PinnedFeedProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useLocale()
   const { pinned, open, onOpenChange, canManagePins = false, onJumpToMessage, onUnpinMessage, ...rest } = props
   const isMobile = useBreakpoint() === "mobile"
   const latest = pinned[0]
@@ -229,10 +233,10 @@ export function ChannelPinnedBar(props: PinnedFeedProps & { open: boolean; onOpe
         <Pin aria-hidden="true" className="size-4 shrink-0 text-primary" />
         {isMobile ? (
           <SheetTitle className="truncate font-sans text-sm font-semibold text-foreground">
-            Pinned Messages
+            {t("Pinned Messages")}
           </SheetTitle>
         ) : (
-          <h2 className="truncate font-sans text-sm font-semibold text-foreground">Pinned Messages</h2>
+          <h2 className="truncate font-sans text-sm font-semibold text-foreground">{t("Pinned Messages")}</h2>
         )}
         {latest && (
           <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
@@ -241,7 +245,7 @@ export function ChannelPinnedBar(props: PinnedFeedProps & { open: boolean; onOpe
         )}
       </div>
       <IconButton
-        type="button" variant="ghost" size="icon-sm" tooltip="Close"
+        type="button" variant="ghost" size="icon-sm" tooltip={t("Close")}
         onClick={() => {
           onOpenChange(false)
           if (!isMobile) triggerRef.current?.focus()
@@ -302,7 +306,7 @@ export function ChannelPinnedBar(props: PinnedFeedProps & { open: boolean; onOpe
               "font-sans text-xs font-medium tabular-nums text-foreground/80 ring-1 ring-border/60 dark:bg-muted",
             )}
           >
-            <span>{pinned.length} pinned</span>
+            <span>{pinned.length} {t("pinned")}</span>
             <ChevronDown
               aria-hidden="true"
               className={cn(
@@ -338,7 +342,7 @@ export function ChannelPinnedBar(props: PinnedFeedProps & { open: boolean; onOpe
         <div
           ref={dialogRef}
           role="dialog"
-          aria-label="Pinned Messages"
+          aria-label={t("Pinned Messages")}
           data-slot="channel-pinned-dialog"
           data-channel-pinned-dialog=""
           style={{ maxHeight: "min(28rem, calc(100% - 4.5rem))" }}

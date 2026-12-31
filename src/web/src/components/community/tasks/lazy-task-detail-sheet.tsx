@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useContext } from "react"
 import { QueryClientContext } from "@tanstack/react-query"
@@ -19,6 +21,7 @@ function TaskDetailPaneBody({ messageId, close }: { messageId: string; close: ()
 }
 
 export function LazyTaskDetailSheet() {
+  const { t } = useLocale()
   const registry = useOptionalCommunityDbRegistry()
   const queryClient = useContext(QueryClientContext)
   const messageId = useSelector(registry ? registry.runtime.ui : ABSENT_UI_STORE, (s) => s.activeTaskMessageId)
@@ -32,7 +35,7 @@ export function LazyTaskDetailSheet() {
     key: `task:${messageId}`,
     title: cachedTask
       ? formatTaskPlainText(cachedTask.title, cachedTask.participants.map((p) => p.botName))
-      : "Task",
+      : t("Task"),
     icon: "tasks",
     ...(cachedTask ? {
       scope: {

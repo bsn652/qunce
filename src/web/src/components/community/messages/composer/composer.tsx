@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { createElement, forwardRef, memo, useImperativeHandle, useRef, type RefObject } from "react"
 import { isMobile } from "@alook/shared"
 import { useAutoReloadBlocker } from "@/hooks/use-auto-reload-blocker"
@@ -57,7 +59,8 @@ const deferredComposerShell = forwardRef<
 ) => {
   const nativeMobile = useHydratedClient() && isMobile()
   const isForumThreadBody = mode === "forumThreadBody"
-  const resolvedPlaceholder = placeholder ?? (context === "channel" ? `Message /${channel}` : `Message ${channel}`)
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder ?? t("Message {name}", { name: context === "channel" ? `/${channel}` : channel })
 
   return (
     <div

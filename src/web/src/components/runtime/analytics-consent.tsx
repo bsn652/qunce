@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client"
+
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { GoogleTagManager } from "@next/third-parties/google"
@@ -242,6 +245,7 @@ function ConsentButtons({
   saving: AnalyticsConsentDecision | null
   onChoose: (decision: AnalyticsConsentDecision) => void
 }) {
+  const { t } = useLocale()
   const [avatarSeeds, setAvatarSeeds] = useAtom(useCreateAtom([
     "analytics-consent-lantern",
     "analytics-consent-pocket",
@@ -264,7 +268,7 @@ function ConsentButtons({
         data-testid={tid.analyticsConsentNecessary}
         onClick={() => onChoose("denied")}
       >
-        {saving === "denied" ? "Saving…" : "Only necessary"}
+        {saving === "denied" ? t("Saving…") : t("Only necessary")}
       </Button>
       <span className="group relative block pt-7.5">
         <span
@@ -289,7 +293,7 @@ function ConsentButtons({
           data-testid={tid.analyticsConsentAllow}
           onClick={() => onChoose("granted")}
         >
-          {saving === "granted" ? "Saving…" : "Allow measurement"}
+          {saving === "granted" ? t("Saving…") : t("Allow measurement")}
         </Button>
       </span>
     </div>
@@ -297,6 +301,7 @@ function ConsentButtons({
 }
 
 export function AnalyticsConsent() {
+  const { t } = useLocale()
   const pathname = usePathname()
   const embedded = useSyncExternalStore(
     subscribeEmbeddedContext,
@@ -331,7 +336,7 @@ export function AnalyticsConsent() {
       {allowed ? (
         <iframe
           key={pathname}
-          title="Ahrefs analytics"
+          title={t("Ahrefs analytics")}
           data-testid={tid.ahrefsAnalyticsFrame}
           className="hidden"
           hidden aria-hidden="true"
@@ -344,13 +349,20 @@ export function AnalyticsConsent() {
   )
 }
 export function AnalyticsPreferenceControl() {
+  const { t } = useLocale()
+  if (process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1") return <p>{t("Optional analytics are disabled in this local workspace.")}</p>
+  return <MeasurementPreferences />
+}
+
+function MeasurementPreferences() {
+  const { t, locale } = useLocale()
   const { ready, decision } = useStoredAnalyticsConsent()
   const { choose, saving, error } = useAnalyticsConsentChoice()
   const status = decision === "granted"
-    ? "Analytics and conversion measurement allowed"
+    ? t("Analytics and conversion measurement allowed")
     : decision === "denied"
-      ? "Analytics and conversion measurement turned off"
-      : "Analytics and conversion measurement allowed by default"
+      ? t("Analytics and conversion measurement turned off")
+      : t("Analytics and conversion measurement allowed by default")
 
   return (
     <section
@@ -360,18 +372,17 @@ export function AnalyticsPreferenceControl() {
     >
       <div className="min-w-0 flex-1">
         <p className="m-0 mb-1 font-sans text-xs leading-snug font-semibold tracking-widest text-muted-foreground">
-          PRIVACY · BROWSER PREFERENCE
+          {t("PRIVACY · BROWSER PREFERENCE")}
         </p>
         <h2 className="m-0 font-sans text-3xl leading-tight font-semibold tracking-normal text-foreground">
-          Measurement choices
+          {t("Measurement choices")}
         </h2>
         <p className="m-0 mt-1.5 font-sans text-sm leading-relaxed text-muted-foreground">
-          {ready ? status : "Reading this browser’s choice…"}. Google Ads measures whether an ad
-          led to a new Alook account. Choose Only necessary to turn off optional measurement.
+          {ready ? status : t("Reading this browser’s choice…")}{locale === "en" ? ". " : "。"}{t("Google Ads measures whether an ad led to a new Alook account. Choose Only necessary to turn off optional measurement.")}
         </p>
         {error ? (
           <p className="m-0 mt-1.5 font-sans text-sm leading-relaxed text-destructive" role="alert">
-            Couldn’t save this choice. Try again.
+            {t("Couldn’t save this choice. Try again.")}
           </p>
         ) : null}
       </div>

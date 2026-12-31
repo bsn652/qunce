@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { cn } from "@/lib/utils"
 import type { LucideIcon } from "lucide-react"
@@ -61,6 +63,7 @@ export function SettingsShell<Value extends string>({
   disabled?: boolean
   children: ReactNode
 }) {
+  const { t } = useLocale()
   const breakpoint = useBreakpoint()
 
   return (
@@ -81,7 +84,7 @@ export function SettingsShell<Value extends string>({
           className="size-11 sm:size-8"
           onClick={onClose}
           disabled={disabled}
-          tooltip="Close settings"
+          tooltip={t("Close settings")}
           data-testid={tid.settingsClose}
         >
           <X className="size-4" />

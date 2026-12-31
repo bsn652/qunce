@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { type ActiveViewGuard, type SendMessageArgs, type SendMessageResult, type SendDmMessageArgs } from "@/lib/community/messages/message-send-input"
 import { completeCommunityPublication } from "@/lib/community-db/sync"
 
@@ -242,6 +244,7 @@ function runScopedSendFifo<T>(
 }
 
 function useSendScopedMessage<Args extends SendMessageArgs | SendDmMessageArgs>(_kind: MessageStreamScope["kind"]) {
+  const { t } = useLocale()
   const origin = useCommunityMutationOrigin()
   const queryClient = useQueryClient()
   type Intent = Args & { original: ReturnType<typeof origin.begin>["token"] }
@@ -283,7 +286,7 @@ function useSendScopedMessage<Args extends SendMessageArgs | SendDmMessageArgs>(
       if (scope.kind === "dm" && error instanceof ApiError && error.status === 403 && isBlocked(error.message)) {
         stream.dispatch(scope, { type: "terminalReject", nonce })
         try { args.assertActive?.() } catch { return }
-        toast("You cannot send messages to this user")
+        toast(t("You cannot send messages to this user"))
         return
       }
       const confirmed = getConfirmedSentMessage(error, origin, args.original, scope.id, nonce, args.assertActive, args.assertCommand)
@@ -295,8 +298,8 @@ function useSendScopedMessage<Args extends SendMessageArgs | SendDmMessageArgs>(
       if (scope.kind === "dm" || args.nonce) stream.dispatch(scope, { type: "postFail", nonce })
       try { args.assertActive?.() } catch { return }
       if (isAbortError(error)) return
-      if (error instanceof ApiError && error.status === 429) toast.error("You're sending messages too quickly — wait a moment and try again.")
-      else toastApiError(error, "Failed to send message", () => { origin.assert(args.original); args.assertActive?.() })
+      if (error instanceof ApiError && error.status === 429) toast.error(t("You're sending messages too quickly — wait a moment and try again."))
+      else toastApiError(error, t("Failed to send message"), () => { origin.assert(args.original); args.assertActive?.() })
     },
     onSuccess: async (data, args) => {
       try { origin.assert(args.original); args.assertCommand?.() } catch { return }
@@ -360,6 +363,7 @@ export type SubmitInboxDecisionCardArgs = {
 }
 
 export function useSubmitInboxDecisionCard() {
+  const { t } = useLocale()
   const origin = useCommunityMutationOrigin()
   const queryClient = useQueryClient()
   type Original = ReturnType<typeof origin.begin>["token"]
@@ -437,7 +441,7 @@ export function useSubmitInboxDecisionCard() {
         void reconcileAccountReadState(queryClient).catch(() => undefined)
         void reconcileAccountAttention(registry).catch(() => undefined)
       }
-      toast(toastMessage ?? "Answer sent")
+      toast(toastMessage ?? t("Answer sent"))
     },
     onError: (err, { original }, context) => {
       const registry = origin.registry
@@ -450,7 +454,7 @@ export function useSubmitInboxDecisionCard() {
       try { origin.assert(original) } catch { return }
       if (isAbortError(err)) return
       if (registry) void reconcileAccountAttention(registry).catch(() => undefined)
-      toastApiError(err, "Failed to send answer")
+      toastApiError(err, t("Failed to send answer"))
     },
   })
   return wrapOriginInputMutation(origin, mutation)
@@ -466,6 +470,7 @@ export type ReplyInboxChannelArgs = {
 }
 
 export function useReplyInboxChannel(dismissConversation?: RequestNativeConversationDismissal) {
+  const { t } = useLocale()
   const origin = useCommunityMutationOrigin()
   const queryClient = useQueryClient()
   type Original = ReturnType<typeof origin.begin>["token"]
@@ -558,7 +563,7 @@ export function useReplyInboxChannel(dismissConversation?: RequestNativeConversa
         void reconcileAccountReadState(queryClient).catch(() => undefined)
         void reconcileAccountAttention(registry).catch(() => undefined)
       }
-      toast("Reply sent")
+      toast(t("Reply sent"))
     },
     onError: (err, { input: { channelId, nonce }, original }, context) => {
       const registry = origin.registry
@@ -586,9 +591,9 @@ export function useReplyInboxChannel(dismissConversation?: RequestNativeConversa
       if (isAbortError(err)) return
       if (registry) void reconcileAccountAttention(registry).catch(() => undefined)
       if (err instanceof ApiError && err.status === 429) {
-        toast.error("You're sending messages too quickly — wait a moment and try again.")
+        toast.error(t("You're sending messages too quickly — wait a moment and try again."))
       } else {
-        toastApiError(err, "Failed to send reply")
+        toastApiError(err, t("Failed to send reply"))
       }
     },
   })
@@ -658,13 +663,14 @@ function useAttentionRemovalMutation<
 export type DismissInboxTodoArgs = { messageId: string }
 
 export function useDismissInboxTodo() {
+  const { t } = useLocale()
   return useAttentionRemovalMutation<
     DismissInboxTodoArgs,
     { messageDismissSnapshot?: DecisionCardDismissOptimisticSnapshot }
   >({
     scopeId: "community-todo-dismiss",
     includeMessages: true,
-    errorFallback: "Failed to dismiss question",
+    errorFallback: t("Failed to dismiss question"),
     run: ({ messageId }, options) => webSdk.me.dismissInboxTodo(messageId, options),
     matchesItem: (item, { messageId }) => item.kind === "question" && item.messageId === messageId,
     applyExtraOptimistic: (registry, { messageId }) => ({
@@ -732,6 +738,7 @@ export function useCreateThread() {
 }
 
 export function useMarkAllInboxRead() {
+  const { t } = useLocale()
   const origin = useCommunityMutationOrigin()
   const queryClient = useQueryClient()
   type ReadAllResponse = { revision: number }
@@ -791,7 +798,7 @@ export function useMarkAllInboxRead() {
         }
       }
       origin.assert(original)
-      if (firstFailure) toastApiError(firstFailure, "Some inbox items could not be marked read")
+      if (firstFailure) toastApiError(firstFailure, t("Some inbox items could not be marked read"))
       void reconcileAccountReadState(queryClient, {
         targetRevision,
       }).catch(() => undefined)
@@ -804,7 +811,7 @@ export function useMarkAllInboxRead() {
       try { origin.assert(original) } catch { return }
       if (isAbortError(e)) return
       if (registry) void reconcileAccountAttention(registry).catch(() => undefined)
-      toastApiError(e, "Failed to mark inbox read")
+      toastApiError(e, t("Failed to mark inbox read"))
     },
   })
   return {
@@ -817,9 +824,10 @@ export function useMarkAllInboxRead() {
 export type DeleteMentionArgs = { mentionId: string }
 
 export function useDeleteMention() {
+  const { t } = useLocale()
   return useAttentionRemovalMutation<DeleteMentionArgs>({
     scopeId: "community-mention-delete",
-    errorFallback: "Failed to remove mention",
+    errorFallback: t("Failed to remove mention"),
     run: ({ mentionId }, options) => webSdk.me.deleteInboxMention(mentionId, options),
     matchesItem: (item, { mentionId }) =>
       item.sourceId === mentionId && (item.kind === "mention" || item.kind === "reply"),

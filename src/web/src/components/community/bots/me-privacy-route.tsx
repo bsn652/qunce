@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { EyeOff, Shield } from "@/components/icons/lucide"
@@ -29,9 +31,10 @@ export function PrivacyPageShell({
   onBack?: () => void
   showMobileHeader?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {showMobileHeader ? <HomeMobileHeader title="Privacy" onBack={onBack} /> : null}
+      {showMobileHeader ? <HomeMobileHeader title={t("Privacy")} onBack={onBack} /> : null}
       <ScrollArea
         className="@container flex min-h-0 flex-1 flex-col"
         viewportClassName="scroll-fade-y scroll-fade-4"
@@ -47,7 +50,7 @@ export function PrivacyPageShell({
           className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col gap-6 sm:gap-8`}
         >
           <header className="max-sm:sr-only">
-            <h1 id="privacy-heading" className="text-xl font-medium text-foreground">Privacy</h1>
+            <h1 id="privacy-heading" className="text-xl font-medium text-foreground">{t("Privacy")}</h1>
           </header>
 
           <Tabs
@@ -57,14 +60,14 @@ export function PrivacyPageShell({
             }}
             className="flex flex-1 flex-col gap-6"
           >
-            <TabsList aria-label="Privacy sections" className="w-fit shrink-0 scrollbar-none">
+            <TabsList aria-label={t("Privacy sections")} className="w-fit shrink-0 scrollbar-none">
               <TabsTrigger
                 value="filters"
                 data-testid={tid.privacyTab("filters")}
                 className="px-4"
               >
                 <Shield aria-hidden="true" className="size-4" />
-                Local Filters
+                {t("Local Filters")}
               </TabsTrigger>
               <TabsTrigger
                 value="visibility"
@@ -72,7 +75,7 @@ export function PrivacyPageShell({
                 className="px-4"
               >
                 <EyeOff aria-hidden="true" className="size-4" />
-                Bot Visibility
+                {t("Bot Visibility")}
               </TabsTrigger>
             </TabsList>
 

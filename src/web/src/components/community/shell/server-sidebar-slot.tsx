@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { overlayLoad } from "@/lib/overlay-load"
 import { ConversationResolutionErrorFrame } from "../channels/conversation-resolution-error-frame"
@@ -176,6 +178,7 @@ function ServerSidebar({
   navigation,
   ownerDeleteRouteScope,
 }: ServerSidebarProps) {
+  const { t } = useLocale()
   const modulePlan = resolveCommunityModulePlan(href)
   const routeChannelId = modulePlan.main.kind === "server-conversation" ? modulePlan.main.leafId : null
   const queryClient = useQueryClient()
@@ -432,8 +435,8 @@ function ServerSidebar({
   })
 
   const onBlockedCreate = useCallback(() => {
-    toast("Only admins can create channels here")
-  }, [])
+    toast(t("Only admins can create channels here"))
+  }, [t])
 
   const serverMuted = notifLevel === notifLevelDisplay("nothing")
   const mutedChannels = useMemo(
@@ -453,42 +456,42 @@ function ServerSidebar({
       const res = await createChannelMut.mutateAsync({ serverId, categoryId, name, type, ...opts })
       return res.channel.id
     } catch (e) {
-      toastApiError(e, "Failed to create channel")
+      toastApiError(e, t("Failed to create channel"))
       return null
     }
-  }, [createChannelMut, serverId])
+  }, [t, createChannelMut, serverId])
   const onCreateCategoryInSidebar = useCallback((name: string, opts?: { private?: boolean }) => {
     createCategoryMut.mutate(
       { serverId, name, private: opts?.private },
-      { onError: (e) => toastApiError(e, "Failed to create category") },
+      { onError: (e) => toastApiError(e, t("Failed to create category")) },
     )
-  }, [createCategoryMut, serverId])
+  }, [t, createCategoryMut, serverId])
   const onRenameChannel = useCallback((channelId: string, name: string, opts?: { postingPolicy?: ChannelPostingPolicy; botDefaultPermission?: ChannelBotDefaultPermission; defaultNotificationLevel?: ChannelDefaultNotificationLevel | null }) => {
-    renameChannelMut.mutate({ serverId, channelId, name, ...opts }, { onError: (e) => toastApiError(e, "Failed to update channel") })
-  }, [renameChannelMut, serverId])
+    renameChannelMut.mutate({ serverId, channelId, name, ...opts }, { onError: (e) => toastApiError(e, t("Failed to update channel")) })
+  }, [t, renameChannelMut, serverId])
   const onDeleteChannelInSidebar = useCallback((channelId: string) => {
-    deleteChannelMut.mutate({ serverId, channelId }, { onError: (e) => toastApiError(e, "Failed to delete channel") })
-  }, [deleteChannelMut, serverId])
+    deleteChannelMut.mutate({ serverId, channelId }, { onError: (e) => toastApiError(e, t("Failed to delete channel")) })
+  }, [t, deleteChannelMut, serverId])
   const onDeleteCategoryInSidebar = useCallback((categoryId: string) => {
-    deleteCategoryMut.mutate({ serverId, categoryId }, { onError: (e) => toastApiError(e, "Failed to delete category") })
-  }, [deleteCategoryMut, serverId])
+    deleteCategoryMut.mutate({ serverId, categoryId }, { onError: (e) => toastApiError(e, t("Failed to delete category")) })
+  }, [t, deleteCategoryMut, serverId])
   const onUpdateCategoryInSidebar = useCallback((categoryId: string, opts: { name?: string }) => {
-    updateCategoryMut.mutate({ serverId, categoryId, name: opts.name }, { onError: (e) => toastApiError(e, "Failed to update category") })
-  }, [updateCategoryMut, serverId])
+    updateCategoryMut.mutate({ serverId, categoryId, name: opts.name }, { onError: (e) => toastApiError(e, t("Failed to update category")) })
+  }, [t, updateCategoryMut, serverId])
   const onReorderCategoriesInSidebar = useCallback((categoryIds: string[]) => {
-    reorderCategoriesMut.mutate({ serverId, categoryIds }, { onError: (e) => toastApiError(e, "Failed to save category order") })
-  }, [reorderCategoriesMut, serverId])
+    reorderCategoriesMut.mutate({ serverId, categoryIds }, { onError: (e) => toastApiError(e, t("Failed to save category order")) })
+  }, [t, reorderCategoriesMut, serverId])
   const onReorderChannelsInSidebar = useCallback((channelIds: string[], move?: Parameters<typeof reorderChannelsMut.mutate>[0]["move"]) => {
-    reorderChannelsMut.mutate({ serverId, channelIds, move }, { onError: (e) => toastApiError(e, "Failed to save channel order") })
-  }, [reorderChannelsMut, serverId])
+    reorderChannelsMut.mutate({ serverId, channelIds, move }, { onError: (e) => toastApiError(e, t("Failed to save channel order")) })
+  }, [t, reorderChannelsMut, serverId])
   const pinThreadMut = usePinThread()
   const onTogglePinThreadInSidebar = useCallback((thread: ForumSidebarThread) => {
     const nextPinned = !thread.pinnedAt
     pinThreadMut.mutate(
       { channelId: thread.id, serverId, parentChannelId: thread.parentChannelId, pinned: nextPinned },
-      { onError: (e) => toastApiError(e, nextPinned ? "Failed to pin thread" : "Failed to unpin thread") },
+      { onError: (e) => toastApiError(e, nextPinned ? t("Failed to pin thread") : t("Failed to unpin thread")) },
     )
-  }, [pinThreadMut, serverId])
+  }, [t, pinThreadMut, serverId])
   const onLeaveThreadInSidebar = useSidebarThreadLeaveAction({
     serverId,
     viewerUserId: currentUser.id,
@@ -572,7 +575,7 @@ function ServerSidebar({
     <aside className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ConversationResolutionErrorFrame
         as="div"
-        title={serverReadFailed && !currentServer ? "Couldn't load server channels." : "Couldn't load threads."}
+        title={serverReadFailed && !currentServer ? t("Couldn't load server channels.") : t("Couldn't load threads.")}
         source={serverReadFailed && !currentServer ? "server_sidebar" : "server_forum_sidebar"}
         error={serverReadFailed && !currentServer ? serverReadError : forumSidebar.error}
         retrying={!routeCommitted || serverReadPending || forumSidebar.isFetching}
@@ -613,6 +616,7 @@ function ServerSettingsHost({
   ownerDeleteRouteToken: NonNullable<ReturnType<typeof useCommunityRouteFrame>["ownerDeleteRouteScope"]>["token"] | undefined
   cancelPendingNavigation: () => void
 }) {
+  const { t } = useLocale()
   const { navigation } = useCommunityRouteFrame()
   const queryClient = useQueryClient()
   const communityDb = useOptionalCommunityDbRegistry()
@@ -645,7 +649,7 @@ function ServerSettingsHost({
   const deleteServerMut = useDeleteServer({
     routeToken: ownerDeleteRouteToken,
     onSuccess: ({ serverId: deletedServerId, isUiCurrent }, { needsNavigation }) => {
-      if (isUiCurrent?.()) toast("Server deleted")
+      if (isUiCurrent?.()) toast(t("Server deleted"))
       clearLastChannel(deletedServerId)
       if (!needsNavigation || !ownerDeleteRouteToken) return
       void (async () => {
@@ -663,7 +667,7 @@ function ServerSettingsHost({
         router.replace(destination)
       })()
     },
-    onError: (error, { isUiCurrent }) => { if (isUiCurrent?.()) toastApiError(error, "Failed to delete server", () => { if (!isUiCurrent?.()) throw new DOMException("Retired delete navigation", "AbortError") }) },
+    onError: (error, { isUiCurrent }) => { if (isUiCurrent?.()) toastApiError(error, t("Failed to delete server"), () => { if (!isUiCurrent?.()) throw new DOMException("Retired delete navigation", "AbortError") }) },
   })
   const updateServerMut = useUpdateServer()
   const transferServerOwnershipMut = useTransferServerOwnership()
@@ -716,7 +720,7 @@ function ServerSettingsHost({
               fallback: (
                 <SettingsDialogSkeleton
                   onClose={() => settingsCloseGuard.requestClose()}
-                  label="Server settings"
+                  label={t("Server settings")}
                 />
               ),
             }}
@@ -730,7 +734,7 @@ function ServerSettingsHost({
             notificationLevel={notifLevel}
             hasServerNotificationOverride={hasServerNotificationOverride}
             onSetNotificationLevel={(level) => setServerNotifMut.mutate({ serverId, level }, {
-              onError: (e) => toastApiError(e, "Failed to update notification level"),
+              onError: (e) => toastApiError(e, t("Failed to update notification level")),
             })}
             savingPolicy={updateServerMut.isPending}
             savingTheme={updateServerMut.isPending}
@@ -739,8 +743,8 @@ function ServerSettingsHost({
             onUpdateTheme={(theme) => {
               const assert = settingsView.capture()
               updateServerMut.mutate({ serverId, theme }, {
-                onSuccess: () => { try { assert(); toast(theme ? "Server theme updated" : "Server theme reset to default") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to update server theme", assert),
+                onSuccess: () => { try { assert(); toast(theme ? t("Server theme updated") : t("Server theme reset to default")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to update server theme"), assert),
               })
             }}
             onUpdatePolicies={(patch: {
@@ -750,15 +754,15 @@ function ServerSettingsHost({
             }) => {
               const assert = settingsView.capture()
               updateServerMut.mutate({ serverId, ...patch }, {
-                onSuccess: () => { try { assert(); toast("Trust settings updated") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to update trust settings", assert),
+                onSuccess: () => { try { assert(); toast(t("Trust settings updated")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to update trust settings"), assert),
               })
             }}
             onTransferOwnership={(targetUserId, targetName) => {
               const assert = settingsView.capture()
               transferServerOwnershipMut.mutate({ serverId, targetUserId }, {
-                onSuccess: () => { try { assert(); toast(`Ownership transferred to ${targetName}`) } catch {} },
-                onError: (e) => toastApiError(e, "Failed to transfer ownership", assert),
+                onSuccess: () => { try { assert(); toast(t("Ownership transferred to {name}", { name: targetName })) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to transfer ownership"), assert),
               })
             }}
             section={settingsSection}
@@ -783,38 +787,38 @@ function ServerSettingsHost({
               if (!membersHook.isCurrentRead()) return
               const assert = settingsView.capture()
               kickMemberMut.mutate({ serverId, memberId, assertActive: assert }, {
-                onSuccess: () => { try { assert(); toast("Member removed") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to remove member", assert),
+                onSuccess: () => { try { assert(); toast(t("Member removed")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to remove member"), assert),
               })
             } : undefined}
             onBanMember={membersHook.observed ? (memberId, userId, reason) => {
               if (!membersHook.isCurrentRead()) return
               const assert = settingsView.capture()
               banMemberMut.mutate({ serverId, memberId, userId, reason, assertActive: assert }, {
-                onSuccess: () => { try { assert(); toast("Member banned") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to ban member", assert),
+                onSuccess: () => { try { assert(); toast(t("Member banned")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to ban member"), assert),
               })
             } : undefined}
             onUnbanMember={(userId) => {
               const assert = settingsView.capture()
               unbanMemberMut.mutate({ serverId, userId, assertActive: assert }, {
-                onSuccess: () => { try { assert(); toast("User unbanned") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to unban user", assert),
+                onSuccess: () => { try { assert(); toast(t("User unbanned")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to unban user"), assert),
               })
             }}
             onSetRole={membersHook.observed ? (memberId, role) => {
               if (!membersHook.isCurrentRead()) return
               const assert = settingsView.capture()
               setMemberRoleMut.mutate({ serverId, memberId, role, assertActive: assert }, {
-                onSuccess: () => { try { assert(); toast("Role updated") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to update role", assert),
+                onSuccess: () => { try { assert(); toast(t("Role updated")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to update role"), assert),
               })
             } : undefined}
             onRevokeInvite={(code) => {
               const assert = settingsView.capture()
               revokeInviteMut.mutate({ serverId, code, assertActive: assert }, {
-                onSuccess: () => { try { assert(); toast("Invite disabled") } catch {} },
-                onError: (e) => toastApiError(e, "Failed to disable invite", assert),
+                onSuccess: () => { try { assert(); toast(t("Invite disabled")) } catch {} },
+                onError: (e) => toastApiError(e, t("Failed to disable invite"), assert),
               })
             }}
             onCopyInvite={(code) => {
@@ -824,10 +828,10 @@ function ServerSettingsHost({
                 () => {
                   try {
                     assert()
-                    toast("Invite copied")
+                    toast(t("Invite copied"))
                   } catch {}
                 },
-                (error) => toastApiError(error, "Couldn't copy invite", assert),
+                (error) => toastApiError(error, t("Couldn't copy invite"), assert),
               )
             }}
             onDeleteServer={async () => {
@@ -876,8 +880,8 @@ function ServerSettingsHost({
             if (iconCropTask.get() !== pendingIconCrop) { pendingIconCrop.release(); return }
             try { pendingIconCrop.assertActive() } catch { pendingIconCrop.release(); return }
             uploadServerIconMut.mutate({ serverId, file }, {
-              onSuccess: () => { try { pendingIconCrop.assertActive(); toast("Server icon updated") } catch {} },
-              onError: (e) => toastApiError(e, "Failed to upload icon", pendingIconCrop.assertActive),
+              onSuccess: () => { try { pendingIconCrop.assertActive(); toast(t("Server icon updated")) } catch {} },
+              onError: (e) => toastApiError(e, t("Failed to upload icon"), pendingIconCrop.assertActive),
             })
             pendingIconCrop.release()
             setPendingIconCrop((current) => current === pendingIconCrop ? null : current)

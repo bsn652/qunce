@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { PinOff } from "lucide-react"
@@ -92,7 +94,7 @@ export function InboxEmptyCard({
 }
 
 export function AttentionLoadError({
-  title = "Couldn't load Inbox",
+  title,
   onRetry,
   retrying = false,
 }: {
@@ -100,12 +102,13 @@ export function AttentionLoadError({
   onRetry?: () => void
   retrying?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <InboxSingleDeckFrame>
       <div role="alert" className={cn("pointer-events-auto flex h-full w-full flex-col rounded-3xl text-left", styles.deckTailCard)}>
         <span className={cn("flex w-full items-center gap-2.5 px-4 pt-3.5 pb-2", styles.deckTailHeader)}>
           <span className="font-brand shrink-0 text-xl font-semibold leading-none tracking-tight text-destructive whitespace-nowrap">
-            {title}
+            {title ?? t("Couldn't load Inbox")}
           </span>
         </span>
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-6 text-center">
@@ -116,11 +119,11 @@ export function AttentionLoadError({
               variant="ghost"
               size="sm"
               disabled={retrying}
-              aria-label={retrying ? "Retrying…" : undefined}
+              aria-label={retrying ? t("Retrying…") : undefined}
               onClick={onRetry}
               className="h-8 rounded-full px-3 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              {retrying ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <span>Retry</span>}
+              {retrying ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <span>{t("Retry")}</span>}
             </Button>
           )}
         </div>
@@ -130,8 +133,9 @@ export function AttentionLoadError({
 }
 
 function InboxPinnedSkeleton() {
+  const { t } = useLocale()
   return (
-    <InboxSingleDeckFrame role="status" ariaLabel="Loading pinned chats">
+    <InboxSingleDeckFrame role="status" ariaLabel={t("Loading pinned chats")}>
       <div
         data-slot="inbox-pinned-skeleton"
         className={cn(
@@ -142,7 +146,7 @@ function InboxPinnedSkeleton() {
         <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3.5 pb-2">
           <div className="flex min-w-0 items-center gap-2">
             <Pin aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-semibold leading-snug tracking-tight text-foreground">Pinned</span>
+            <span className="truncate text-sm font-semibold leading-snug tracking-tight text-foreground">{t("Pinned")}</span>
           </div>
           <Skeleton className="h-3 w-12 rounded" />
         </div>
@@ -191,6 +195,7 @@ export function InboxPinnedTab({
   getScrollOffset?: () => number
   onScrollOffsetChange?: (scrollTop: number) => void
 }) {
+  const { t } = useLocale()
   const { viewportRef, handleScroll } = useInboxCardScrollMemory({
     active: pinnedDms.length > 0,
     getSavedOffset: getScrollOffset,
@@ -204,15 +209,15 @@ export function InboxPinnedTab({
           <InboxPinnedSkeleton />
         ) : error ? (
           <AttentionLoadError
-            title="Couldn't load pinned chats"
+            title={t("Couldn't load pinned chats")}
             onRetry={onRetry}
             retrying={retrying}
           />
         ) : (
           <InboxEmptyCard
             icon={Pin}
-            label="No pinned chats"
-            description="Pin a DM from the sidebar to keep it handy here."
+            label={t("No pinned chats")}
+            description={t("Pin a DM from the sidebar to keep it handy here.")}
           />
         )
       ) : (
@@ -228,11 +233,11 @@ export function InboxPinnedTab({
               <div className="flex min-w-0 items-center gap-2">
                 <Pin aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="truncate text-sm font-semibold leading-snug tracking-tight text-foreground">
-                  Pinned
+                  {t("Pinned")}
                 </span>
               </div>
               <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
-                {pinnedDms.length} {pinnedDms.length === 1 ? "chat" : "chats"}
+                {pinnedDms.length} {pinnedDms.length === 1 ? t("chat") : t("chats")}
               </span>
             </div>
             <ScrollAreaRoot className="min-h-0 flex-1">
@@ -243,7 +248,7 @@ export function InboxPinnedTab({
                     const previewText = item.preview?.trim()
                       || (item.kind === "group_dm"
                         ? item.memberCount
-                          ? `Group · ${item.memberCount} members`
+                          ? t("Group · {count} members", { count: item.memberCount })
                           : "Group chat"
                         : "Direct message")
                     return (
@@ -299,7 +304,7 @@ export function InboxPinnedTab({
                                 ) : (
                                   <span
                                     data-slot="inbox-pinned-unread-dot"
-                                    aria-label="Unread"
+                                    aria-label={t("Unread")}
                                     className="size-2 shrink-0 rounded-full bg-primary"
                                   />
                                 )
@@ -331,8 +336,8 @@ export function InboxPinnedTab({
                           <IconButton
                             variant="ghost"
                             size="icon-sm"
-                            tooltip="Unpin"
-                            aria-label={`Unpin ${item.name}`}
+                            tooltip={t("Unpin")}
+                            aria-label={t("Unpin {name}", { name: item.name })}
                             data-testid={tid.inboxPinnedUnpin(item.channelId)}
                             onClick={(event) => {
                               event.stopPropagation()

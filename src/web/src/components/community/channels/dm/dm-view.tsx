@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Lock } from "@/components/icons/lucide";
 import { EmptyState } from "../../empty-state"
@@ -175,6 +177,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
   onOpenThread?: (threadId: string) => void
   onExitGroupDm?: () => void
 }) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const communityRuntime = useCommunityRuntime()
   const sendView = useCommunityViewSource(`dm-send:${dmId}`)
@@ -501,8 +504,8 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
         const assertActive = sendView.capture()
         void copyTextWithFeedback(content, {
           assertActive,
-          onSuccess: () => toast("Copied to clipboard"),
-          onError: () => toast.error("Couldn't copy to clipboard"),
+          onSuccess: () => toast(t("Copied to clipboard")),
+          onError: () => toast.error(t("Couldn't copy to clipboard")),
         })
       }
     },
@@ -513,9 +516,9 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
       assertActive()
       try {
         await deleteMessageAsync({ channelId: dmId, messageId: id, assertActive })
-        toast("Message deleted")
+        toast(t("Message deleted"))
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to delete message", assertActive)
+        if (!isAbortError(error)) toastApiError(error, t("Failed to delete message"), assertActive)
         throw error
       }
     },
@@ -540,7 +543,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
     onPreviewAttachment: (attachment: FileAttachment) => {
       uiHandlers.previewAttachment?.(attachment)
     },
-  }), [toggleReaction, dmId, currentUser.id, addReaction, messagesRef, setReplyTo, insertComposerQuote, toggleMark, deleteMessageAsync, sendAllowedRef, retryDmMessage, sendView, communityRuntime.messageStream.actions, uiHandlers])
+  }), [t, toggleReaction, dmId, currentUser.id, addReaction, messagesRef, setReplyTo, insertComposerQuote, toggleMark, deleteMessageAsync, sendAllowedRef, retryDmMessage, sendView, communityRuntime.messageStream.actions, uiHandlers])
 
   const sendDmDecisionReply = useCallback(async (
     messageId: string,
@@ -720,10 +723,10 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
         handleOpenGroupDmThread(created.id)
       } catch (error) {
         failAnalyticsTimer("nav", error, timerToken)
-        toastApiError(error, "Failed to create thread", original)
+        toastApiError(error, t("Failed to create thread"), original)
       }
     })()
-  }, [createThreadAsync, displayName, dmId, handleOpenGroupDmThread, isGroupDm, messagesRef, sendView])
+  }, [t, createThreadAsync, displayName, dmId, handleOpenGroupDmThread, isGroupDm, messagesRef, sendView])
 
   const routeReady = historyAllowed && !navigationBlocked
   useEffect(() => {
@@ -760,7 +763,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
   const bodyOverride = dmBlocked
     ? null
     : readDenied
-      ? <div role="alert" className="flex min-h-0 flex-1 flex-col p-4"><EmptyState icon={Lock} label="You can no longer read this conversation." /></div>
+      ? <div role="alert" className="flex min-h-0 flex-1 flex-col p-4"><EmptyState icon={Lock} label={t("You can no longer read this conversation.")} /></div>
       : metadata.status === "retryable-error"
         ? <ConversationResolutionErrorFrame as="div" source="dm_metadata" error={metadata.error} onRetry={metadata.retry} retrying={metadata.retrying} />
         : !historyAllowed && initialLoadError
@@ -774,14 +777,15 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
       subtype="dm"
       embedded={embedded}
       loadingPending={dmLoadingPending}
-      loadingPendingLabel="Loading direct message"
+      loadingPendingLabel={t("Loading direct message")}
       navSeqKey={anchorSeq}
       header={isGroupDm ? (
         <GroupDmHeader
+          discussionRoom={sendAllowed ? dmId : undefined}
           group={group}
           notifLevel={(notifications.channel[dmId] ?? notifLevelDisplay("all")) as NotifLevel}
           onSetNotifLevel={(level) => setNotification.mutate({ channelId: dmId, level }, {
-            onError: (error) => toastApiError(error, "Failed to update notification level"),
+            onError: (error) => toastApiError(error, t("Failed to update notification level")),
           })}
           onBack={goBack}
         />
@@ -793,7 +797,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
         retryingIdentity={dmsQuery.isFetching}
         notifLevel={(notifications.channel[dmId] ?? notifLevelDisplay("all")) as NotifLevel}
         onSetNotifLevel={(level) => setNotification.mutate({ channelId: dmId, level }, {
-          onError: (error) => toastApiError(error, "Failed to update notification level"),
+          onError: (error) => toastApiError(error, t("Failed to update notification level")),
         })}
       /> : <DmHeaderSkeleton titleState={titleState === "unavailable" ? "unavailable" : "pending"} onBack={goBack} onRetryIdentity={() => { void dmsQuery.refetch({ cancelRefetch: false }) }} retryingIdentity={dmsQuery.isFetching} />}
       bodyOverride={bodyOverride}
@@ -858,7 +862,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
           data-testid={tid.dmBlockedNotice}
           className="flex min-h-15 flex-wrap items-center justify-center gap-3 border-t border-border/40 px-4 text-sm text-muted-foreground"
         >
-          <span>{titleState === "ready" ? `You blocked ${displayName}.` : "You blocked this user."}</span>
+          <span>{titleState === "ready" ? t("You blocked {name}.", { name: displayName }) : t("You blocked this user.")}</span>
           {peerId ? (
             <Button
               type="button"
@@ -866,10 +870,10 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
               disabled={unblockUser.isPending}
               onClick={() => unblockUser.mutate(
                 { userId: peerId },
-                { onError: (error) => toastApiError(error, "Couldn't unblock this user") },
+                { onError: (error) => toastApiError(error, t("Couldn't unblock this user")) },
               )}
             >
-              {unblockUser.isPending ? "Unblocking…" : "Unblock"}
+              {unblockUser.isPending ? t("Unblocking…") : t("Unblock")}
             </Button>
           ) : null}
         </div>

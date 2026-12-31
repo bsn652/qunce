@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import {
   MAX_ICON_SOURCE_FILE_SIZE_BYTES,
   ALLOWED_ICON_SOURCE_MIME_TYPES,
@@ -16,7 +18,7 @@ export function validateIconSourceFile(file: File): { ok: true } | { ok: false; 
     return { ok: false, error: `Image too large (max ${Math.floor(MAX_ICON_SOURCE_FILE_SIZE_BYTES / 1024 / 1024)}MB)` }
   }
   if (!(ALLOWED_ICON_SOURCE_MIME_TYPES as readonly string[]).includes(file.type)) {
-    return { ok: false, error: "Image must be PNG, JPEG, or WebP" }
+    return { ok: false, error: currentText("Image must be PNG, JPEG, or WebP") }
   }
   return { ok: true }
 }

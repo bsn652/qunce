@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   useContext,
@@ -60,9 +62,10 @@ const ATTACHMENT_CHIP_CLASS =
   "group relative flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg border border-border/70 bg-background px-2 py-1.5 text-xs sm:min-h-9.5 sm:gap-2 sm:rounded-md sm:px-2.5 sm:py-2"
 
 function ReplyPreviewContent({ replyingTo }: { replyingTo: ComposerReplyTarget }) {
+  const { t } = useLocale()
   return (
     <>
-      Replying to{" "}
+      {t("Replying to")}{" "}
       <span className="font-medium text-foreground">
         {replyingTo.authorName}
       </span>
@@ -73,10 +76,11 @@ function ReplyPreviewContent({ replyingTo }: { replyingTo: ComposerReplyTarget }
 }
 
 function MemesPopoverSkeleton() {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       role="status"
-      aria-label="Memes"
+      aria-label={t("Memes")}
       aria-busy="true"
       className="flex w-[calc(100vw-1.5rem)] max-w-full flex-col sm:w-80"
     >
@@ -113,6 +117,7 @@ function PendingAttachmentChip({
   hoverCapable: boolean
   onRemove: () => void
 }) {
+  const { t } = useLocale()
   const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(null)
   const isImage = pendingFile.file.type.startsWith("image/")
   const hasPreviewableMedia = isImage || isVideoUploadFile(pendingFile.file)
@@ -190,7 +195,7 @@ function PendingAttachmentChip({
       )}
       {pendingFile.preparing && (
         <span role="status" className="sr-only">
-          Preparing…
+          {t("Preparing…")}
         </span>
       )}
       <IconButton
@@ -198,13 +203,13 @@ function PendingAttachmentChip({
         size="icon"
         onClick={onRemove}
         className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-destructive/10 hover:text-destructive sm:size-4"
-        tooltip="Remove file"
+        tooltip={t("Remove file")}
       >
         <X className="size-3" />
       </IconButton>
       {pendingFile.preparationFailed && (
         <span role="alert" className="basis-full text-destructive">
-          Couldn’t attach this file. Remove it and add it again.
+          {t("Couldn’t attach this file. Remove it and add it again.")}
         </span>
       )}
     </div>
@@ -292,6 +297,7 @@ export function ComposerView({
   onUploadFile,
   onSelectMeme,
 }: ComposerViewProps) {
+  const { t } = useLocale()
   const hydratedClient = useHydratedClient()
   const nativeMobile = hydratedClient && isMobile()
   const showAndroidAttachmentMenu = hydratedClient && shouldShowMobileAttachmentMenu()
@@ -330,7 +336,7 @@ export function ComposerView({
     <Button
       variant="ghost" size="icon" type="button" data-testid={tid.composerMemesTrigger}
       data-send-active={!sendDisabled ? "true" : undefined}
-      disabled={memesDisabled} aria-label="Open memes"
+      disabled={memesDisabled} aria-label={t("Open memes")}
       onPointerEnter={warmMemesPicker} onPointerDown={warmMemesPicker} onFocus={warmMemesPicker}
       className="community-composer-memes alook-btn-touch absolute right-12 bottom-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground sm:right-11"
     >
@@ -359,7 +365,7 @@ export function ComposerView({
       size="icon"
       type="button"
       data-testid={attachTestId ?? tid.composerAttach}
-      aria-label="Add file"
+      aria-label={t("Add file")}
       className="alook-btn-touch absolute left-2 bottom-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
       onMouseDown={preserveEditorFocusOnMouseDown}
     />
@@ -406,7 +412,7 @@ export function ComposerView({
               className={`alook-fade-in pointer-events-none absolute inset-0 z-10 grid place-items-center border-2 border-dashed border-ring bg-background/80 ${composerRadius}`}
             >
               <p className="text-sm font-medium text-muted-foreground">
-                Drop files here
+                {t("Drop files here")}
               </p>
             </div>
           )}
@@ -460,7 +466,7 @@ export function ComposerView({
                   size="icon"
                   onClick={onCancelReply}
                   className="ml-auto grid size-6 shrink-0 place-items-center rounded-full hover:bg-foreground/10 hover:text-foreground max-sm:-mr-1 sm:size-4"
-                  tooltip="Cancel reply"
+                  tooltip={t("Cancel reply")}
                 >
                   <X className="size-3.5" />
                 </IconButton>
@@ -536,7 +542,7 @@ export function ComposerView({
                   <DropdownMenuTrigger render={<TooltipTrigger render={androidAttachTriggerButton} />}>
                     <PlusCircle className="size-5" />
                   </DropdownMenuTrigger>
-                  <TooltipContent>Add file</TooltipContent>
+                  <TooltipContent>{t("Add file")}</TooltipContent>
                 </Tooltip>
               ) : (
                 <DropdownMenuTrigger render={androidAttachTriggerButton}>
@@ -557,21 +563,21 @@ export function ComposerView({
                   onClick={(event) => handleAndroidAttachItemClick(event, () => cameraInputRef.current?.click())}
                 >
                   <Camera className="size-4 text-muted-foreground" />
-                  <span>Take photo</span>
+                  <span>{t("Take photo")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="min-h-11 gap-2.5 px-2.5"
                   onClick={(event) => handleAndroidAttachItemClick(event, () => photoLibraryInputRef.current?.click())}
                 >
                   <ImageIcon className="size-4 text-muted-foreground" />
-                  <span>Photo library</span>
+                  <span>{t("Photo library")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="min-h-11 gap-2.5 px-2.5"
                   onClick={(event) => handleAndroidAttachItemClick(event, onUploadFile)}
                 >
                   <FileIcon className="size-4 text-muted-foreground" />
-                  <span>Choose files</span>
+                  <span>{t("Choose files")}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -580,7 +586,7 @@ export function ComposerView({
               type="button"
               data-testid={attachTestId ?? tid.composerAttach}
               className="alook-btn-touch absolute left-2 bottom-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-              tooltip="Add file"
+              tooltip={t("Add file")}
               onPointerDown={preserveEditorFocusOnPointerDown}
               onMouseDown={preserveEditorFocusOnMouseDown}
               onClick={onUploadFile}
@@ -594,7 +600,7 @@ export function ComposerView({
             {hoverCapable ? (
               <Tooltip>
                 <PopoverTrigger render={<TooltipTrigger render={memesTriggerButton} />} />
-                <TooltipContent>Memes</TooltipContent>
+                <TooltipContent>{t("Memes")}</TooltipContent>
               </Tooltip>
             ) : (
               <PopoverTrigger render={memesTriggerButton} />
@@ -608,7 +614,7 @@ export function ComposerView({
               collisionPadding={{ top: 8, bottom: 8, left: 12, right: 12 }}
               collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
               initialFocus={(openType) => openType === "keyboard"}
-              aria-label="Memes"
+              aria-label={t("Memes")}
               className="flex max-h-[min(22rem,var(--available-height,calc(100dvh-var(--app-shell-top,0px)-6rem)))] w-auto max-w-[min(24rem,var(--available-width,calc(100vw-1.5rem)))] flex-col overflow-hidden p-0 sm:max-w-[min(20rem,var(--available-width,calc(100vw-1.5rem)))]"
             >
               <memesPopoverLazy.Component loadControl={{ active: memesOpen, dismiss: () => setMemesOpen(false) }} open={memesOpen} onSelectMeme={onSelectMeme} onClose={() => setMemesOpen(false)} />

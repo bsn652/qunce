@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { mergeAttributes, Node, type Editor } from "@tiptap/react"
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model"
 import { TextSelection } from "@tiptap/pm/state"
@@ -272,7 +274,7 @@ export function createQuoteChipExtension(options: QuoteChipExtensionOptions = {}
             ? `Jump to quoted message #${target.sourceSeq}: ${preview}`
             : `Jump to quoted message: ${preview}`
           bodyBtn.setAttribute("aria-label", jumpLabel)
-          bodyBtn.setAttribute("title", target.sourceSeq !== null ? `Jump to message #${target.sourceSeq}` : "Jump to quoted message")
+          bodyBtn.setAttribute("title", target.sourceSeq !== null ? `Jump to message #${target.sourceSeq}` : currentText("Jump to quoted message"))
         } else {
           bodyBtn.removeAttribute("aria-label")
           bodyBtn.setAttribute("title", preview)

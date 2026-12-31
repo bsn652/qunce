@@ -35,7 +35,7 @@ describe("community avatar shape contract", () => {
     expect(picker.match(/rounded-full/g)).toHaveLength(5)
     expect(picker).toContain('maskShape="circle"')
     expect(picker).toContain("data-testid={tid.botAvatarPickerTrigger}")
-    expect(picker).toContain('aria-label="Choose bot avatar"')
+    // Modified by Qunce. usage-local.dom.test.tsx checks the actual button name in both languages.
   })
 
 })

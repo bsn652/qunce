@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { TooltipRootActions } from "@base-ui/react/tooltip"
 import { useRef } from "react"
@@ -130,6 +132,7 @@ function TabStatusIndicator({
   badge: DesktopTabBadgeState
   active: boolean
 }) {
+  const { t } = useLocale()
   if (badge.mentionCount > 0) {
     return (
       <span
@@ -150,7 +153,7 @@ function TabStatusIndicator({
         className="inline-flex shrink-0 items-center"
       >
         <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-        <span className="sr-only">Unread</span>
+        <span className="sr-only">{t("Unread")}</span>
       </span>
     )
   }
@@ -161,6 +164,7 @@ function TabStatusIndicator({
 export function DesktopHomeTab({ active, hasLeftInset = false, windowUnfocused = false, onSelect }: {
   active: boolean; hasLeftInset?: boolean; windowUnfocused?: boolean; onSelect: () => void
 }) {
+  const { t } = useLocale()
   return (
     <button
       type="button"
@@ -176,7 +180,7 @@ export function DesktopHomeTab({ active, hasLeftInset = false, windowUnfocused =
       )}
     >
       <AlookLogoMark characterOnly className="size-3.5 shrink-0" aria-hidden="true" />
-      <span>Home</span>
+      <span>{t("Home")}</span>
     </button>
   )
 }
@@ -212,6 +216,7 @@ export function DesktopTabItem({
   onCloseToRight,
   onReopenClosed,
 }: DesktopTabItemProps) {
+  const { t } = useLocale()
   const hintActions = useRef<TooltipRootActions>(null)
   const hintTrigger = useRef<HTMLButtonElement>(null)
   const hintPopup = useRef<HTMLDivElement>(null)
@@ -281,7 +286,7 @@ export function DesktopTabItem({
               className="inline-flex shrink-0 items-center text-primary"
             >
               <Pin className="size-3 shrink-0" aria-hidden="true" />
-              <span className="sr-only">Pinned</span>
+              <span className="sr-only">{t("Pinned")}</span>
             </span>
           )}
           </TooltipTrigger>
@@ -296,7 +301,7 @@ export function DesktopTabItem({
             <IconButton
               type="button"
               variant="ghost"
-              tooltip="Close tab"
+              tooltip={t("Close tab")}
               tooltipSide="bottom"
               data-testid={`desktop-tab-close-${tab.id}`}
               onClick={(event) => {
@@ -319,21 +324,21 @@ export function DesktopTabItem({
           {tab.pinned
             ? <PinOff className="size-3.5" aria-hidden="true" />
             : <Pin className="size-3.5" aria-hidden="true" />}
-          <span>{tab.pinned ? "Unpin tab" : "Pin tab"}</span>
+          <span>{tab.pinned ? t("Unpin tab") : t("Pin tab")}</span>
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem disabled={!canClose || tab.pinned} onClick={() => onClose(tab.id)}>
-          Close tab
+          {t("Close tab")}
         </ContextMenuItem>
         <ContextMenuItem disabled={!hasOtherClosableTabs} onClick={() => onCloseOthers(tab.id)}>
-          Close other tabs
+          {t("Close other tabs")}
         </ContextMenuItem>
         <ContextMenuItem disabled={!hasClosableTabsToRight} onClick={() => onCloseToRight(tab.id)}>
-          Close tabs to the right
+          {t("Close tabs to the right")}
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem disabled={!canReopenClosed} onClick={onReopenClosed}>
-          Reopen closed tab
+          {t("Reopen closed tab")}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

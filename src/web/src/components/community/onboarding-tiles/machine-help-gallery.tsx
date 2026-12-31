@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { cn } from "@/lib/utils"
 import { HelpGalleryDialog, type HelpGallerySlide } from "./help-gallery-dialog"
@@ -15,14 +17,15 @@ const MACHINE_BRANCHES = (
 )
 
 export function MachinePrivacyTile({ idPrefix = "ot-machine-privacy" }: { idPrefix?: string }) {
+  const { t } = useLocale()
   return (
     <TileSvg
       idPrefix={idPrefix}
-      label="Your files and AI tools stay on your computer. Local filters let safe messages through and block sensitive data before leaving."
+      label={t("Your files and AI tools stay on your computer. Local filters let safe messages through and block sensitive data before leaving.")}
     >
       {(id) => (
         <>
-          <TileWindow x={14} y={18} width={84} height={94} title="Local" />
+          <TileWindow x={14} y={18} width={84} height={94} title={t("Local")} />
 
           <g transform="translate(37 56)">
             <TileAvatar discId={id.disc} faceId={id.faceA} size={24} ringFill="var(--tn-surface, var(--card))" />
@@ -31,7 +34,7 @@ export function MachinePrivacyTile({ idPrefix = "ot-machine-privacy" }: { idPref
           <rect x="24" y="76" width="64" height="24" rx="6" className={styles.recessed} />
           <TileIcon id={id.folderLock} x={31} y={81} size={14} />
           <text x="51" y="91" fontSize="8" fontWeight="500" className={cn(styles.mono, styles.mutedInk)}>
-            Files
+            {t("Files")}
           </text>
 
           <line x1="118" y1="20" x2="118" y2="110" className={styles.trackDashed} />
@@ -39,7 +42,7 @@ export function MachinePrivacyTile({ idPrefix = "ot-machine-privacy" }: { idPref
 
           <g transform="translate(166 56)">
             <circle cx="0" cy="0" r="18" className={styles.surface} />
-            <image href="/alook.svg" x="-12" y="-12" width="24" height="24" />
+            <image href={process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? "/qunce.svg" : "/alook.svg"} x="-12" y="-12" width="24" height="24" />
           </g>
 
           <g data-ot-anim="" className={cn(styles.originCenter, styles.mpSafeChip)}>
@@ -71,10 +74,11 @@ export function MachinePrivacyTile({ idPrefix = "ot-machine-privacy" }: { idPref
 }
 
 export function MachineBotsTile({ idPrefix = "ot-machine-bots" }: { idPrefix?: string }) {
+  const { t } = useLocale()
   return (
     <TileSvg
       idPrefix={idPrefix}
-      label="One machine can host multiple bots. All hosted bots stay online when the machine is awake and go offline together when it sleeps."
+      label={t("One machine can host multiple bots. All hosted bots stay online when the machine is awake and go offline together when it sleeps.")}
     >
       {(id) => (
         <>
@@ -101,7 +105,7 @@ export function MachineBotsTile({ idPrefix = "ot-machine-bots" }: { idPrefix?: s
             <rect x="-42" y="-14" width="84" height="28" rx="9" className={styles.surface} />
             <TileIcon id={id.monitor} x={-32} y={-9} size={18} />
             <text x="2" y="3" textAnchor="middle" fontSize="7.8" fontWeight="600" className={styles.ink}>
-              Machine
+              {t("Machine")}
             </text>
             <g transform="translate(30 0)">
               <circle cx="0" cy="0" r="6.5" data-ot-anim="" data-ot-rm="hide" className={cn(styles.onlineStroke, styles.originCenter, styles.mbMachineWakeRing)} opacity="0" />
@@ -116,22 +120,23 @@ export function MachineBotsTile({ idPrefix = "ot-machine-bots" }: { idPrefix?: s
 }
 
 export function MachineCrossControlTile({ idPrefix = "ot-machine-cross" }: { idPrefix?: string }) {
+  const { t } = useLocale()
   return (
     <TileSvg
       idPrefix={idPrefix}
-      label="A bot on one machine can run commands, edit files, or use apps on your other online machine over an encrypted link."
+      label={t("A bot on one machine can run commands, edit files, or use apps on your other online machine over an encrypted link.")}
     >
       {(id) => (
         <>
           <line x1="72" y1="65" x2="128" y2="65" className={styles.trackDashed} />
 
-          <TileWindow x={14} y={26} width={58} height={78} title="Home" headerHeight={17} />
+          <TileWindow x={14} y={26} width={58} height={78} title={t("Home")} headerHeight={17} />
           <g transform="translate(43 72)">
             <circle cx="0" cy="0" r="15" data-ot-anim="" data-ot-rm="hide" className={cn(styles.onlineStroke, styles.originCenter, styles.mxBotHalo)} opacity="0" />
             <TileAvatar discId={id.disc} faceId={id.faceA} size={26} ringFill="var(--tn-surface, var(--card))" />
           </g>
 
-          <TileWindow x={128} y={26} width={58} height={78} title="Work" headerHeight={17} />
+          <TileWindow x={128} y={26} width={58} height={78} title={t("Work")} headerHeight={17} />
           <rect x="136" y="52" width="42" height="38" rx="6" className={styles.screen} />
           <line x1="142" y1="62" x2="158" y2="62" className={styles.track} opacity="0.7" />
           <line x1="142" y1="70" x2="170" y2="70" className={styles.track} opacity="0.55" />
@@ -195,12 +200,13 @@ export function MachineHelpGallery({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   return (
     <HelpGalleryDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="How machines work"
-      description="Four essentials for connecting your computers."
+      title={t("How machines work")}
+      description={t("Four essentials for connecting your computers.")}
       slides={MACHINE_HELP_SLIDES}
       idPrefixBase="machine-help"
       testId="machine-help-gallery"

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   InputOTP,
@@ -20,6 +22,7 @@ export function SignInOtpField({
   autoFocus?: boolean
   onChange: (value: string) => void
 }) {
+  const { t } = useLocale()
   return (
     <Field data-invalid={!!error}>
       <div
@@ -31,7 +34,7 @@ export function SignInOtpField({
           value={code}
           onChange={onChange}
           disabled={loading}
-          aria-label="Verification code"
+          data-qunce-otp="" aria-label={t("Verification code")}
           aria-invalid={!!error}
           aria-describedby={error ? "sign-in-otp-error" : undefined}
           autoFocus={autoFocus}

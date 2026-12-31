@@ -1,4 +1,8 @@
+// Modified by Qunce for bilingual filter errors.
 "use client"
+
+import { filterPreviewError, type FilterFailure } from "@/i18n/filter-feedback"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useEffect, useMemo } from "react"
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -14,6 +18,7 @@ export type BotPiiState = {
   snapshot?: PiiSnapshot
   error?: string
   errorCode?: string
+  previewFailure?: FilterFailure
   uncertain?: boolean
   operation?: PiiOperation["action"]
   output?: string
@@ -34,6 +39,7 @@ function piiFailureMessage(action: PiiOperation["action"], reason: "timeout" | "
 }
 
 export function useBotPii(botId: string, machineId: string, online: boolean) {
+  const { locale } = useLocale()
   const client = useQueryClient()
   const connected = useCommunityWsStore((state) => state.connectionStatus === "connected")
   const key = useMemo(() => communityKeys.botPii(machineId, botId), [machineId, botId])
@@ -82,7 +88,8 @@ export function useBotPii(botId: string, machineId: string, online: boolean) {
     snapshot: data?.snapshot,
     pending: data?.status === "pending",
     error: data?.operation === "preview" ? undefined : data?.error,
-    previewError: data?.operation === "preview" ? data.error : undefined,
+    previewError: data?.previewFailure ? filterPreviewError(locale, data.previewFailure)
+      : data?.operation === "preview" ? data.error : undefined,
     output: online && connected && data?.operation === "preview" ? data.output : undefined,
     triggeredFilters: online && connected && data?.operation === "preview" ? data.triggeredFilters : undefined,
     previewPending: data?.operation === "preview" && data.status === "pending",

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { UnresolvedMainSkeleton } from "../shell/unresolved-main-skeleton"
@@ -25,6 +27,7 @@ export function ConversationResolutionPendingFrame({
   subtype?: "unknown" | "text" | "forum" | "thread"
   embedded?: boolean
 } = {}) {
+  const { t } = useLocale()
   const Body = embedded ? "div" : "main"
   if (subtype === "forum") {
     return (
@@ -33,7 +36,7 @@ export function ConversationResolutionPendingFrame({
         <Body
           data-testid={embedded ? undefined : tid.conversationResolutionPending}
           aria-busy={embedded ? undefined : true}
-          aria-label={embedded ? undefined : "Loading forum"}
+          aria-label={embedded ? undefined : t("Loading forum")}
           data-community-conversation-subtype="forum"
           className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
@@ -50,7 +53,7 @@ export function ConversationResolutionPendingFrame({
           data-slot="community-conversation-surface"
           data-testid={embedded ? undefined : tid.conversationResolutionPending}
           aria-busy={embedded ? undefined : true}
-          aria-label={embedded ? undefined : subtype === "thread" ? "Loading thread" : "Loading conversation"}
+          aria-label={embedded ? undefined : subtype === "thread" ? t("Loading thread") : t("Loading conversation")}
           data-community-conversation-subtype={subtype}
           className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col"
         >
@@ -78,12 +81,12 @@ export function ConversationResolutionPendingFrame({
     <main
       data-testid={tid.conversationResolutionPending}
       aria-busy="true"
-      aria-label="Loading conversation"
+      aria-label={t("Loading conversation")}
       data-community-conversation-subtype="unknown"
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       <UnresolvedMainSkeleton />
-      <span className="sr-only">Loading conversation</span>
+      <span className="sr-only">{t("Loading conversation")}</span>
     </main>
   )
 }

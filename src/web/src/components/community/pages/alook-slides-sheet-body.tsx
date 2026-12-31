@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useDesktopPaneGuard, useDesktopPaneItem } from "@/contexts/community/desktop-pane-context"
 import { useCallback, useMemo, useRef, useState } from "react"
@@ -58,6 +60,7 @@ export function AlookSlidesSheetSurface({
   onToggleFullscreen: () => void; onClose: () => void
   titleSlot: (title: string, srOnly?: boolean) => React.ReactNode; shareTrigger: (pageId: string) => React.ReactNode
 }) {
+  const { t } = useLocale()
   const [savedDoc, setSavedDoc] = useState<AlookDocPayload | null>(null)
   const [editing, setEditing] = useState(false)
   const [draftMarkdown, setDraftMarkdown] = useState("")
@@ -128,12 +131,12 @@ export function AlookSlidesSheetSurface({
         sourceMessageId,
       })
       setSavedDoc(updated); setDraftMarkdown(updated.markdown); setUseCustomTheme(Boolean(updated.themeCss)); setEditing(false)
-      toast.success("Slides saved")
+      toast.success(t("Slides saved"))
     } catch (error) {
-      if (error instanceof AlookDocConflictError) { setConflict(error.current ?? null); toast.error("Slides were updated elsewhere") }
-      else toast.error(error instanceof Error ? error.message : "Could not save slides")
+      if (error instanceof AlookDocConflictError) { setConflict(error.current ?? null); toast.error(t("Slides were updated elsewhere")) }
+      else toast.error(error instanceof Error ? error.message : t("Could not save slides"))
     } finally { setSaving(false) }
-  }, [doc, draftMarkdown, page, saving, sourceMessageId, useCustomTheme])
+  }, [t, doc, draftMarkdown, page, saving, sourceMessageId, useCustomTheme])
 
   const handleImageUpload = useCallback(async (file: File) => {
     if (!page || uploadingImg) return
@@ -142,11 +145,11 @@ export function AlookSlidesSheetSurface({
       const res = await uploadPageAsset(page.id, file, { sourceMessageId })
       const alt = file.name.replace(/\.[^.]+$/, "").replace(/[\[\]\r\n]+/g, " ").trim().slice(0, 60) || "Slide image"
       updateCurrentSlide({ body: `${currentSlide.body.trim()}\n\n![${alt}](${res.path})`.trim() })
-      toast.success("Image added")
+      toast.success(t("Image added"))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not upload image")
+      toast.error(error instanceof Error ? error.message : t("Could not upload image"))
     } finally { setUploadingImg(false) }
-  }, [currentSlide.body, page, sourceMessageId, updateCurrentSlide, uploadingImg])
+  }, [t, currentSlide.body, page, sourceMessageId, updateCurrentSlide, uploadingImg])
 
   const handleAddSlide = () => {
     commitDeck((p) => { const n = [...p.slides]; n.splice(safeIdx + 1, 0, { layout: "default", tone: "surface", clicks: false, body: "## New slide\n\nAdd key points here." }); return { ...p, slides: n } })
@@ -186,19 +189,19 @@ export function AlookSlidesSheetSurface({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-1.5 py-1 text-foreground shadow-sm sm:gap-0.5">
-            <Button type="button" variant={showGrid ? "secondary" : "ghost"} size="sm" data-testid={tid.slidesGridTrigger} onClick={() => setShowGrid((v) => !v)} className="hidden h-8 px-2 text-xs font-medium sm:inline-flex">Grid</Button>
+            <Button type="button" variant={showGrid ? "secondary" : "ghost"} size="sm" data-testid={tid.slidesGridTrigger} onClick={() => setShowGrid((v) => !v)} className="hidden h-8 px-2 text-xs font-medium sm:inline-flex">{t("Grid")}</Button>
             <Button type="button" variant={showMd ? "secondary" : "ghost"} size="sm" data-testid={tid.slidesMdTrigger} onClick={() => setShowMd((v) => !v)} className="h-8 gap-1 px-2 text-xs font-medium">
-              <Code2Icon className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Text</span>
+              <Code2Icon className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">{t("Text")}</span>
             </Button>
 
             {editing && (
               <>
                 <Popover>
                   <PopoverTrigger render={<Button type="button" variant="ghost" size="sm" data-testid={tid.slidesLayoutTrigger} className="h-8 gap-1 px-2 text-xs font-medium" />}>
-                    <ListFilter className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Layout</span>
+                    <ListFilter className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">{t("Layout")}</span>
                   </PopoverTrigger>
                   <PopoverContent align="end" className="w-56 p-3">
-                    <p className="mb-2 text-xs font-medium text-foreground">Slide layout</p>
+                    <p className="mb-2 text-xs font-medium text-foreground">{t("Slide layout")}</p>
                     <div className="grid grid-cols-2 gap-1.5">
                       {SLIDE_LAYOUTS.map((l) => (
                         <Button
@@ -214,7 +217,7 @@ export function AlookSlidesSheetSurface({
                       ))}
                     </div>
                     <label className="mt-3 flex items-center justify-between gap-2 text-xs text-foreground">
-                      <span>Step-by-step clicks</span>
+                      <span>{t("Step-by-step clicks")}</span>
                       <Checkbox checked={currentSlide.clicks} onCheckedChange={(checked) => updateCurrentSlide({ clicks: Boolean(checked) })} />
                     </label>
                   </PopoverContent>
@@ -230,7 +233,7 @@ export function AlookSlidesSheetSurface({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              aria-label="Add image"
+                              aria-label={t("Add image")}
                               data-testid={tid.slidesImageTrigger}
                             />
                           }
@@ -239,29 +242,29 @@ export function AlookSlidesSheetSurface({
                     >
                       <ImagePlus className="size-4" aria-hidden="true" />
                     </PopoverTrigger>
-                    <TooltipContent>Add image</TooltipContent>
+                    <TooltipContent>{t("Add image")}</TooltipContent>
                   </Tooltip>
                   <PopoverContent align="end" className="w-60 p-3">
-                    <p className="mb-2 text-xs font-medium text-foreground">Slide image</p>
+                    <p className="mb-2 text-xs font-medium text-foreground">{t("Slide image")}</p>
                     <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageUpload(f); e.target.value = "" }} />
-                    <Button type="button" size="sm" variant="secondary" disabled={uploadingImg} onClick={() => fileInputRef.current?.click()} className="w-full text-xs">{uploadingImg ? "Uploading…" : "Upload image (up to 5 MB)"}</Button>
-                    <p className="mt-2 text-xs text-muted-foreground">Or drag and drop onto the slide.</p>
+                    <Button type="button" size="sm" variant="secondary" disabled={uploadingImg} onClick={() => fileInputRef.current?.click()} className="w-full text-xs">{uploadingImg ? t("Uploading…") : t("Upload image (up to 5 MB)")}</Button>
+                    <p className="mt-2 text-xs text-muted-foreground">{t("Or drag and drop onto the slide.")}</p>
                   </PopoverContent>
                 </Popover>
               </>
             )}
 
             <Popover>
-              <PopoverTrigger render={<button type="button" aria-label="Deck and slide style" data-testid={tid.slidesStyleTrigger} onClick={() => { if (!editing && doc?.canEdit) handleEnterEdit() }} className="relative inline-flex size-8 items-center justify-center rounded-full outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 max-sm:after:absolute max-sm:after:content-[''] alook-icon-touch" />}>
+              <PopoverTrigger render={<button type="button" aria-label={t("Deck and slide style")} data-testid={tid.slidesStyleTrigger} onClick={() => { if (!editing && doc?.canEdit) handleEnterEdit() }} className="relative inline-flex size-8 items-center justify-center rounded-full outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 max-sm:after:absolute max-sm:after:content-[''] alook-icon-touch" />}>
                 <span className="size-4 rounded-full border border-border" style={{ background: currentSlide.accent ?? deck.accent ?? "#3D67A8" }} />
               </PopoverTrigger>
               <PopoverContent align="end" className="w-64 p-3">
                 <div className="flex flex-col gap-3">
                   <div>
-                    <p className="mb-1.5 text-xs font-medium text-foreground">Deck theme</p>
+                    <p className="mb-1.5 text-xs font-medium text-foreground">{t("Deck theme")}</p>
                     {doc?.themeCss && (
                       <Button type="button" size="sm" variant={activeThemeCss ? "default" : "outline"} aria-pressed={Boolean(activeThemeCss)} onClick={() => setUseCustomTheme(true)} className="mb-1.5 h-7 w-full justify-between px-2.5 text-xs">
-                        <span>Custom theme</span>
+                        <span>{t("Custom theme")}</span>
                       </Button>
                     )}
                     <div className="grid grid-cols-2 gap-1.5">
@@ -278,7 +281,7 @@ export function AlookSlidesSheetSurface({
                     </div>
                   </div>
                   <div>
-                    <p id={`${scopeId}-font-label`} className="mb-1.5 text-xs font-medium text-foreground">Font</p>
+                    <p id={`${scopeId}-font-label`} className="mb-1.5 text-xs font-medium text-foreground">{t("Font")}</p>
                     <Tabs value={deck.font} onValueChange={(v) => { if (SLIDE_FONTS.includes(v as (typeof SLIDE_FONTS)[number])) commitDeck((p) => ({ ...p, font: v as (typeof SLIDE_FONTS)[number] })) }}>
                       <TabsList size="sm" aria-labelledby={`${scopeId}-font-label`} className="grid w-full grid-cols-3">
                         {SLIDE_FONTS.map((f) => <TabsTrigger key={f} value={f} className="capitalize">{f}</TabsTrigger>)}
@@ -286,9 +289,9 @@ export function AlookSlidesSheetSurface({
                     </Tabs>
                   </div>
                   <div>
-                    <p className="mb-1.5 text-xs font-medium text-foreground">Accent</p>
+                    <p className="mb-1.5 text-xs font-medium text-foreground">{t("Accent")}</p>
                     <div className="grid grid-cols-3 justify-items-center gap-y-6 py-2 sm:flex sm:items-center sm:gap-1.5 sm:py-0">
-                      {SLIDE_ACCENT_SWATCHES.map((hex) => <button key={hex} type="button" aria-label={`Accent ${hex}`} onClick={() => commitDeck((p) => ({ ...p, accent: hex }))} className={cn("relative size-6 rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 max-sm:after:absolute max-sm:after:content-[''] alook-icon-touch", deck.accent?.toLowerCase() === hex.toLowerCase() ? "ring-2 ring-ring" : "border-border")} style={{ background: hex }} />)}
+                      {SLIDE_ACCENT_SWATCHES.map((hex) => <button key={hex} type="button" aria-label={t("Accent {color}", { color: hex })} onClick={() => commitDeck((p) => ({ ...p, accent: hex }))} className={cn("relative size-6 rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 max-sm:after:absolute max-sm:after:content-[''] alook-icon-touch", deck.accent?.toLowerCase() === hex.toLowerCase() ? "ring-2 ring-ring" : "border-border")} style={{ background: hex }} />)}
                     </div>
                     <div className="mt-2 flex gap-1.5">
                       <Input
@@ -296,7 +299,7 @@ export function AlookSlidesSheetSurface({
                         value={customHex}
                         onChange={(e) => setCustomHex(e.target.value)}
                         placeholder="#3D67A8"
-                        aria-label="Custom slide color"
+                        aria-label={t("Custom slide color")}
                         className="h-7 min-w-0 flex-1 rounded-md bg-background px-2 font-mono text-xs"
                       />
                       <Button
@@ -309,13 +312,13 @@ export function AlookSlidesSheetSurface({
                           if (valid) updateCurrentSlide({ accent: valid })
                         }}
                       >
-                        Apply to this slide
+                        {t("Apply to this slide")}
                       </Button>
                     </div>
                   </div>
                   <div>
                     <p id={`${scopeId}-tone-label`} className="mb-1.5 text-xs font-medium text-foreground">
-                      Slide background
+                      {t("Slide background")}
                     </p>
                     <Tabs
                       value={currentSlide.tone}
@@ -341,30 +344,30 @@ export function AlookSlidesSheetSurface({
             {!editing ? (
               <>
                 <Button type="button" variant="ghost" size="sm" data-testid={tid.slidesEditButton} onClick={handleEnterEdit} className="h-8 gap-1 px-2 text-xs font-medium">
-                  <Pencil className="size-3.5" aria-hidden="true" /><span>Edit</span>
+                  <Pencil className="size-3.5" aria-hidden="true" /><span>{t("Edit")}</span>
                 </Button>
                 {page && doc?.canManageShare && shareTrigger(page.id)}
               </>
             ) : (
               <>
-                <Button type="button" variant="ghost" size="sm" disabled={saving} data-testid={tid.slidesCancelButton} onClick={() => { setEditing(false); setConflict(null) }} className="h-8 px-2 text-xs font-medium">Cancel</Button>
-                <Button type="button" variant="default" size="sm" disabled={saving || !isDirty} data-testid={tid.slidesSaveButton} onClick={() => { void performSave() }} className="h-8 px-2.5 text-xs font-medium">{saving ? "Saving…" : "Save"}</Button>
+                <Button type="button" variant="ghost" size="sm" disabled={saving} data-testid={tid.slidesCancelButton} onClick={() => { setEditing(false); setConflict(null) }} className="h-8 px-2 text-xs font-medium">{t("Cancel")}</Button>
+                <Button type="button" variant="default" size="sm" disabled={saving || !isDirty} data-testid={tid.slidesSaveButton} onClick={() => { void performSave() }} className="h-8 px-2.5 text-xs font-medium">{saving ? t("Saving…") : t("Save")}</Button>
               </>
             )}
 
-            <ArtifactWindowButtons fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip="Close slides" compactClose />
+            <ArtifactWindowButtons fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip={t("Close slides")} compactClose />
           </div>
         </header>
       ) : (
         <>
           <div className="sr-only">{titleSlot(displayTitle, true)}</div>
-          <ArtifactCornerActions fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip="Close slides" />
+          <ArtifactCornerActions fullscreen={fullscreen} onToggleFullscreen={onToggleFullscreen} onClose={onClose} closeTooltip={t("Close slides")} />
         </>
       )}
 
       {conflict && editing && (
         <ArtifactConflictBanner
-          message="Someone else updated these slides while you were editing."
+          message={t("Someone else updated these slides while you were editing.")}
           saving={saving}
           onReload={() => {
             if (!doc) return
@@ -375,20 +378,20 @@ export function AlookSlidesSheetSurface({
         />
       )}
 
-      {docQuery.isPending && !doc && <PageLoadingOverlay compact label="Opening Slides…" testId={tid.openArtifactStatus} />}
+      {docQuery.isPending && !doc && <PageLoadingOverlay compact label={t("Opening Slides…")} testId={tid.openArtifactStatus} />}
       {errorInfo && <ArtifactErrorState error={errorInfo} onRetry={() => { void docQuery.refetch() }} onClose={onClose} />}
 
       {doc && (
         <div className={styles.workspace}>
           {editing && !showGrid && (
-            <SideTag className={`${styles.filmstrip} text-foreground`} aria-label="Slides list">
+            <SideTag className={`${styles.filmstrip} text-foreground`} aria-label={t("Slides list")}>
               <div className="flex items-center justify-between border-b border-border px-2.5 py-2">
-                <span className="text-xs font-medium text-muted-foreground">Slides</span>
+                <span className="text-xs font-medium text-muted-foreground">{t("Slides")}</span>
                 <div className="flex items-center gap-0.5">
-                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Move up" disabled={safeIdx === 0} onClick={() => handleMoveSlide(-1)} className="size-6"><ArrowUp className="size-3" /></IconButton>
-                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Move down" disabled={safeIdx >= deck.slides.length - 1} onClick={() => handleMoveSlide(1)} className="size-6"><ArrowDown className="size-3" /></IconButton>
-                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Add slide" onClick={handleAddSlide} className="size-6"><Plus className="size-3" /></IconButton>
-                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Delete slide" disabled={deck.slides.length <= 1} onClick={handleDeleteSlide} className="size-6"><Trash2 className="size-3" /></IconButton>
+                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Move up")} disabled={safeIdx === 0} onClick={() => handleMoveSlide(-1)} className="size-6"><ArrowUp className="size-3" /></IconButton>
+                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Move down")} disabled={safeIdx >= deck.slides.length - 1} onClick={() => handleMoveSlide(1)} className="size-6"><ArrowDown className="size-3" /></IconButton>
+                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Add slide")} onClick={handleAddSlide} className="size-6"><Plus className="size-3" /></IconButton>
+                  <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Delete slide")} disabled={deck.slides.length <= 1} onClick={handleDeleteSlide} className="size-6"><Trash2 className="size-3" /></IconButton>
                 </div>
               </div>
               <ScrollArea className="min-h-0 flex-1">
@@ -411,7 +414,7 @@ export function AlookSlidesSheetSurface({
                   {deck.slides.map((s, idx) => (
                     <button key={idx} type="button" onClick={() => { setSlideIdx(idx); setClickStep(0); setShowGrid(false) }} className={cn("flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", idx === safeIdx ? "ring-2 ring-primary" : "hover:bg-accent/40")}>
                       <SlideThumb slide={s} deckAccent={deck.accent} assetBaseUrl={assetBaseUrl} width={220} />
-                      <span className="font-mono text-xs tabular-nums text-muted-foreground">Slide {idx + 1}</span>
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground">{t("Slide")} {idx + 1}</span>
                     </button>
                   ))}
                 </div>
@@ -421,13 +424,13 @@ export function AlookSlidesSheetSurface({
             )}
 
             {!showGrid && (
-              <nav className={`${styles.navPill} text-foreground`} aria-label="Slide navigation">
-                <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.slidesPrev} tooltip="Previous slide" disabled={safeIdx === 0 && clickStep === 0} onClick={goPrev} className="size-7 shrink-0 rounded-full"><ChevronLeft className="size-4" /></IconButton>
+              <nav className={`${styles.navPill} text-foreground`} aria-label={t("Slide navigation")}>
+                <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.slidesPrev} tooltip={t("Previous slide")} disabled={safeIdx === 0 && clickStep === 0} onClick={goPrev} className="size-7 shrink-0 rounded-full"><ChevronLeft className="size-4" /></IconButton>
                 <div className="hidden min-w-0 items-center gap-1.5 overflow-hidden px-1.5 py-1.5 sm:flex">
-                  {deck.slides.map((_, idx) => <button key={idx} type="button" aria-label={`Slide ${idx + 1}`} data-active={idx === safeIdx ? "true" : "false"} onClick={() => { setSlideIdx(idx); setClickStep(0) }} className={styles.dotBtn} />)}
+                  {deck.slides.map((_, idx) => <button key={idx} type="button" aria-label={t("Slide {index}", { index: idx + 1 })} data-active={idx === safeIdx ? "true" : "false"} onClick={() => { setSlideIdx(idx); setClickStep(0) }} className={styles.dotBtn} />)}
                 </div>
                 <span className={cn("shrink-0 whitespace-nowrap px-1 font-mono text-xs tabular-nums text-muted-foreground", showHeader && "sm:hidden")}>{counterLabel}</span>
-                <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.slidesNext} tooltip="Next slide" disabled={safeIdx === deck.slides.length - 1 && (editing || clickStep >= maxClicks)} onClick={goNext} className="size-7 shrink-0 rounded-full"><ChevronRight className="size-4" /></IconButton>
+                <IconButton type="button" variant="ghost" size="icon-sm" data-testid={tid.slidesNext} tooltip={t("Next slide")} disabled={safeIdx === deck.slides.length - 1 && (editing || clickStep >= maxClicks)} onClick={goNext} className="size-7 shrink-0 rounded-full"><ChevronRight className="size-4" /></IconButton>
               </nav>
             )}
           </div>
@@ -435,10 +438,10 @@ export function AlookSlidesSheetSurface({
           {showMd && (
             <SideTag className="flex w-72 shrink-0 flex-col border-l border-border bg-card sm:w-80">
               <div className="flex items-center justify-between border-b border-border px-3 py-2">
-                <span className="font-mono text-xs font-medium text-foreground">Slide text</span>
-                <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Close slide text" onClick={() => setShowMd(false)} className="size-6"><XIcon className="size-3.5" /></IconButton>
+                <span className="font-mono text-xs font-medium text-foreground">{t("Slide text")}</span>
+                <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Close slide text")} onClick={() => setShowMd(false)} className="size-6"><XIcon className="size-3.5" /></IconButton>
               </div>
-              <textarea value={activeMarkdown} readOnly={!editing} onChange={(e) => { if (editing) setDraftMarkdown(e.target.value) }} aria-label="Slide text" className="min-h-0 flex-1 resize-none bg-transparent p-3 font-mono text-xs leading-relaxed text-foreground outline-none" />
+              <textarea value={activeMarkdown} readOnly={!editing} onChange={(e) => { if (editing) setDraftMarkdown(e.target.value) }} aria-label={t("Slide text")} className="min-h-0 flex-1 resize-none bg-transparent p-3 font-mono text-xs leading-relaxed text-foreground outline-none" />
             </SideTag>
           )}
         </div>

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
@@ -23,13 +25,14 @@ export function DmRowsSkeleton() {
 }
 
 export function DmSidebarSkeleton() {
+  const { t } = useLocale()
   const skeletonGroupRef = useSkeletonGroupRef<HTMLElement>()
   return (
     <aside
       ref={skeletonGroupRef}
       data-skeleton-group=""
       data-testid={tid.dmSidebarPending}
-      aria-label="Loading direct messages"
+      aria-label={t("Loading direct messages")}
       aria-busy={true}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >

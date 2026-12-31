@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   useCallback,
@@ -125,6 +127,7 @@ export function ThemePackSwatch({
 }
 
 function SplitPreviewPaneContent({ serverName }: { serverName: string }) {
+  const { t } = useLocale()
   return (
     <>
       <div className={styles.previewRail} aria-hidden="true">
@@ -134,25 +137,25 @@ function SplitPreviewPaneContent({ serverName }: { serverName: string }) {
       </div>
       <div className={styles.previewSidebar} aria-hidden="true">
         <span data-channel-tree-row="" data-active="true" className={styles.previewChannelActive}>
-          <span className={styles.previewChannelLabel}># general</span>
+          <span className={styles.previewChannelLabel}>{t("# general")}</span>
         </span>
         <span className={styles.previewChannelMuted}>
-          <span className={styles.previewChannelLabel}># design</span>
+          <span className={styles.previewChannelLabel}>{t("# design")}</span>
         </span>
         <span className={styles.previewChannelMuted}>
-          <span className={styles.previewChannelLabel}># releases</span>
+          <span className={styles.previewChannelLabel}>{t("# releases")}</span>
         </span>
       </div>
       <div className={styles.previewMain} aria-hidden="true">
         <div className={styles.previewMsg}>
           <span className="truncate text-xs font-semibold leading-snug text-foreground">
-            {serverName || "Server"}
+            {serverName || t("Server")}
           </span>
-          <span className="text-xs leading-tight text-muted-foreground">Live preview</span>
+          <span className="text-xs leading-tight text-muted-foreground">{t("Live preview")}</span>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className={styles.previewLink}>#general</span>
-          <span className={styles.previewCta}>Join</span>
+          <span className={styles.previewLink}>{t("#general")}</span>
+          <span className={styles.previewCta}>{t("Join")}</span>
         </div>
       </div>
     </>
@@ -166,6 +169,7 @@ function ServerThemeSplitPreview({
   packId: ThemePackId
   serverName: string
 }) {
+  const { t } = useLocale()
   const [split, setSplit] = useState(50)
   const frameRef = useRef<HTMLDivElement>(null)
   const dragRectRef = useRef<{ left: number; width: number } | null>(null)
@@ -264,13 +268,13 @@ function ServerThemeSplitPreview({
         <SplitPreviewPaneContent serverName={serverName} />
       </div>
 
-      <span className={cn(styles.previewCornerTag, "left-2")}>Light</span>
-      <span className={cn(styles.previewCornerTag, "right-2")}>Dark</span>
+      <span className={cn(styles.previewCornerTag, "left-2")}>{t("Light")}</span>
+      <span className={cn(styles.previewCornerTag, "right-2")}>{t("Dark")}</span>
 
       <button
         type="button"
         role="slider"
-        aria-label="Light and dark split preview"
+        aria-label={t("Light and dark split preview")}
         aria-valuemin={10}
         aria-valuemax={90}
         aria-valuenow={split}
@@ -304,6 +308,7 @@ export function ServerSettingsAdminTheme({
   saving?: boolean
   onUpdateTheme?: (theme: string | null) => void
 }) {
+  const { t, label } = useLocale()
   const activePackId = resolveServerThemePackId(serverTheme)
 
   return (
@@ -312,7 +317,7 @@ export function ServerSettingsAdminTheme({
 
       <div
         role="radiogroup"
-        aria-label="Server theme"
+        aria-label={t("Server theme")}
         className="grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         {THEME_PACKS.map((pack) => {
@@ -342,7 +347,7 @@ export function ServerSettingsAdminTheme({
               <ThemePackSwatch swatch={pack.swatch} splitRight={pack.darkSwatch} />
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <span className="truncate text-sm font-medium text-foreground">
-                  {pack.id === DEFAULT_THEME_PACK_ID ? "Default" : pack.label}
+                  {pack.id === DEFAULT_THEME_PACK_ID ? t("Default") : label(pack.label)}
                 </span>
                 {selected && (
                   <span
@@ -370,6 +375,7 @@ export function ServerSettingsPersonalAppearance({
   serverName: string
   serverTheme?: string | null
 }) {
+  const { t, label } = useLocale()
   const shellScope = useShellThemeScope()
   const optedOut = useServerThemeOptOut(serverId)
   const modeOverride = useServerThemeModeOverride(serverId)
@@ -391,15 +397,14 @@ export function ServerSettingsPersonalAppearance({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <div className="text-sm font-medium text-foreground">
-            Show this server&apos;s custom theme
+            {t("Show this server's custom theme")}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Use <span className="font-medium text-foreground">{serverName}</span>&apos;s custom theme on this device, or
-            turn off to keep your personal theme.
+            {t("Use")} <span className="font-medium text-foreground">{serverName}</span>{t("'s custom theme on this device, or turn off to keep your personal theme.")}
           </p>
         </div>
         <Switch
-          aria-label="Show this server's custom theme"
+          aria-label={t("Show this server's custom theme")}
           checked={!optedOut}
           onCheckedChange={(checked) => setServerThemeOptOut(serverId, !checked)}
           className="mt-0.5 shrink-0"
@@ -410,18 +415,17 @@ export function ServerSettingsPersonalAppearance({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <div className="text-sm font-medium text-foreground">
-              Experience {serverPack.label}&apos;s full dark theme
+              {t("Experience {theme}'s full dark theme", { theme: label(serverPack.label) })}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {darkOptedIn
-                ? `Viewing ${serverName} in ${serverPack.label}'s full dark theme while keeping your `
-                  + "light sidebar and account bar."
-                : `Using your light background with ${serverPack.label}'s accent colors.`}
+                ? t("Viewing {space} in {theme}'s full dark theme while keeping your light sidebar and account bar.", { space: serverName, theme: label(serverPack.label) })
+                : t("Using your light background with {theme}'s accent colors.", { theme: label(serverPack.label) })}
             </p>
           </div>
           <Switch
             data-testid={tid.serverThemeDarkOptIn}
-            aria-label={`Experience ${serverPack.label}'s full dark theme`}
+            aria-label={t("Experience {theme}'s full dark theme", { theme: label(serverPack.label) })}
             checked={darkOptedIn}
             onCheckedChange={(checked) =>
               setServerThemeModeOverride(serverId, checked ? "dark" : "inherit")
@@ -436,14 +440,11 @@ export function ServerSettingsPersonalAppearance({
         <span>
           {hasCustomServerTheme
             ? optedOut
-              ? `Custom theme hidden for you — viewing ${serverName} in your personal Alook theme.`
+              ? t("Custom theme hidden for you — viewing {name} in your personal Alook theme.", { name: serverName })
               : showDarkOptIn && !darkOptedIn
-                ? `${serverName} uses a dark theme (${serverPack.label}). Keep your light background `
-                  + "with its accent colors, or switch to full dark mode above."
-                : `${serverName} uses the ${serverPack.label} theme. Turn this off anytime to switch `
-                  + "back to your personal Alook theme."
-            : `${serverName} currently uses the default Alook theme. If an admin enables a custom `
-              + "theme later, this switch controls whether you see it."}
+                ? t("{space} uses a dark theme ({theme}). Keep your light background with its accent colors, or switch to full dark mode above.", { space: serverName, theme: label(serverPack.label) })
+                : t("{space} uses the {theme} theme. Turn this off anytime to switch back to your personal Alook theme.", { space: serverName, theme: label(serverPack.label) })
+            : t("{space} currently uses the default Alook theme. If an admin enables a custom theme later, this switch controls whether you see it.", { space: serverName })}
         </span>
       </div>
     </div>

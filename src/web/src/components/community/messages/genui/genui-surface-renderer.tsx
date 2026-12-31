@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useId, useMemo, useRef, useState, type Ref } from "react"
 import { LoaderCircle, OctagonAlert } from "lucide-react"
@@ -238,6 +240,7 @@ export function GenUiSurfaceRenderer({
   onExpandedChange?: (expanded: boolean, source?: "toggle" | "submit") => void
   toggleButtonRef?: Ref<HTMLButtonElement>
 }) {
+  const { t } = useLocale()
   const replyKey = buildGenUiReplyKey(messageId, surfaceKey, viewerUserId)
   const svgPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const [replyState, setReplyState] = useState<ReplyState>(() => readInitialReplyState(replyKey))
@@ -271,20 +274,20 @@ export function GenUiSurfaceRenderer({
   const submitReply = useCallback((rawText: string, extractedTitle?: string) => {
     const sanitized = sanitizeGenUiReplyText(rawText)
     if (!sanitized) {
-      toast.error("Reply text cannot be empty")
+      toast.error(t("Reply text cannot be empty"))
       return
     }
     if (sanitized.length > MAX_REPLY_CHARS) {
-      toast.error(`Reply exceeds ${MAX_REPLY_CHARS.toLocaleString()} characters`)
+      toast.error(t("Reply exceeds {count} characters", { count: MAX_REPLY_CHARS.toLocaleString() }))
       return
     }
     if (!onSubmitReply || !messageId) {
-      toast.info("Read-only preview — reply disabled")
+      toast.info(t("Read-only preview — reply disabled"))
       return
     }
     if (inFlightReplies.has(replyKey)) return
     if (sentReplies.has(replyKey) || readPersistedGenUiReply(replyKey)) {
-      toast.info("Already replied to this card")
+      toast.info(t("Already replied to this card"))
       return
     }
     const existing = pendingNonces.get(replyKey)
@@ -306,7 +309,7 @@ export function GenUiSurfaceRenderer({
         writePersistedGenUiReply(replyKey, sanitized, savedTitle)
         setExpanded(false, "submit")
         setReplyState({ key: replyKey, status: "sent", text: sanitized, title: savedTitle })
-        toast.success("Reply sent")
+        toast.success(t("Reply sent"))
       })
       .catch((err) => {
         const msg = err instanceof Error ? err.message : "Could not send reply"
@@ -314,13 +317,13 @@ export function GenUiSurfaceRenderer({
         toast.error(msg)
       })
       .finally(() => { inFlightReplies.delete(replyKey) })
-  }, [fallbackTitle, messageId, onSubmitReply, replyKey, setExpanded])
+  }, [t, fallbackTitle, messageId, onSubmitReply, replyKey, setExpanded])
 
   const hostActions = useMemo<Omit<GenUiHostCapabilities, "sendReply">>(() => ({
     copy: (text: string) => {
       void copyTextWithFeedback(text, {
-        onSuccess: () => toast.success("Copied"),
-        onError: () => toast.error("Could not copy to clipboard"),
+        onSuccess: () => toast.success(t("Copied")),
+        onError: () => toast.error(t("Could not copy to clipboard")),
       })
     },
     toast: (message: string, tone = "info") => {
@@ -329,7 +332,7 @@ export function GenUiSurfaceRenderer({
       else if (tone === "error") toast.error(message)
       else toast.info(message)
     },
-  }), [])
+  }), [t])
 
   const evaluation = useMemo(() => {
     void revision
@@ -366,16 +369,16 @@ export function GenUiSurfaceRenderer({
   if (!validated.ok) {
     return (
       <GenUiErrorCard
-        title="Couldn’t show this card"
-        detail="This card couldn’t load properly. Ask the sender to try again."
+        title={t("Couldn’t show this card")}
+        detail={t("This card couldn’t load properly. Ask the sender to try again.")}
       />
     )
   }
   if (!evaluation || !evaluation.ok) {
     return (
       <GenUiErrorCard
-        title="Couldn’t show this card"
-        detail="Something went wrong while loading this card. Ask the sender to try again."
+        title={t("Couldn’t show this card")}
+        detail={t("Something went wrong while loading this card. Ask the sender to try again.")}
       />
     )
   }
@@ -425,15 +428,15 @@ export function GenUiSurfaceRenderer({
           )}
           <span className="min-w-0 truncate">
             {effectiveReplyState.status === "sending"
-              ? "Sending reply…"
-              : effectiveReplyState.text || "Could not send reply"}
+              ? t("Sending reply…")
+              : effectiveReplyState.text || t("Could not send reply")}
           </span>
         </div>
       )}
       {eventError && (
         <GenUiErrorCard
-          title="That didn’t work"
-          detail="Something went wrong with that action. Try again."
+          title={t("That didn’t work")}
+          detail={t("Something went wrong with that action. Try again.")}
         />
       )}
     </div>

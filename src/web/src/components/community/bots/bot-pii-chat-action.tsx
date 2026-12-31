@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback } from "react"
 import { Plus } from "@/components/icons/lucide"
@@ -10,22 +12,24 @@ const DEFAULT_PII_PROMPT =
   "Help me set up a privacy filter to block sensitive info (like phone numbers, emails, or passwords) before anything leaves my computer. First ask me what information I want you to protect."
 
 export function useBotPiiChatStarter(botId: string) {
+  const { t } = useLocale()
   const source = useCommunityViewSource(`pii-chat:${botId}`)
   const { start, pending } = useStartBotChat(source)
   const startPrompt = useCallback(
-    (prompt: string = DEFAULT_PII_PROMPT) => {
+    (prompt: string = t(DEFAULT_PII_PROMPT)) => {
       void start({
         botId,
         content: prompt,
-        errorMessage: "Couldn’t start the filter chat. Try again.",
+        errorMessage: t("Couldn’t start the filter chat. Try again."),
       })
     },
-    [botId, start],
+    [botId, start, t],
   )
   return { startPrompt, pending }
 }
 
 export function BotPiiChatAction({ botId }: { botId: string }) {
+  const { t } = useLocale()
   const { startPrompt, pending } = useBotPiiChatStarter(botId)
 
   return (
@@ -38,7 +42,7 @@ export function BotPiiChatAction({ botId }: { botId: string }) {
       className="max-w-full gap-2 whitespace-normal px-4"
     >
       <Plus aria-hidden="true" className="size-4" />
-      {pending ? "Starting chat…" : "Add filter with bot"}
+      {pending ? t("Starting chat…") : t("Add filter with bot")}
     </Button>
   )
 }

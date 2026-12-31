@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { overlayLoad } from "@/lib/overlay-load"
 import { createElement, useCallback, useEffect, useRef, useState } from "react"
@@ -23,6 +25,7 @@ const createChannelDialogLazy = createPreloadableLazy(
 )
 
 export default function ServerDefaultPage() {
+  const { t } = useLocale()
   const { serverId } = useCommunityServerRoute()
   const { router, searchParams } = useCommunityModuleLocation()
   const currentUser = useCurrentUser()
@@ -64,11 +67,11 @@ export default function ServerDefaultPage() {
       <>
         <EmptyState
           icon={Hash}
-          label="No channels yet"
+          label={t("No channels yet")}
           description={
             isAdmin
-              ? "Create your first channel to start organizing conversations."
-              : "Channels will appear here once an admin adds them."
+              ? t("Create your first channel to start organizing conversations.")
+              : t("Channels will appear here once an admin adds them.")
           }
           action={
             isAdmin ? (
@@ -79,7 +82,7 @@ export default function ServerDefaultPage() {
                 onClick={() => setCreateOpen(true)}
               >
                 <Plus aria-hidden="true" className="size-4" />
-                Create channel
+                {t("Create channel")}
               </Button>
             ) : undefined
           }
@@ -105,7 +108,7 @@ export default function ServerDefaultPage() {
                 router.replace(channelHref(serverId, res.channel.id))
               })
               .catch((error) => {
-                toastApiError(error, "Failed to create channel")
+                toastApiError(error, t("Failed to create channel"))
               })
           },
         })}

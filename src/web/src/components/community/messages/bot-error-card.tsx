@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo } from "react"
 import { botErrorActivityHref, formatBotErrorFixPrompt, formatBotErrorTitle, type BotErrorEmbed } from "@alook/shared"
@@ -41,6 +43,7 @@ export function BotErrorCard({
   onOpenActivity,
   className,
 }: BotErrorCardProps) {
+  const { t } = useLocale()
   const uiHandlers = useUiHandlers()
   const [copied, setCopied] = useTransientState<boolean>(COPY_FEEDBACK_MS)
   const href = botErrorActivityHref(card.botId)
@@ -85,7 +88,7 @@ export function BotErrorCard({
         <button
           type="button"
           data-testid={tid.botErrorCardOpen}
-          aria-label={`${title} — open Bot Activity`}
+          aria-label={t("{title} — open Bot Activity", { title })}
           onClick={handleOpen}
           className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
@@ -114,8 +117,8 @@ export function BotErrorCard({
                   size="icon-xs"
                   data-testid={tid.botErrorCardCopy}
                   data-copied={copied ? "true" : undefined}
-                  tooltip={copied ? "Copied" : "Copy error details"}
-                  aria-label="Copy error details"
+                  tooltip={copied ? t("Copied") : t("Copy error details")}
+                  aria-label={t("Copy error details")}
                   onClick={() => void handleCopy()}
                   className="pointer-events-auto relative z-20 size-6 rounded-md text-muted-foreground/75 hover:bg-accent hover:text-foreground"
                 >
@@ -145,7 +148,7 @@ export function BotErrorCard({
             {showModel ? (
               <span className="max-w-full truncate font-mono">{card.model}</span>
             ) : !readOnly ? (
-              <span>View activity</span>
+              <span>{t("View activity")}</span>
             ) : null}
           </div>
           <time

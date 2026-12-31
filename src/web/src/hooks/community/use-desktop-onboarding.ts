@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { isPresenceOnline, requiresExplicitModel } from "@alook/shared"
@@ -48,6 +50,7 @@ export function useDesktopOnboarding({
   accountId: string
   hasActiveShellOverlay: boolean
 }) {
+  const { t } = useLocale()
   const completed = useDesktopOnboardingCompleted(accountId)
   const [sessionStarted, setSessionStarted] = useState(false)
   const [pairSession, setPairSession] = useState<{
@@ -179,8 +182,8 @@ export function useDesktopOnboarding({
     source,
     connectedHostname,
     successMessage: "Connected",
-    errorFallback: "Couldn't finish setup. Try again.",
-    toastErrorFallback: "Couldn't finish setup. Try again.",
+    errorFallback: t("Couldn't finish setup. Try again."),
+    toastErrorFallback: t("Couldn't finish setup. Try again."),
   })
 
   const autoConnectSignalRef = useRef<AbortSignal | null>(null)
@@ -227,7 +230,7 @@ export function useDesktopOnboarding({
       if (currentSignal.aborted) return
       if (!launched) {
         setPairSession((current) => (current?.signal === currentSignal ? null : current))
-        setConnectSilentError("Couldn't finish setup. Try again.")
+        setConnectSilentError(t("Couldn't finish setup. Try again."))
         return
       }
       setPairSession((current) =>
@@ -239,6 +242,7 @@ export function useDesktopOnboarding({
       connectInFlightRef.current = false
     }
   }, [
+    t,
     checkingRuntime,
     connect,
     connectedMachine,
@@ -482,10 +486,11 @@ export function useDesktopOnboarding({
         setStartingAgentId(null)
         const message = getErrorMessage(cause, "Couldn't start this agent. Try again.")
         setLaunchAgentError(message)
-        toastApiError(cause, "Couldn't start this agent")
+        toastApiError(cause, t("Couldn't start this agent"))
       }
     },
     [
+    t,
       accountId,
       connectedMachine,
       createBot,
@@ -529,13 +534,13 @@ export function useDesktopOnboarding({
     }
     const retrying = connecting || fetchingRuntime || retryingRuntime
     const errorMessage = !source.online
-      ? "You're offline. Check your connection and try again."
+      ? t("You're offline. Check your connection and try again.")
       : hadConnectedMachine && !connecting
-        ? "Lost connection to this computer. Try again."
+        ? t("Lost connection to this computer. Try again.")
         : !checkingRuntime && runtimeCapability && !runtimeCapability.available
-          ? (runtimeCapability.reason ?? "Automatic setup isn't available on this computer. Try again.")
+          ? (runtimeCapability.reason ?? t("Automatic setup isn't available on this computer. Try again."))
           : launchError
-            ?? (connectTimedOut ? "Setup took too long. Try again." : connectSilentError)
+            ?? (connectTimedOut ? t("Setup took too long. Try again.") : connectSilentError)
     if (errorMessage) {
       return { kind: "error", message: errorMessage, retrying }
     }
@@ -550,6 +555,7 @@ export function useDesktopOnboarding({
       stage: resolveDesktopOnboardingConnectStage(effectiveElapsedSec),
     }
   }, [
+    t,
     checkingRuntime,
     connectElapsedSec,
     connectSilentError,

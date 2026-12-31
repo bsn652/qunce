@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText, documentLocale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { Fragment, useCallback, useMemo, useState } from "react"
 import { Check, Copy } from "@/components/icons/lucide"
@@ -22,6 +25,7 @@ import styles from "./alook-doc-editorial.module.css"
 const INITIAL_DOC_BLOCK_BATCH = 28
 
 function CodeBlockView({ language, code }: { language: string; code: string }) {
+  const { t } = useLocale()
   const [copied, setCopied] = useState(false)
 
   const handleCopy = useCallback(() => {
@@ -36,15 +40,15 @@ function CodeBlockView({ language, code }: { language: string; code: string }) {
   return (
     <div className={styles.codeBlock}>
       <div className={styles.codeHeader}>
-        <span className={styles.codeLang}>{language || "text"}</span>
+        <span className={styles.codeLang}>{language || t("text")}</span>
         <button
           type="button"
           className={styles.codeCopy}
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={t("Copy code")}
         >
           {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
+          <span>{copied ? t("Copied") : t("Copy")}</span>
         </button>
       </div>
       <pre>
@@ -144,7 +148,7 @@ function renderDocBlocks(
         return <blockquote key={key}>{renderDocBlocks(node.content, seenHeadings, key)}</blockquote>
       case "callout": {
         const variant = node.attrs?.variant === "tip" || node.attrs?.variant === "warning" ? node.attrs.variant : "note"
-        const label = variant === "tip" ? "Tip" : variant === "warning" ? "Warning" : "Note"
+        const label = variant === "tip" ? currentText("Tip") : variant === "warning" ? currentText("Warning") : "Note"
         return (
           <aside key={key} className={styles.callout} data-variant={variant}>
             <div className={styles.calloutLabel}>{label}</div>
@@ -244,10 +248,10 @@ function renderDocBlocks(
 }
 
 function formatDocUpdatedMeta(updatedAt?: string): string {
-  if (!updatedAt) return "Document"
+  if (!updatedAt) return currentText("Document")
   const parsed = new Date(updatedAt)
-  if (!Number.isFinite(parsed.getTime())) return "Document"
-  return `Updated ${parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+  if (!Number.isFinite(parsed.getTime())) return currentText("Document")
+  return currentText("Updated {date}", { date: parsed.toLocaleDateString(documentLocale(), { month: "short", day: "numeric", year: "numeric" }) })
 }
 
 function scrollToDocHeading(id: string): void {
@@ -274,6 +278,7 @@ export function AlookDocReader({
   headerless?: boolean
   headings?: DocHeading[]
 }) {
+  const { t } = useLocale()
   const parsed = useMemo(() => {
     if (externalDoc) {
       return {
@@ -332,14 +337,14 @@ export function AlookDocReader({
           </div>
           <div className={`${styles.prose} ${styles.readerProse}`}>
             {markdown.trim() ? renderedBlocks : (
-              <p className="text-muted-foreground">Empty document.</p>
+              <p className="text-muted-foreground">{t("Empty document.")}</p>
             )}
           </div>
         </article>
 
         {hasToc && (
-          <nav className={styles.tocRail} aria-label="On this page">
-            <p className={styles.tocHeading}>On this page</p>
+          <nav className={styles.tocRail} aria-label={t("On this page")}>
+            <p className={styles.tocHeading}>{t("On this page")}</p>
             <ul className={styles.tocList}>
               {parsed.headings.map((heading) => (
                 <li key={heading.id}>

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { Localized, useLocale } from "@/i18n/locale"
 
 import { useState, type CSSProperties } from "react"
 import {
@@ -61,6 +63,7 @@ export function HealthyRuntimePopoverChip({
   onOpenAccounts?: () => unknown | Promise<unknown>
   onOpenMobileAccounts?: (runtimeId: string) => void
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const [isPending, setIsPending] = useState(false)
   const [copiedCmd, setCopiedCmd] = useState(false)
@@ -87,14 +90,18 @@ export function HealthyRuntimePopoverChip({
     try {
       await copyTextToClipboard(manualCommand)
       setCopiedCmd(true)
-      toast.success("Update command copied")
+      toast.success(t("Update command copied"))
     } catch {
-      toast.error("Copy failed")
+      toast.error(t("Copy failed"))
     }
   }
 
   const baseAriaLabel = hasUpdate && latestLabel
-    ? `${label}${currentLabel ? ` ${currentLabel}` : ""} — update available to ${latestLabel}`
+    ? t("{runtime}{version} — update available to {latest}", {
+      runtime: label,
+      version: currentLabel ? ` ${currentLabel}` : "",
+      latest: latestLabel,
+    })
     : currentLabel
       ? `${label} ${currentLabel}`
       : label
@@ -140,15 +147,15 @@ export function HealthyRuntimePopoverChip({
         ) : currentLabel && !hasAccountsPanel ? (
           <p className="text-xs text-muted-foreground">
             <span className="font-mono">{currentLabel}</span>
-            {supportsAuto && Boolean(latestLabel) ? <span> · Up to date</span> : null}
+            {supportsAuto && Boolean(latestLabel) ? <span> {t("· Up to date")}</span> : null}
           </p>
         ) : !currentLabel ? (
-          <p className="text-xs text-muted-foreground">Installed on {machineName || "this computer"}</p>
+          <p className="text-xs text-muted-foreground">{t("Installed on")} {machineName || t("this computer")}</p>
         ) : null}
         {hasAccountsPanel ? (
           (supportsAuto && Boolean(latestLabel) && !hasUpdate) || methodCaption ? (
             <p className="text-xs text-muted-foreground">
-              {[supportsAuto && Boolean(latestLabel) && !hasUpdate ? "Up to date" : null, methodCaption].filter(Boolean).join(" · ")}
+              {[supportsAuto && Boolean(latestLabel) && !hasUpdate ? t("Up to date") : null, methodCaption].filter(Boolean).join(" · ")}
             </p>
           ) : null
         ) : methodCaption ? (
@@ -157,16 +164,16 @@ export function HealthyRuntimePopoverChip({
       </div>
 
       {isAppManaged ? (
-        <p className="text-xs text-muted-foreground">Managed by its desktop app</p>
+        <p className="text-xs text-muted-foreground">{t("Managed by its desktop app")}</p>
       ) : hasUpdate && canClick ? (
         <Button type="button" size="sm" disabled={isPending} className="w-full gap-1.5" data-testid={btnTestId} onClick={() => void handleTrigger()}>
           {isPending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ArrowUp className="size-3.5" aria-hidden />}
-          <span>{isPending ? "Requesting…" : "Update"}</span>
+          <span>{isPending ? t("Requesting…") : t("Update")}</span>
         </Button>
       ) : hasManualUpdate && manualCommand ? (
         <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/50 px-2.5 py-1.5">
           <code className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">{manualCommand}</code>
-          <IconButton type="button" variant="ghost" size="icon-xs" tooltip={copiedCmd ? "Copied" : "Copy update command"} aria-label="Copy update command" onClick={() => void copyManualCommand()}>
+          <IconButton type="button" variant="ghost" size="icon-xs" tooltip={copiedCmd ? t("Copied") : t("Copy update command")} aria-label={t("Copy update command")} onClick={() => void copyManualCommand()}>
             {copiedCmd ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
           </IconButton>
         </div>
@@ -269,6 +276,7 @@ export function HealthyRuntimePopoverChip({
 }
 
 function UnhealthyRuntimesDisclosure({ runtimes, machineName }: { runtimes: CommunityMachineRuntime[]; machineName?: string }) {
+  const { t } = useLocale()
   const [expanded, setExpanded] = useState(false)
   return (
     <>
@@ -280,7 +288,7 @@ function UnhealthyRuntimesDisclosure({ runtimes, machineName }: { runtimes: Comm
         onClick={() => setExpanded((open) => !open)}
         className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground/80 transition duration-150 hover:bg-muted/70 hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
       >
-        {expanded ? "Hide unavailable" : `+${runtimes.length} unavailable`}
+        {expanded ? t("Hide unavailable") : t("+{count} unavailable", { count: runtimes.length })}
       </button>
     </>
   )
@@ -318,13 +326,13 @@ export function MachineRuntimes({
           <span className="flex min-w-0 flex-1 items-start gap-2">
             <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warning" />
             <span className="leading-relaxed text-muted-foreground">
-              No AI agents found on this computer — install Claude Code, Codex, or Gemini, then restart Alook.
+              <Localized message="No AI agents found on this computer — install Claude Code, Codex, or Gemini, then restart Alook." />
             </span>
           </span>
           {onRefresh ? (
             <Button type="button" variant="outline" size="sm" disabled={refreshing} className="min-h-11 shrink-0 gap-1.5 sm:min-h-7" onClick={onRefresh}>
               <RefreshCw aria-hidden="true" className={cn("size-3", refreshing && "animate-spin motion-reduce:animate-none")} />
-              {refreshing ? "Restarting…" : "Restart Alook"}
+              <Localized message={refreshing ? "Restarting…" : "Restart Alook"} />
             </Button>
           ) : null}
         </div>
@@ -389,6 +397,7 @@ function UnhealthyRuntimePopoverChip({
   machineName?: string
   stickerStyle: CSSProperties
 }) {
+  const { t } = useLocale()
   const [copied, setCopied] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const label = runtimeLabel(runtime.id)
@@ -398,9 +407,9 @@ function UnhealthyRuntimePopoverChip({
     try {
       await copyTextToClipboard(fixPrompt)
       setCopied(true)
-      toast.success("Fix prompt copied")
+      toast.success(t("Fix prompt copied"))
     } catch {
-      toast.error("Copy failed")
+      toast.error(t("Copy failed"))
     }
   }
 
@@ -414,7 +423,7 @@ function UnhealthyRuntimePopoverChip({
             style={stickerStyle}
             data-machine-runtime
             render={<button type="button" />}
-            aria-label={`${label} unavailable — view fix instructions`}
+            aria-label={t("{name} unavailable — view fix instructions", { name: label })}
             className={cn(
               chipBase,
               "cursor-pointer text-warning opacity-80 transition-opacity hover:opacity-100",
@@ -429,10 +438,10 @@ function UnhealthyRuntimePopoverChip({
       <PopoverContent side="bottom" align="start" collisionPadding={16} className="w-[min(20rem,320px,calc(var(--app-safe-width)-2rem))] p-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <PopoverTitle className="text-sm font-medium text-foreground">{label} isn&apos;t ready</PopoverTitle>
+            <PopoverTitle className="text-sm font-medium text-foreground">{label} {t("isn't ready")}</PopoverTitle>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Make sure {label} is installed and signed in on {machineName || "this machine"}, then restart{" "}
-              {machineName ? "Alook there." : "Alook."}
+              {t("Make sure")} {label} {t("is installed and signed in on")} {machineName || t("this machine")}{t(", then restart")}{" "}
+              {machineName ? t("Alook there.") : t("Alook.")}
             </p>
           </div>
           {runtime.lastError ? (
@@ -446,7 +455,7 @@ function UnhealthyRuntimePopoverChip({
                 className="-ml-2 w-fit gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none", detailsOpen ? "rotate-0" : "-rotate-90")} />
-                Technical details
+                {t("Technical details")}
               </Button>
               {detailsOpen ? (
                 <code className="block rounded-md bg-muted/50 p-2 font-mono text-xs leading-relaxed wrap-anywhere text-destructive">
@@ -457,7 +466,7 @@ function UnhealthyRuntimePopoverChip({
           ) : null}
           <Button type="button" variant="outline" className="w-full gap-1.5" onClick={() => void copyFixPrompt()}>
             {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-            <span>{copied ? "Copied fix prompt" : "Copy fix prompt for your AI agent"}</span>
+            <span>{copied ? t("Copied fix prompt") : t("Copy fix prompt for your AI agent")}</span>
           </Button>
         </div>
       </PopoverContent>

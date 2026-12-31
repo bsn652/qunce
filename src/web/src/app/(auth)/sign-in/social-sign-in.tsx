@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { captureProductAnalytics, markAuthSignInStart } from "@/lib/product-analytics"
 import type { AuthEntrySource } from "@/lib/product-analytics-contract"
@@ -64,6 +66,7 @@ export function SocialSignIn({
   getEntrySource?: () => AuthEntrySource
   onStart?: () => void
 }) {
+  const { t, label } = useLocale()
   const controller = useRef<ReturnType<typeof createNativeOauthController> | null>(null)
   const [localNative, setLocalNative] = useAtom(useCreateAtom<NativeOauthView | null>(null))
   const browserState = useCreateAtom<{ provider: NativeOauthProvider | null; failed: boolean }>({ provider: null, failed: false })
@@ -158,11 +161,11 @@ export function SocialSignIn({
     : native?.message
     ? messages[native.message]
     : native?.phase === "preparing"
-    ? "Opening sign-in in your browser…"
+    ? t("Opening sign-in in your browser…")
     : native?.phase === "exchanging" || native?.phase === "checking_status"
-    ? "Confirming sign-in…"
+    ? t("Confirming sign-in…")
     : native?.phase === "waiting"
-    ? "Finish signing in in your browser."
+    ? t("Finish signing in in your browser.")
     : undefined
 
   const providers: {
@@ -175,7 +178,7 @@ export function SocialSignIn({
       ? [
           {
             id: "github" as const,
-            label: "Continue with GitHub",
+            label: t("Continue with GitHub"),
             disabled: busy || unsupported,
             icon: <SiGithub className="size-4" aria-hidden />,
           },
@@ -185,7 +188,7 @@ export function SocialSignIn({
       ? [
           {
             id: "google" as const,
-            label: "Continue with Google",
+            label: t("Continue with Google"),
             disabled: busy || unsupported,
             icon: <SiGoogle className="size-4" aria-hidden />,
           },
@@ -195,7 +198,7 @@ export function SocialSignIn({
       ? [
           {
             id: "apple" as const,
-            label: "Continue with Apple",
+            label: t("Continue with Apple"),
             disabled: busy || unsupported || appleUpdateRequired,
             icon: <SiApple className="size-4" aria-hidden />,
           },
@@ -244,7 +247,7 @@ export function SocialSignIn({
                     "peer-disabled:opacity-50",
                   ].join(" ")}
                 >
-                  Last used
+                  {t("Last used")}
                 </span>
               ) : null}
             </div>
@@ -257,7 +260,7 @@ export function SocialSignIn({
           className="text-center text-sm text-muted-foreground"
           data-testid="native-oauth-status"
         >
-          {text}
+          {text && label(text)}
         </p>
       )}
       {!unsupported
@@ -276,7 +279,7 @@ export function SocialSignIn({
                   else void controller.current?.cancel()
                 }}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
             )}
             <Button
@@ -287,7 +290,7 @@ export function SocialSignIn({
               data-testid="native-oauth-retry"
               onClick={() => start(native.attempt?.provider ?? lastProvider)}
             >
-              Try again
+              {t("Try again")}
             </Button>
           </div>
         )}

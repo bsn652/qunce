@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useState } from "react"
 import { overlayLoad } from "@/lib/overlay-load"
@@ -157,6 +159,7 @@ export function WebDesktopDownloadDialog({
   environment: DownloadEnvironment
   installers: readonly DownloadInstaller[]
 }) {
+  const { t } = useLocale()
   const action = resolveWebDesktopDownloadAction(environment, installers)
   const primaryDelivery: DesktopDownloadDelivery = action.href.startsWith("/download") ? "download_page" : "direct_installer"
 
@@ -191,9 +194,9 @@ export function WebDesktopDownloadDialog({
           </div>
 
           <DialogHeader className="items-center gap-2 text-center">
-            <DialogTitle>Want a smoother start?</DialogTitle>
+            <DialogTitle>{t("Want a smoother start?")}</DialogTitle>
             <DialogDescription className="max-w-[34ch] text-balance leading-relaxed">
-              Download the desktop app for guided step-by-step setup on your computer.
+              {t("Download the desktop app for guided step-by-step setup on your computer.")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -242,7 +245,7 @@ export function WebDesktopDownloadDialog({
             data-testid={tid.webDesktopDownloadContinue}
             onClick={onDismiss}
           >
-            Continue in browser
+            {t("Continue in browser")}
           </Button>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
             {onUseTerminal ? (
@@ -253,7 +256,7 @@ export function WebDesktopDownloadDialog({
                 className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Terminal className="size-3.5" aria-hidden="true" />
-                I know how to use the terminal
+                {t("I know how to use the terminal")}
               </button>
             ) : null}
             {action.showAllPlatforms ? (
@@ -269,7 +272,7 @@ export function WebDesktopDownloadDialog({
                 }}
                 className="inline-flex items-center gap-1 rounded-sm px-2 py-1 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                All platforms
+                {t("All platforms")}
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
             ) : null}
@@ -291,6 +294,7 @@ export function WebMobileWelcomeDialog({
   onJustChat: () => void
   onOpenChangeComplete?: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   return (
     <Dialog
       open={open}
@@ -317,9 +321,9 @@ export function WebMobileWelcomeDialog({
           </div>
 
           <DialogHeader className="items-center gap-1.5 text-center">
-            <DialogTitle>Welcome to Alook</DialogTitle>
+            <DialogTitle>{t("Welcome to Alook")}</DialogTitle>
             <DialogDescription className="max-w-[30ch] text-balance leading-relaxed">
-              How do you want to start?
+              {t("How do you want to start?")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -339,10 +343,10 @@ export function WebMobileWelcomeDialog({
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium leading-snug text-foreground">
-                I want to have bots
+                {t("I want to have bots")}
               </span>
               <span className="truncate text-xs leading-snug text-muted-foreground">
-                Connect a computer to run agents
+                {t("Connect a computer to run agents")}
               </span>
             </span>
             <ChevronRight
@@ -365,10 +369,10 @@ export function WebMobileWelcomeDialog({
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium leading-snug text-foreground">
-                I just want to chat
+                {t("I just want to chat")}
               </span>
               <span className="truncate text-xs leading-snug text-muted-foreground">
-                Explore channels and DMs first
+                {t("Explore channels and DMs first")}
               </span>
             </span>
             <ChevronRight

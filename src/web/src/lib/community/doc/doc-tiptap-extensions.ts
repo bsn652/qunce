@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { Extension, Node, mergeAttributes } from "@tiptap/react"
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
@@ -30,7 +32,7 @@ export const DocCallout = Node.create({
 
   renderHTML({ HTMLAttributes }) {
     const variant = HTMLAttributes["data-doc-callout"]
-    const label = variant === "tip" ? "Tip" : variant === "warning" ? "Warning" : "Note"
+    const label = variant === "tip" ? currentText("Tip") : variant === "warning" ? currentText("Warning") : "Note"
     return [
       "aside",
       mergeAttributes(HTMLAttributes),
@@ -228,7 +230,7 @@ export const DocPlaceholder = Extension.create<{ placeholder: string }>({
   name: "docPlaceholder",
 
   addOptions() {
-    return { placeholder: "Write Markdown or type / for blocks…" }
+    return { placeholder: currentText("Write Markdown or type / for blocks…") }
   },
 
   addProseMirrorPlugins() {

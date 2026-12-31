@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   useRef,
@@ -50,6 +52,7 @@ function ActiveSessionsLiveList({
   onOpenBot,
   onOpenSidechat,
 }: Pick<ActiveSessionsPopoverBodyProps, "snapshot" | "onClose" | "onOpenBot" | "onOpenSidechat">) {
+  const { t } = useLocale()
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
   const toggle = (key: string) => setCollapsed((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next })
   const openBot = (botId: string) => { onOpenBot?.(botId); onClose?.() }
@@ -59,12 +62,12 @@ function ActiveSessionsLiveList({
     <ScrollAreaRoot className="min-h-0 flex-1 overflow-hidden">
       <ScrollAreaViewport
         data-slot="active-sessions-scroll"
-        aria-label="Active sessions"
+        aria-label={t("Active sessions")}
         className="h-full max-h-[min(29rem,calc(100dvh-11rem))] w-full touch-pan-y overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-b-2xl scroll-fade-y scroll-fade-4"
       >
         <ScrollAreaContent className="flex flex-col p-2">
           {hasBots && (
-            <section aria-label="Bots" className="flex flex-col">
+            <section aria-label={t("Bots")} className="flex flex-col">
               <ul className="flex flex-col">
                 {snapshot.botGroups.map((group) => {
                   const hasTasks = group.tasks.length > 0
@@ -85,7 +88,7 @@ function ActiveSessionsLiveList({
                         <button
                           type="button"
                           data-testid={tid.serverRailActiveSessionsBotRow(group.botId)}
-                          aria-label={`Open ${group.name}`}
+                          aria-label={t("Open {name}", { name: group.name })}
                           title={group.modelLabel ?? undefined}
                           onClick={() => openBot(group.botId)}
                           className="absolute inset-0 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -121,7 +124,7 @@ function ActiveSessionsLiveList({
                                 />
                               )}
                             </span>
-                            <span className="sr-only">{group.isWorking ? "Working" : "Idle"}</span>
+                            <span className="sr-only">{group.isWorking ? t("Working") : t("Idle")}</span>
                             {showMetaLine && (
                               <span className="flex min-w-0 items-center gap-1">
                                 <InlineModelIcon provider={group.modelProvider} />
@@ -135,7 +138,7 @@ function ActiveSessionsLiveList({
                                 )}
                                 {hasTasks && (
                                   <span data-slot="active-sessions-bot-task-count" className="shrink-0 tabular-nums">
-                                    {group.tasks.length} {group.tasks.length === 1 ? "task" : "tasks"}
+                                    {group.tasks.length} {group.tasks.length === 1 ? t("task") : t("tasks")}
                                   </span>
                                 )}
                               </span>
@@ -149,7 +152,7 @@ function ActiveSessionsLiveList({
                             size="icon-sm"
                             data-slot="dm-bot-tasks-toggle"
                             data-testid={tid.serverRailActiveSessionsBotTasksToggle(group.botId)}
-                            tooltip={isExpanded ? "Collapse tasks" : "Expand tasks"}
+                            tooltip={isExpanded ? t("Collapse tasks") : t("Expand tasks")}
                             aria-expanded={isExpanded}
                             aria-controls={isExpanded ? folderId : undefined}
                             className="relative z-10 ml-2 shrink-0 rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-6"
@@ -191,6 +194,7 @@ function ActiveSessionsPopoverBodyView({
   onOpenBot,
   onOpenSidechat,
 }: ActiveSessionsPopoverBodyProps) {
+  const { t } = useLocale()
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <header
@@ -201,7 +205,7 @@ function ActiveSessionsPopoverBodyView({
           data-slot="active-sessions-live-heading"
           className="min-w-0 shrink-0 font-brand text-xl leading-none font-bold tracking-tight text-foreground"
         >
-          Live
+          {t("Live")}
         </h3>
         {showClose && onClose && (
           <IconButton
@@ -210,8 +214,8 @@ function ActiveSessionsPopoverBodyView({
             size="icon-sm"
             data-slot="active-sessions-close"
             data-testid={tid.serverRailActiveSessionsClose}
-            aria-label="Close active sessions"
-            tooltip="Close"
+            aria-label={t("Close active sessions")}
+            tooltip={t("Close")}
             className="relative isolate size-7 shrink-0 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-6"
             onClick={onClose}
           >
@@ -230,6 +234,7 @@ function ActiveSessionsPopoverBodyView({
 }
 
 function ActiveSessionsLivePopoverBody(props: ActiveSessionsPopoverBodyProps) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const registry = useOptionalCommunityDbRegistry()
   const createOrGetDm = useCreateOrGetDm()
@@ -244,7 +249,7 @@ function ActiveSessionsLivePopoverBody(props: ActiveSessionsPopoverBodyProps) {
     openingBotRef.current = true
     void createOrGetDm.mutateAsync({ userId: botId })
       .then(({ conversation }) => registry?.runtime.ui.get().uiHandlers.navigatePath?.(dmHref(conversation.id)))
-      .catch((error) => toastApiError(error, "Failed to open bot DM"))
+      .catch((error) => toastApiError(error, t("Failed to open bot DM")))
       .finally(() => { openingBotRef.current = false })
   }
   const openSidechat = (channelId: string) => {

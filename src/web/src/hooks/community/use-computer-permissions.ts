@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useRef } from "react"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import {
@@ -25,6 +27,7 @@ export function useComputerPermissions({
   initialStatus?: ComputerPermissionsStatus
   initialResetDialogOpen?: boolean
 }) {
+  const { t } = useLocale()
   const [status, setStatus] = useAtom(useCreateAtom<ComputerPermissionsStatus | null>(initialStatus ?? null))
   const [loading, setLoading] = useAtom(useCreateAtom(!initialStatus))
   const [refreshing, setRefreshing] = useAtom(useCreateAtom(false))
@@ -106,7 +109,7 @@ export function useComputerPermissions({
       }
     } catch (err) {
       if (!mountedRef.current || requestSeqRef.current !== seq) return
-      setError(err instanceof Error ? err.message : "Could not check macOS permissions right now.")
+      setError(err instanceof Error ? err.message : t("Could not check macOS permissions right now."))
     } finally {
       inFlightRef.current = false
       if (mountedRef.current && requestSeqRef.current === seq) {
@@ -114,7 +117,7 @@ export function useComputerPermissions({
         setRefreshing(false)
       }
     }
-  }, [controller, setError, setLoading, setRefreshing, setShowAxResetHint, setStatus, stopPostOpenPoll])
+  }, [t, controller, setError, setLoading, setRefreshing, setShowAxResetHint, setStatus, stopPostOpenPoll])
 
   const startPostOpenPoll = useCallback(() => {
     stopPostOpenPoll()
@@ -171,14 +174,14 @@ export function useComputerPermissions({
       startPostOpenPoll()
     } catch (err) {
       if (!mountedRef.current || resettingRef.current || openSeqRef.current !== seq) return
-      setError(err instanceof Error ? err.message : "Could not open System Settings.")
+      setError(err instanceof Error ? err.message : t("Could not open System Settings."))
     } finally {
       if (openSeqRef.current === seq) {
         openingRef.current = false
         if (mountedRef.current) setOpeningKey(null)
       }
     }
-  }, [controller, setError, setNotice, setOpeningKey, startPostOpenPoll])
+  }, [t, controller, setError, setNotice, setOpeningKey, startPostOpenPoll])
 
   const confirmReset = useCallback(async () => {
     if (resettingRef.current) return
@@ -202,13 +205,14 @@ export function useComputerPermissions({
       setNotice("Permissions were reset. Open System Settings above to grant them again.")
     } catch (err) {
       if (!mountedRef.current) return
-      setError(err instanceof Error ? err.message : "Could not reset macOS permissions.")
+      setError(err instanceof Error ? err.message : t("Could not reset macOS permissions."))
       setResetOpen(false)
     } finally {
       resettingRef.current = false
       if (mountedRef.current) setResetting(false)
     }
   }, [
+    t,
     controller,
     setError,
     setNotice,

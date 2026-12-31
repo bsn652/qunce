@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useCallback, useRef, useState } from "react"
@@ -36,6 +38,7 @@ export function ImageCropDialog({
   onCancel: () => void
   onCropped: (file: File) => void
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(true)
   const cropped = useRef<File | null>(null)
   const [crop, setCrop] = useAtom(useCreateAtom({ x: 0, y: 0 }))
@@ -53,7 +56,7 @@ export function ImageCropDialog({
     try {
       const blob = await getCroppedIconBlob(imageSrc, cropPixels, ICON_CROP_OUTPUT_SIZE)
       if (!blob) {
-        toast.error("Failed to process image — please try again")
+        toast.error(t("Failed to process image — please try again"))
         return
       }
       cropped.current = buildCroppedIconFile(blob, originalFileName)
@@ -75,7 +78,7 @@ export function ImageCropDialog({
     }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Crop image</DialogTitle>
+          <DialogTitle>{t("Crop image")}</DialogTitle>
         </DialogHeader>
         <div data-base-ui-swipe-ignore="" className="relative h-80 w-full overflow-hidden rounded-md bg-muted">
           <Cropper
@@ -92,7 +95,7 @@ export function ImageCropDialog({
           />
         </div>
         <Slider
-          aria-label="Zoom"
+          aria-label={t("Zoom")}
           min={ICON_CROP_MIN_ZOOM}
           max={ICON_CROP_MAX_ZOOM}
           step={0.01}
@@ -107,9 +110,9 @@ export function ImageCropDialog({
           </SliderControl>
         </Slider>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
           <Button onClick={save} disabled={!cropPixels || saving}>
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("Saving…") : t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>

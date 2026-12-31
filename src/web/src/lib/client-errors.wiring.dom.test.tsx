@@ -1,3 +1,5 @@
+// Modified by Qunce. This scenario exercises the English fallback outside the app layout.
+import { storageKey } from "@/i18n/messages"
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { BUSINESS_SCHEMA_VERSION, COMMUNITY_CONTRACT_HEADER } from "@alook/shared"
@@ -129,9 +131,16 @@ describe("client error telemetry wiring across error boundaries, hot updates, an
     fireEvent.click(screen.getByRole("button", { name: "Try again" }))
     v1.unmount()
 
-    const v2 = render(<GlobalError error={Object.assign(new Error("global crash"), { digest: "NEXT_DIGEST_GLOBAL" })} reset={reset} />)
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
-    v2.unmount()
+    const savedLocale = localStorage.getItem(storageKey)
+    try {
+      localStorage.setItem(storageKey, "en")
+      const v2 = render(<GlobalError error={Object.assign(new Error("global crash"), { digest: "NEXT_DIGEST_GLOBAL" })} reset={reset} />)
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+      v2.unmount()
+    } finally {
+      if (savedLocale === null) localStorage.removeItem(storageKey)
+      else localStorage.setItem(storageKey, savedLocale)
+    }
 
     const v3 = render(<CommunityError error={new Error("community crash")} reset={reset} />)
     v3.unmount()

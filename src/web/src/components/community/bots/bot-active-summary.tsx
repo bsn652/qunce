@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import type { ReactNode } from "react"
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ArrowRight } from "@/components/icons/lucide"
@@ -13,6 +15,7 @@ export const CAPACITY_USAGE_TRIGGER_CLASS = [
 ].join(" ")
 
 export function CapacityUsageTriggerContent({ kind, summary, inUse, isFounder, loadingLabel }: { kind: PlanCapacityKind; summary: PlanCapacityRef | null; inUse: number; isFounder?: boolean; loadingLabel: string }) {
+  const { label, t } = useLocale()
   const owned = summary?.ownedCount ?? 0
   const limit = summary?.limit ?? 0
   const percent = limit > 0 ? Math.min(100, Math.max(0, (owned / limit) * 100)) : 0
@@ -29,9 +32,9 @@ export function CapacityUsageTriggerContent({ kind, summary, inUse, isFounder, l
         <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
           <span className={atCapacity ? "shrink-0 font-medium text-foreground tabular-nums" : "shrink-0 tabular-nums"}>
             {owned}/{limit}
-            <span className="hidden sm:inline">{" "}{limit === 1 && owned === 1 ? singular : `${singular}s`}</span>
+            <span className="hidden sm:inline">{" "}{t(limit === 1 && owned === 1 ? singular : kind === "bot" ? "bots" : "machines")}</span>
           </span>
-          <span className="hidden truncate text-muted-foreground sm:inline">· {planName}</span>
+          <span className="hidden truncate text-muted-foreground sm:inline">· {label(planName ?? "")}</span>
         </span>
       ) : (
         <span className="truncate">{loadingLabel}</span>
@@ -57,10 +60,11 @@ export function CapacityUsagePopoverBody({ heading, planName, inUse, limit, inUs
 }
 
 export function BotActiveSummary({ summary, isFounder = false, onViewPlan }: { summary: BotCapacitySummary | null; isFounder?: boolean; onViewPlan?: () => void }) {
+  const { t, label } = useLocale()
   const active = summary?.activeCount ?? 0
   const total = summary?.ownedCount ?? 0
   const limit = summary?.limit ?? 0
-  const planName = isFounder ? "Founder" : summary?.plan.displayName
+  const planName = isFounder ? t("Founder") : label(summary?.plan.displayName ?? "")
   return (
     <Popover>
       <PopoverTrigger
@@ -71,22 +75,22 @@ export function BotActiveSummary({ summary, isFounder = false, onViewPlan }: { s
             type="button"
             data-testid={tid.myBotsPlanSummary}
             disabled={!summary}
-            aria-label={summary ? `Active Bots: ${active} of ${summary.limit} allowed, ${total} owned, ${planName} plan` : "Active Bots loading"}
+            aria-label={summary ? t("Active Bots: {active} of {limit} allowed, {total} owned, {plan} plan", { active, limit, total, plan: planName }) : t("Active Bots loading")}
             className={CAPACITY_USAGE_TRIGGER_CLASS}
           >
-            <CapacityUsageTriggerContent kind="bot" summary={summary} inUse={active} isFounder={isFounder} loadingLabel="Active Bots" />
+            <CapacityUsageTriggerContent kind="bot" summary={summary} inUse={active} isFounder={isFounder} loadingLabel={t("Active Bots")} />
           </button>
         }
       />
       <PopoverContent className="w-64 overflow-hidden p-0" side="bottom" align="start">
         <CapacityUsagePopoverBody
-          heading="Active bots"
+          heading={t("Active bots")}
           planName={planName}
           inUse={active}
           limit={limit}
-          inUseAriaLabel={`${active} of ${limit} active bot slots used`}
-          ownedLabel={`${total} bots owned`}
-          footer={onViewPlan && <PopoverClose onClick={onViewPlan} render={<Button variant="ghost" size="sm" className="-mx-2 min-h-11 justify-between sm:min-h-8" />}>View plan<ArrowRight className="size-3.5" /></PopoverClose>}
+          inUseAriaLabel={t("{active} of {limit} active bot slots used", { active, limit })}
+          ownedLabel={t("{total} bots owned", { total })}
+          footer={onViewPlan && <PopoverClose onClick={onViewPlan} render={<Button variant="ghost" size="sm" className="-mx-2 min-h-11 justify-between sm:min-h-8" />}>{t("View plan")}<ArrowRight className="size-3.5" /></PopoverClose>}
         />
       </PopoverContent>
     </Popover>

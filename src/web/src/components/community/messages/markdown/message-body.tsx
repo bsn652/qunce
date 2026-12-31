@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { createPreloadableResource } from "@/lib/preloadable-lazy"
 import { Fragment, memo } from "react"
@@ -68,6 +70,7 @@ function PlainTextMessageBody({ text, className }: { text: string; className?: s
 }
 
 function RichMessageBody(props: MessageBodyProps) {
+  const { t } = useLocale()
   const preview = useCommunityPreviewNavigation()
   const needsFull = !preview && needsFullMessageBodyPlugins(props.text)
   const { value: plugins, phase, retry } = fullPlugins.useResource(needsFull)
@@ -78,11 +81,11 @@ function RichMessageBody(props: MessageBodyProps) {
       plugins={needsFull ? plugins ?? previewPlugins : previewPlugins}
       pendingPlugins={needsFull && !plugins && !failed}
     />
-    {needsFull && !plugins && phase === "slow" && <span role="status" className="text-xs text-muted-foreground">Still loading formatting…</span>}
+    {needsFull && !plugins && phase === "slow" && <span role="status" className="text-xs text-muted-foreground">{t("Still loading formatting…")}</span>}
     {needsFull && failed && (
       <div role="alert" className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
-        Some formatting couldn’t load.
-        <Button type="button" variant="link" size="sm" className="h-auto px-0 text-xs" aria-label="Retry formatting" onClick={retry}>Try again</Button>
+        {t("Some formatting couldn’t load.")}
+        <Button type="button" variant="link" size="sm" className="h-auto px-0 text-xs" aria-label={t("Retry formatting")} onClick={retry}>{t("Try again")}</Button>
       </div>
     )}
   </>

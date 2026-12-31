@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual chat controls.
+import { english, type Translator } from "@/i18n/locale"
 import { overlayLoad } from "@/lib/overlay-load"
 import type { ReactNode, RefObject } from "react"
 import { createPortal } from "react-dom"
@@ -44,6 +46,7 @@ export function renderMessageListView(
   suppressSkeleton = false,
   streamRowRef?: RefObject<HTMLDivElement | null>,
   timelineSlot?: ReactNode,
+  t: Translator = english.t,
 ) {
   const showError = props.messages.length === 0 && !!props.initialLoadError
   const showSkeleton = controller.initialPosition.showSkeleton && !showError
@@ -134,13 +137,13 @@ export function renderMessageListView(
           alert
           open
           onOpenChange={(open) => { if (!open) controller.closeDeleteDialog() }}
-          title={controller.deletingMessageHasThread ? "Delete message and thread?" : "Delete message?"}
+          title={controller.deletingMessageHasThread ? t("Delete message and thread?") : t("Delete message?")}
           description={controller.deletingMessageHasThread
-            ? "This will permanently delete this message and its entire side thread, including all replies inside it. This action cannot be undone."
-            : "This permanently deletes the message for everyone in this conversation."}
+            ? t("This will permanently delete this message and its entire side thread, including all replies inside it. This action cannot be undone.")
+            : t("This permanently deletes the message for everyone in this conversation.")}
           error={controller.deletingError}
-          confirmLabel={controller.deletingMessageHasThread ? "Delete message & thread" : "Delete message"}
-          loadingLabel="Deleting…"
+          confirmLabel={controller.deletingMessageHasThread ? t("Delete message & thread") : t("Delete message")}
+          loadingLabel={t("Deleting…")}
           loading={controller.deletingPending}
           onConfirm={controller.confirmDeleteMessage}
         />
@@ -199,7 +202,7 @@ export function renderMessageListView(
                         <div className="mt-auto flex flex-col">
                           {!props.historyStartKnown && props.isFetchingOlder ? (
                             <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-                              <span role="status">Loading older messages…</span>
+                              <span role="status">{t("Loading older messages…")}</span>
                             </div>
                           ) : props.historyStartKnown ? <div className="mb-6">{renderMessageListHero(props)}</div> : null}
                         </div>

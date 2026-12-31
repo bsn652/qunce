@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: Desktop Release
 
 on:
@@ -12,6 +13,7 @@ concurrency:
 
 jobs:
   build-unix:
+    if: github.repository == 'alookai/alook'
     permissions:
       contents: read
     strategy:
@@ -311,6 +313,7 @@ jobs:
           rm -rf "${ALOOK_MACOS_HELPER_DIR:-}" "${ALOOK_MACOS_ICONS_DIR:-}"
 
   build-windows:
+    if: github.repository == 'alookai/alook'
     runs-on: windows-latest
     timeout-minutes: 45
     environment: windows-signing
@@ -454,6 +457,7 @@ jobs:
           }
 
   verify-upgrade-gate:
+    if: github.repository == 'alookai/alook'
     name: Verify release upgrade gate
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -474,6 +478,7 @@ jobs:
         run: node scripts/ci/runners/verify-release-upgrade-gate.mjs
 
   publish:
+    if: github.repository == 'alookai/alook'
     needs: [verify-upgrade-gate, build-unix, build-windows]
     runs-on: ubuntu-latest
     permissions:
@@ -631,6 +636,7 @@ jobs:
           node scripts/ci/release/release-retry.mjs -- gh release edit "$TAG" --notes-file "$notes"
 
   sync-release-manifest:
+    if: github.repository == 'alookai/alook'
     needs: publish
     permissions:
       contents: read

@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react"
 import { useKeyboardTransitionAttr, useNativeKeyboard, useNativeKeyboardOpen } from "@/hooks/use-native-keyboard"
 import { tid } from "@/lib/community/testids"
@@ -44,6 +46,7 @@ export function UserBarExtensionSlot({
   presentation = "slot",
   userBarHeightCss = COMMUNITY_USER_BAR_HEIGHT_CSS,
 }: Props) {
+  const { t } = useLocale()
   const generatedId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const keyboard = useNativeKeyboard()
@@ -134,7 +137,7 @@ export function UserBarExtensionSlot({
     onInitialFocus?.()
   }, [active, interactive, presentation, focusOnOpen, onInitialFocus])
 
-  const title = active === "inbox" ? "Inbox" : "Your profile"
+  const title = active === "inbox" ? "Inbox" : t("Your profile")
 
   return (
     <div

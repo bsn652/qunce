@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import type { ReactNode } from "react"
 import { ChevronLeft } from "@/components/icons/lucide";
 import { IconButton } from "@/components/ui/icon-button"
@@ -9,11 +11,12 @@ import { tid } from "@/lib/community/testids"
 export type MessageHeaderTitleState = "ready" | "pending" | "unavailable"
 
 export function MessageHeaderTitlePlaceholder({ state }: { state: Exclude<MessageHeaderTitleState, "ready"> }) {
+  const { t } = useLocale()
   return <Skeleton
     data-testid={tid.messageHeaderTitleLoading}
     data-title-state={state}
     role="img"
-    aria-label={state === "pending" ? "Loading title" : "Title unavailable"}
+    aria-label={state === "pending" ? t("Loading title") : t("Title unavailable")}
     className={`h-4 w-32 rounded ${state === "unavailable" ? "animate-none" : ""}`}
   />
 }

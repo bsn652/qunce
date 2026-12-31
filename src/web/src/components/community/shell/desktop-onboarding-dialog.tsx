@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useId, useState } from "react"
 import { isDesktop, isTauri } from "@alook/shared"
@@ -94,6 +96,7 @@ export function DesktopOnboardingDialog({
   onSkip?: () => void
   onOpenChangeComplete?: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const id = useId()
   const isConnecting = state.kind === "connecting"
   const isNoAgents = state.kind === "no-agents"
@@ -144,10 +147,10 @@ export function DesktopOnboardingDialog({
         outcome: "ok",
       })
       setCopiedAgentId(agentId)
-      toast.success("Install command copied")
+      toast.success(t("Install command copied"))
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        toast.error("Copy failed")
+        toast.error(t("Copy failed"))
       }
     }
   }
@@ -199,17 +202,17 @@ export function DesktopOnboardingDialog({
               )}
             >
               <div className="flex h-24 w-32 items-center justify-center">
-                <AlookLoading size={128} label="Setting up" />
+                <AlookLoading size={128} label={t("Setting up")} />
               </div>
               <DialogTitle>
                 <span className="block font-brand text-3xl leading-tight font-bold tracking-tight text-primary">
-                  Setting up…
+                  {t("Setting up…")}
                 </span>
               </DialogTitle>
-              <DialogDescription className="sr-only">Setting up Alook</DialogDescription>
+              <DialogDescription className="sr-only">{t("Setting up Alook")}</DialogDescription>
               <div
                 role="progressbar"
-                aria-label="Setup progress"
+                aria-label={t("Setup progress")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={connectProgressPercent}
@@ -257,7 +260,7 @@ export function DesktopOnboardingDialog({
                   data-testid={isSkipReady ? tid.desktopOnboardingSkip : undefined}
                   onClick={isSkipReady ? onSkip : undefined}
                 >
-                  Skip for now
+                  {t("Skip for now")}
                 </Button>
               </span>
             </div>
@@ -266,10 +269,10 @@ export function DesktopOnboardingDialog({
           <>
             <DialogHeader className="gap-1.5 text-left">
               <DialogTitle className="text-xl leading-snug font-semibold tracking-tight">
-                Pick an agent
+                {t("Pick an agent")}
               </DialogTitle>
               <DialogDescription className="leading-relaxed">
-                Choose one to get started.
+                {t("Choose one to get started.")}
               </DialogDescription>
             </DialogHeader>
 
@@ -283,7 +286,7 @@ export function DesktopOnboardingDialog({
                     if (agent) onPickAgent?.(agent)
                   }}
                   disabled={isStarting}
-                  aria-label="Pick an agent"
+                  aria-label={t("Pick an agent")}
                 >
                   <div
                     className={cn(
@@ -363,7 +366,7 @@ export function DesktopOnboardingDialog({
                     >
                       <ProviderLogo provider={selectedInstallGuide.id} className="size-5" />
                     </span>
-                    <span className="truncate">{`Install ${selectedInstallGuide.name}`}</span>
+                    <span className="truncate">{t("Install {name}", { name: selectedInstallGuide.name })}</span>
                   </DialogTitle>
                   <a
                     href={selectedInstallGuide.docsUrl}
@@ -379,12 +382,12 @@ export function DesktopOnboardingDialog({
                     }}
                     className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span>Docs</span>
+                    <span>{t("Docs")}</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
                   </a>
                 </div>
                 <DialogDescription className="leading-relaxed">
-                  Paste and run this in Terminal, finish signing in there, then click Refresh.
+                  {t("Paste and run this in Terminal, finish signing in there, then click Refresh.")}
                 </DialogDescription>
               </DialogHeader>
 
@@ -398,8 +401,8 @@ export function DesktopOnboardingDialog({
                     variant="ghost"
                     size="icon-xs"
                     data-testid={tid.desktopOnboardingInstallCopy(selectedInstallGuide.id)}
-                    aria-label={selectedInstallCopied ? "Copied" : "Copy command"}
-                    tooltip={selectedInstallCopied ? "Copied" : "Copy command"}
+                    aria-label={selectedInstallCopied ? t("Copied") : t("Copy command")}
+                    tooltip={selectedInstallCopied ? t("Copied") : t("Copy command")}
                     onClick={() => {
                       void handleCopyInstallCommand(selectedInstallGuide.id, selectedInstallCommand)
                     }}
@@ -414,7 +417,7 @@ export function DesktopOnboardingDialog({
                 </div>
                 {selectedInstallCopied ? (
                   <p role="status" className="text-xs font-medium text-primary">
-                    Copied to clipboard
+                    {t("Copied to clipboard")}
                   </p>
                 ) : null}
 
@@ -445,7 +448,7 @@ export function DesktopOnboardingDialog({
                         troubleshootOpen ? "rotate-0" : "-rotate-90",
                       )}
                     />
-                    <span>Already installed?</span>
+                    <span>{t("Already installed?")}</span>
                   </Button>
                   {troubleshootOpen ? (
                     <ul
@@ -455,13 +458,13 @@ export function DesktopOnboardingDialog({
                       )}
                     >
                       <li>
-                        Open a new Terminal window and check that the agent command runs there.
+                        {t("Open a new Terminal window and check that the agent command runs there.")}
                       </li>
                       <li>
-                        Sign in to the agent once in Terminal before chatting.
+                        {t("Sign in to the agent once in Terminal before chatting.")}
                       </li>
                       <li>
-                        If you installed it while Alook was already open, quit and reopen Alook, then click Refresh.
+                        {t("If you installed it while Alook was already open, quit and reopen Alook, then click Refresh.")}
                       </li>
                     </ul>
                   ) : null}
@@ -491,7 +494,7 @@ export function DesktopOnboardingDialog({
                       state.refreshing && "animate-spin motion-reduce:animate-none",
                     )}
                   />
-                  <span>{state.refreshing ? "Refreshing…" : "Refresh"}</span>
+                  <span>{state.refreshing ? t("Refreshing…") : t("Refresh")}</span>
                 </Button>
                 <Button
                   type="button"
@@ -502,7 +505,7 @@ export function DesktopOnboardingDialog({
                   onClick={handleBackToInstallList}
                 >
                   <ArrowLeft aria-hidden="true" className="size-3.5" />
-                  <span>Back</span>
+                  <span>{t("Back")}</span>
                 </Button>
               </div>
             </>
@@ -510,10 +513,10 @@ export function DesktopOnboardingDialog({
             <>
               <DialogHeader className="gap-1.5 text-left">
                 <DialogTitle className="text-xl leading-snug font-semibold tracking-tight">
-                  Pick an agent
+                  {t("Pick an agent")}
                 </DialogTitle>
                 <DialogDescription className="leading-relaxed">
-                  Choose one to install.
+                  {t("Choose one to install.")}
                 </DialogDescription>
               </DialogHeader>
 
@@ -533,7 +536,7 @@ export function DesktopOnboardingDialog({
                       outcome: "ok",
                     })
                   }}
-                  aria-label="Pick an agent"
+                  aria-label={t("Pick an agent")}
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {DESKTOP_AGENT_INSTALL_GUIDES.map((guide) => {
@@ -580,7 +583,7 @@ export function DesktopOnboardingDialog({
                   data-testid={tid.desktopOnboardingSkip}
                   onClick={onSkip}
                 >
-                  Skip for now
+                  {t("Skip for now")}
                 </Button>
               </div>
             </>
@@ -590,7 +593,7 @@ export function DesktopOnboardingDialog({
             <div className="flex flex-col items-center gap-4">
               <DesktopOnboardingEmblem />
               <DialogHeader className="items-center gap-1.5 text-center">
-                <DialogTitle>Couldn&apos;t finish setup</DialogTitle>
+                <DialogTitle>{t("Couldn't finish setup")}</DialogTitle>
                 <DialogDescription className="max-w-[34ch] text-balance leading-relaxed">
                   {state.message}
                 </DialogDescription>
@@ -613,7 +616,7 @@ export function DesktopOnboardingDialog({
                     state.retrying && "animate-spin motion-reduce:animate-none",
                   )}
                 />
-                {state.retrying ? "Setting up…" : "Try again"}
+                {state.retrying ? t("Setting up…") : t("Try again")}
               </Button>
               <Button
                 type="button"
@@ -623,7 +626,7 @@ export function DesktopOnboardingDialog({
                 data-testid={tid.desktopOnboardingSkip}
                 onClick={onSkip}
               >
-                Skip for now
+                {t("Skip for now")}
               </Button>
             </div>
           </>

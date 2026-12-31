@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText, documentLocale } from "@/i18n/messages"
 import {
   formatEstimatedUsd,
   type DailyUsageBreakdownEntry,
@@ -160,6 +162,12 @@ export function formatEstimatedDayCost(
 
 export function formatModelRateLine(pricing: ModelPricing): string {
   const fmt = (rate: number) => `$${Number(rate.toFixed(4))}`
+  if (documentLocale() === "zh-CN") {
+    const rates = ["输入 " + fmt(pricing.inputPerM), "输出 " + fmt(pricing.outputPerM)]
+    if (pricing.cacheReadPerM > 0 || pricing.cacheWritePerM > 0) rates.push("缓存读取 " + fmt(pricing.cacheReadPerM))
+    if (pricing.cacheWritePerM > 0) rates.push("缓存写入 " + fmt(pricing.cacheWritePerM))
+    return rates.join(" · ") + " / 每百万词元"
+  }
   const parts = [`${fmt(pricing.inputPerM)} in`, `${fmt(pricing.outputPerM)} out`]
   if (pricing.cacheReadPerM > 0 || pricing.cacheWritePerM > 0) {
     parts.push(`${fmt(pricing.cacheReadPerM)} reused`)
@@ -169,11 +177,13 @@ export function formatModelRateLine(pricing: ModelPricing): string {
 }
 
 const EXACT_FMT = new Intl.NumberFormat(undefined)
-const DAY_FMT = new Intl.DateTimeFormat(undefined, {
+const usageDay = (locale: string) => new Intl.DateTimeFormat(locale, {
   month: "short",
   day: "numeric",
   timeZone: "UTC",
 })
+
+const days = { "zh-CN": usageDay("zh-CN"), en: usageDay("en-US") }
 
 export function formatExactTokens(value: number): string {
   return EXACT_FMT.format(value)
@@ -181,7 +191,10 @@ export function formatExactTokens(value: number): string {
 
 export function formatCompactTokens(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return "0"
-  const units = [
+  const units = documentLocale() === "zh-CN" ? [
+    { threshold: 100_000_000, suffix: "亿" },
+    { threshold: 10_000, suffix: "万" },
+  ] : [
     { threshold: 1_000_000_000, suffix: "B" },
     { threshold: 1_000_000, suffix: "M" },
     { threshold: 1_000, suffix: "K" },
@@ -199,10 +212,16 @@ export function formatCompactTokens(value: number): string {
 }
 
 export function formatActiveDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return "0m"
+  if (!Number.isFinite(ms) || ms <= 0) return documentLocale() === "zh-CN" ? "0分钟" : "0m"
   const totalSeconds = Math.round(ms / 1000)
-  if (totalSeconds < 60) return `${Math.max(1, totalSeconds)}s`
+  if (totalSeconds < 60) return Math.max(1, totalSeconds) + (documentLocale() === "zh-CN" ? "秒" : "s")
   const totalMinutes = Math.round(totalSeconds / 60)
+  if (documentLocale() === "zh-CN") {
+    if (totalMinutes < 60) return totalMinutes + "分钟"
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+    return EXACT_FMT.format(hours) + "小时" + (minutes && hours < 100 ? minutes + "分钟" : "")
+  }
   if (totalMinutes < 60) return `${totalMinutes}m`
   const hours = Math.floor(totalMinutes / 60)
   const mins = totalMinutes % 60
@@ -211,17 +230,17 @@ export function formatActiveDuration(ms: number): string {
 }
 
 export function formatMetricValue(metric: DailyUsageMetric, mode: "compact" | "exact" = "exact"): string {
-  if (metric === null) return "No data"
+  if (metric === null) return currentText("No data")
   return mode === "compact" ? formatCompactTokens(metric) : formatExactTokens(metric)
 }
 
 export function formatUsageDayLabel(day: string): string {
   const parsed = new Date(`${day}T00:00:00.000Z`)
-  return Number.isNaN(parsed.getTime()) ? day : DAY_FMT.format(parsed)
+  return Number.isNaN(parsed.getTime()) ? day : days[documentLocale()].format(parsed)
 }
 
 export function formatBreakdownModelLabel(model: string | null): string {
-  return model ?? "Default model"
+  return model ?? currentText("Default model")
 }
 
 export function hasAnyActiveTime(usage: BotTokenUsage | undefined): boolean {

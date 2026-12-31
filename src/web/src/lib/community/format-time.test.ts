@@ -35,6 +35,20 @@ describe("formatExpiryTime", () => {
   })
 })
 
+describe("群策的时间和邀请提示", () => {
+  it("同一次调用可以独立指定界面语言", () => {
+    const now = Date.UTC(2026, 11, 29)
+    const next = new Date(now + 2 * 3600_000).toISOString()
+    expect(formatInviteExpiry(next, now, "zh-CN")).toBe("2 小时后到期")
+    expect(formatInviteExpiry(next, now, "en")).toBe("expires in\u00A02h")
+    expect(formatInviteExpiry(next, now + 86400_000, "zh-CN")).toBe("已过期")
+    expect(formatInviteExpiry(null, now, "zh-CN")).toBe("永不过期")
+    expect(formatRelativeTime(new Date(Date.now() - 65 * 60_000).toISOString(), "zh-CN")).toBe("1 小时前")
+    expect(formatAwakeDuration(new Date(Date.now() - 4 * 60_000).toISOString(), "zh-CN")).toBe("已运行 4 分钟")
+    expect(formatRelativeTime(new Date(now - 365 * 86400_000).toISOString(), "zh-CN")).not.toMatch(/[a-z]/i)
+  })
+})
+
 describe("formatRelativeTime", () => {
   it("handles invalid, recent, and elapsed timestamps with non-breaking spaces", () => {
     expect(formatRelativeTime("invalid-date")).toBe("invalid-date")

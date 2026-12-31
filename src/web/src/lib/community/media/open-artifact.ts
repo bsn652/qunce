@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { z } from "zod"
 import type { AlookDocPageKind, AlookPageEmbed, CommunityWsEvent } from "@alook/shared"
 import { webSdk } from "@/lib/alook-sdk"
@@ -217,31 +219,31 @@ export function classifyPageViewerError(error: unknown): {
   if (status === 401) {
     return {
       kind: "unauthenticated",
-      title: "Sign in required",
-      description: "Sign in to your Alook account to open this page.",
+      title: currentText("Sign in required"),
+      description: currentText("Sign in to your Alook account to open this page."),
       retryable: false,
     }
   }
   if (status === 403 || status === 404 || status === 410) {
     return {
       kind: "revoked",
-      title: "Access unavailable",
-      description: "This page was deleted or you no longer have access to its conversation.",
+      title: currentText("Access unavailable"),
+      description: currentText("This page was deleted or you no longer have access to its conversation."),
       retryable: false,
     }
   }
   if (status === 503) {
     return {
       kind: "unavailable",
-      title: "Page temporarily unavailable",
-      description: "We couldn’t load this page right now. Try again in a moment.",
+      title: currentText("Page temporarily unavailable"),
+      description: currentText("We couldn’t load this page right now. Try again in a moment."),
       retryable: true,
     }
   }
   return {
     kind: "error",
-    title: "Could not open page",
-    description: "Something went wrong while opening this page. Try again in a moment.",
+    title: currentText("Could not open page"),
+    description: currentText("Something went wrong while opening this page. Try again in a moment."),
     retryable: true,
   }
 }
@@ -342,7 +344,7 @@ export function describePageType(type?: string): {
     return { kind: "slides", label: "Slides" }
   }
   if (type === "dashboard") {
-    return { kind: "dashboard", label: "Dashboard" }
+    return { kind: "dashboard", label: currentText("Dashboard") }
   }
   return { kind: "page", label: "Page" }
 }

@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { isBuiltinMemeUrl } from "@alook/shared"
 import { isAbortError } from "@/lib/errors"
 import { sendNonce, tempMessageId, toAttachmentVm, type SendMessageArgs } from "@/lib/community/messages/message-send-input"
@@ -132,7 +134,7 @@ export async function prepareMessageIntent<Target extends UploadFileArgs["target
             height: upload.height,
             ...(upload.displayMode != null ? { displayMode: upload.displayMode } : {}),
           }).catch((error) => {
-            toastApiError(error, "Failed to attach file", assertUi)
+            toastApiError(error, currentText("Failed to attach file"), assertUi)
             return null
           })
         }
@@ -156,7 +158,7 @@ export async function prepareMessageIntent<Target extends UploadFileArgs["target
             ...(upload.displayMode != null ? { displayMode: upload.displayMode } : {}),
           })
         })().catch((error) => {
-          toastApiError(error, "Failed to attach file", assertUi)
+          toastApiError(error, currentText("Failed to attach file"), assertUi)
           return null
         })
       }),

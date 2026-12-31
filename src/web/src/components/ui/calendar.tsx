@@ -1,4 +1,8 @@
+// Modified by Qunce for calendar labels, dates, and screen reader controls.
 "use client"
+
+import { useLocale } from "@/i18n/locale"
+import { zhCN } from "react-day-picker/locale/zh-CN"
 
 import * as React from "react"
 import {
@@ -18,7 +22,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  locale: specifiedLocale,
   formatters,
   labels,
   components,
@@ -26,6 +30,8 @@ function Calendar({
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
+  const { locale: language } = useLocale()
+  const locale = specifiedLocale ?? (language === "zh-CN" ? zhCN : undefined)
   const defaultClassNames = getDefaultClassNames()
   const dayLabelFormatter = React.useMemo(
     () =>
@@ -58,6 +64,7 @@ function Calendar({
       labels={{
         labelDayButton: (date, modifiers) => {
           const formatted = dayLabelFormatter.format(date)
+          if (locale?.code === "zh-CN") return (modifiers.today ? "今天，" : "") + formatted + (modifiers.selected ? "，已选择" : "")
           return modifiers.today ? `Today, ${formatted}` : formatted
         },
         ...labels,

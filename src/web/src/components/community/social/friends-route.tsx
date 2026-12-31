@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useContext, useRef } from "react"
 import { QueryClientContext } from "@tanstack/react-query"
@@ -23,6 +25,7 @@ import { toast } from "sonner"
 import { toastApiError } from "@/lib/api/client"
 
 export default function MeFriendsPage() {
+  const { t } = useLocale()
   const { router, searchParams } = useCommunityModuleLocation()
   const queryClient = useContext(QueryClientContext)
   const navigation = useContext(CommunityRouteContext)?.navigation
@@ -42,7 +45,7 @@ export default function MeFriendsPage() {
   const createOrGetDm = useCreateOrGetDm()
 
   if (isInitialError) {
-    return <ConversationResolutionErrorFrame title="Couldn't load friends" source="friends" error={friendsError} retrying={isFetching} onRetry={() => { void refetch({ cancelRefetch: false }) }} />
+    return <ConversationResolutionErrorFrame title={t("Couldn't load friends")} source="friends" error={friendsError} retrying={isFetching} onRetry={() => { void refetch({ cancelRefetch: false }) }} />
   }
 
   return (
@@ -62,9 +65,9 @@ export default function MeFriendsPage() {
       onAccept={async (id) => {
         try {
           await acceptFriendRequest.mutateAsync({ friendshipId: id })
-          toast("Friend request accepted")
+          toast(t("Friend request accepted"))
         } catch (error) {
-          toastApiError(error, "Failed to accept request")
+          toastApiError(error, t("Failed to accept request"))
           throw error
         }
       }}
@@ -72,7 +75,7 @@ export default function MeFriendsPage() {
         try {
           await rejectFriendRequest.mutateAsync({ friendshipId: id })
         } catch (error) {
-          toastApiError(error, "Failed to reject request")
+          toastApiError(error, t("Failed to reject request"))
           throw error
         }
       }}
@@ -81,34 +84,34 @@ export default function MeFriendsPage() {
         // bots') are real community_friendship rows cancelled via DELETE.
         cancelBotFriendRequest.mutate(
           { requestId: id },
-          { onError: (e) => toastApiError(e, "Failed to cancel request") },
+          { onError: (e) => toastApiError(e, t("Failed to cancel request")) },
         )
       }
       onUnblock={(id) =>
         unblockUser.mutate(
           { userId: id },
           {
-            onSuccess: () => toast("User unblocked"),
-            onError: (e) => toastApiError(e, "Failed to unblock user"),
+            onSuccess: () => toast(t("User unblocked")),
+            onError: (e) => toastApiError(e, t("Failed to unblock user")),
           },
         )
       }
       onSendRequest={async ({ userId, username }) => {
         try {
           await sendFriendRequest.mutateAsync({ userId, username })
-          toast("Friend request sent")
+          toast(t("Friend request sent"))
           return true
         } catch (e) {
-          toastApiError(e, "Failed to send friend request")
+          toastApiError(e, t("Failed to send friend request"))
           return false
         }
       }}
       onRemoveFriend={async (id) => {
         try {
           await removeFriend.mutateAsync({ friendshipId: id })
-          toast("Friend removed")
+          toast(t("Friend removed"))
         } catch (e) {
-          toastApiError(e, "Failed to remove friend")
+          toastApiError(e, t("Failed to remove friend"))
           throw e
         }
       }}
@@ -116,8 +119,8 @@ export default function MeFriendsPage() {
         blockUser.mutate(
           { userId: id },
           {
-            onSuccess: () => toast("User blocked"),
-            onError: (e) => toastApiError(e, "Failed to block user"),
+            onSuccess: () => toast(t("User blocked")),
+            onError: (e) => toastApiError(e, t("Failed to block user")),
           },
         )
       }
@@ -137,7 +140,7 @@ export default function MeFriendsPage() {
           if (data.conversation.id) uiHandlers.navigatePath?.(`/c/me/${data.conversation.id}`)
         } catch (e) {
           if (!isCurrent()) return
-          toastApiError(e, "Failed to open DM")
+          toastApiError(e, t("Failed to open DM"))
         }
       }}
     />

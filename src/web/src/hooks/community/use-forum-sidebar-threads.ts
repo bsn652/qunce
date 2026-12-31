@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
+import { currentText } from "@/i18n/messages"
 import { completeCommunityPublication } from "@/lib/community-db/sync"
 import { FORUM_ARCHIVE_TAG, FORUM_SIDEBAR_MAX_PER_PARENT, FORUM_SIDEBAR_ACTIVE_WITHIN, FORUM_SIDEBAR_ACTIVITY_WINDOW_MS as SIDEBAR_ACTIVITY_WINDOW_MS, BUSINESS_SCHEMA_VERSION } from "@alook/shared"
 import { getServerDirectoryWindow } from "@/lib/community/channels/server-directory-window"
@@ -98,7 +100,7 @@ function projectForumSidebarThreads(data: SidebarThreadEnvelope) {
         parentType,
         channel.name,
         openerById.get(channel.parentMessageId)?.content,
-        parentType === "text" ? "" : "Post",
+        parentType === "text" ? "" : currentText("Post"),
       ),
       activityAt: channel.activityAt,
       expiresAt: channel.expiresAt,

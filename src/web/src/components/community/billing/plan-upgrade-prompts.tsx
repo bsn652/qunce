@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { knownLabel, type Locale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import type { BillingOffer } from "@alook/shared"
 import { ArrowRight } from "@/components/icons/lucide"
@@ -19,7 +22,9 @@ export type CapacityLimitDialogProps = {
   offers?: readonly BillingOffer[]
 }
 
-const unit = (count: number, singular: string) => `${count} ${count === 1 ? singular : `${singular}s`}`
+const unit = (count: number, singular: string, locale: Locale = "en") => locale === "zh-CN"
+  ? `${count} ${singular === "bot" ? "个智能体" : "台设备"}`
+  : `${count} ${count === 1 ? singular : `${singular}s`}`
 
 function toCapacityRef({ summary, limit, planId, planName, isFounder }: Pick<CapacityLimitDialogProps, "summary" | "limit" | "planId" | "planName" | "isFounder">): PlanCapacityRef {
   if (summary) return summary
@@ -30,7 +35,7 @@ function toCapacityRef({ summary, limit, planId, planName, isFounder }: Pick<Cap
   }
 }
 
-export function buildCapacityLimitCopy(props: Omit<CapacityLimitDialogProps, "open" | "onOpenChange" | "onViewPlan"> & { kind: PlanCapacityKind; reconnect?: boolean }) {
+export function buildCapacityLimitCopy(props: Omit<CapacityLimitDialogProps, "open" | "onOpenChange" | "onViewPlan"> & { kind: PlanCapacityKind; reconnect?: boolean }, locale: Locale = "en") {
   const { kind, reconnect = false, offers } = props
   const ref = toCapacityRef(props)
   const limit = ref.limit
@@ -40,6 +45,16 @@ export function buildCapacityLimitCopy(props: Omit<CapacityLimitDialogProps, "op
   const tiers = resolveUpgradeTiers(kind, ref, offers)
   const upgradeable = tiers.length > 0
   const singular = kind === "bot" ? "bot" : "machine"
+  if (locale === "zh-CN") {
+    const label = kind === "bot" ? "智能体" : reconnect ? "在线设备" : "设备"
+    const plan = isFounder ? "创始人套餐" : planName ? knownLabel(locale, planName) + "套餐" : "当前套餐"
+    const title = `${label}名额已用完（${limit}/${limit}）`
+    const next = kind === "bot" ? "删除不再使用的智能体。" : reconnect
+      ? "先断开另一台设备，再重新连接。" : "移除闲置设备后再添加新设备。"
+    const status = kind === "machine" && !reconnect ? "在线和离线设备均占用名额。" : ""
+    const description = `${plan}的${label}名额已用完。${status}${upgradeable ? "你可以升级套餐，或" : "请"}${next}`
+    return { tiers, upgradeable, title, description }
+  }
   const slotLabel = kind === "machine" && reconnect ? "online machine" : singular
   const slotPhrase = limit === 1 ? `your 1 ${slotLabel} slot` : `all ${limit} ${slotLabel} slots`
   const currentPlan = isFounder ? "the Founder plan" : planName ? `the ${planName} plan` : "your current plan"
@@ -72,21 +87,22 @@ export function buildCapacityLimitCopy(props: Omit<CapacityLimitDialogProps, "op
 }
 
 export function PlanUpgradeTierList({ kind, tiers }: { kind: PlanCapacityKind; tiers: readonly PlanUpgradeTier[] }) {
+  const { t, locale, label } = useLocale()
   if (tiers.length === 0) return null
   return (
     <div data-slot="plan-upgrade-tiers" className="space-y-1 rounded-xl bg-muted/40 p-2">
       {tiers.map((tier) => {
-        const botText = unit(tier.botLimit, "bot")
-        const machineText = unit(tier.machineLimit, "machine")
+        const botText = unit(tier.botLimit, "bot", locale)
+        const machineText = unit(tier.machineLimit, "machine", locale)
         return (
           <div key={tier.id} className="flex items-center justify-between gap-4 rounded-lg px-2.5 py-2">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex flex-wrap items-baseline gap-2">
-                <span className="font-brand text-xl leading-snug font-bold text-foreground">{tier.displayName}</span>
+                <span className="font-brand text-xl leading-snug font-bold text-foreground">{label(tier.displayName)}</span>
                 {tier.priceLabel && <span className="text-xs font-medium text-muted-foreground tabular-nums">{tier.priceLabel}</span>}
               </div>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {kind === "machine" ? `Includes ${botText}` : `${botText} · ${machineText}`}
+                {kind === "machine" ? t("Includes {bots}", { bots: botText }) : `${botText} · ${machineText}`}
               </p>
             </div>
             {kind === "bot" ? (
@@ -102,29 +118,31 @@ export function PlanUpgradeTierList({ kind, tiers }: { kind: PlanCapacityKind; t
 }
 
 export function CapacityLimitFooterActions({ upgradeable, onClose, onViewPlan }: { upgradeable: boolean; onClose: () => void; onViewPlan: () => void }) {
+  const { t } = useLocale()
   const openPlans = () => { onClose(); onViewPlan() }
   return upgradeable ? (
     <>
-      <Button variant="outline" onClick={onClose}>Not now</Button>
-      <Button onClick={openPlans}>Upgrade plan</Button>
+      <Button variant="outline" onClick={onClose}>{t("Not now")}</Button>
+      <Button onClick={openPlans}>{t("Upgrade plan")}</Button>
     </>
   ) : (
     <>
-      <Button variant="outline" onClick={openPlans}>View plan</Button>
-      <Button onClick={onClose}>Got it</Button>
+      <Button variant="outline" onClick={openPlans}>{t("View plan")}</Button>
+      <Button onClick={onClose}>{t("Got it")}</Button>
     </>
   )
 }
 
 export function CapacityUpgradeStrip({ kind, summary, offers, onUpgrade, testId }: { kind: PlanCapacityKind; summary: PlanCapacityRef | null; offers?: readonly BillingOffer[]; onUpgrade: () => void; testId?: string }) {
+  const { t, locale, label } = useLocale()
   if (!summary || summary.limit <= 0 || (summary.ownedCount ?? 0) < summary.limit) return null
   const tiers = resolveUpgradeTiers(kind, summary, offers)
   if (tiers.length === 0) return null
   const topTier = tiers[tiers.length - 1]!
   const maxLimit = kind === "bot" ? topTier.botLimit : topTier.machineLimit
   const singular = kind === "bot" ? "bot" : "machine"
-  const lead = `${summary.limit}/${summary.limit} ${singular} ${summary.limit === 1 ? "slot" : "slots"} full.`
-  const detail = tiers.length === 1 ? `Upgrade to ${topTier.displayName} for ${unit(maxLimit, singular)}.` : `Upgrade for up to ${unit(maxLimit, singular)}.`
+  const lead = locale === "zh-CN" ? `${kind === "bot" ? "智能体" : "设备"}名额已满（${summary.limit}/${summary.limit}）。` : `${summary.limit}/${summary.limit} ${singular} ${summary.limit === 1 ? "slot" : "slots"} full.`
+  const detail = tiers.length === 1 ? t("Upgrade to {plan} for {slots}.", { plan: label(topTier.displayName), slots: unit(maxLimit, singular, locale) }) : t("Upgrade for up to {slots}.", { slots: unit(maxLimit, singular, locale) })
   return (
     <div data-slot="capacity-upgrade-banner" data-testid={testId} className="flex flex-col gap-2.5 rounded-xl border border-dashed border-foreground/20 bg-card/80 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <p className="min-w-0 text-sm text-foreground/75">
@@ -146,7 +164,7 @@ export function CapacityUpgradeStrip({ kind, summary, offers, onUpgrade, testId 
             onUpgrade()
           }}
         >
-          Upgrade plan
+          {t("Upgrade plan")}
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Button>
       </div>

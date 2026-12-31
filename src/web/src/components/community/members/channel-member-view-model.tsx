@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { overlayLoad } from "@/lib/overlay-load"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
@@ -136,6 +138,7 @@ export function useChannelMemberViewModel({
   canShowLeaveChannel: boolean
   onLeaveChannel?: () => Promise<void>
 } {
+  const { t } = useLocale()
   const sharedServer = useContext(ServerMemberContext)
   const serverRosterReady = Boolean(currentServer || entryIsPrivate === false)
   const useSharedMembers = Boolean(
@@ -477,11 +480,11 @@ export function useChannelMemberViewModel({
         await removeMember.mutateAsync({ userId: currentUser.id, assertActive: assert })
         assert()
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to leave", assert)
+        if (!isAbortError(error)) toastApiError(error, t("Failed to leave"), assert)
         throw error
       }
     }
-  }, [canLeaveChannel, currentUser.id, leaveSource, removeMember, channelMembersHook])
+  }, [t, canLeaveChannel, currentUser.id, leaveSource, removeMember, channelMembersHook])
   const isChannelMembersCurrentRead = channelMembersHook.isCurrentRead
   const isMembersCurrentRead = panelMembersHook.isCurrentRead
   const manageContext = useMemo(() => scopedDrawer
@@ -520,10 +523,10 @@ export function useChannelMemberViewModel({
     assert()
     if (!isMembersCurrentRead()) return
     setMemberRoleMut.mutate({ serverId, memberId, role, assertActive: assert }, {
-      onSuccess: () => { try { assert() } catch { return }; toast("Role updated") },
-      onError: (error) => toastApiError(error, "Failed to update role", assert),
+      onSuccess: () => { try { assert() } catch { return }; toast(t("Role updated")) },
+      onError: (error) => toastApiError(error, t("Failed to update role"), assert),
     })
-  }, [isMembersCurrentRead, serverId, setMemberRoleMut, source])
+  }, [t, isMembersCurrentRead, serverId, setMemberRoleMut, source])
   const onKickMember = useCallback((memberId: string, caller?: ActiveViewGuard) => {
     if (!serverId) return Promise.resolve()
     const assert = originalView(caller)
@@ -531,9 +534,9 @@ export function useChannelMemberViewModel({
     if (!isMembersCurrentRead()) throw new DOMException("Member roster changed", "AbortError")
     return kickMemberMut.mutateAsync({ serverId, memberId, assertActive: assert }).then(() => {
       assert()
-      toast("Member removed")
+      toast(t("Member removed"))
     })
-  }, [isMembersCurrentRead, kickMemberMut, originalView, serverId])
+  }, [t, isMembersCurrentRead, kickMemberMut, originalView, serverId])
 
   const memberPanelProps = useMemo<ChannelMemberPanelProps>(() => ({
     memberScopeId: `${serverId ?? "dm"}:${channelId}`,
@@ -618,8 +621,8 @@ export function useChannelMemberViewModel({
       return (
         <AddMembersDialog
           scopeId={`${serverId}:${channelId}:notify`}
-          title={`Add participants to /${currentChannelMeta?.name ?? channelName}`}
-          subtitle="Added people are notified of new replies. Anyone with access can already read it."
+          title={t("Add participants to /{name}", { name: currentChannelMeta?.name ?? channelName })}
+          subtitle={t("Added people are notified of new replies. Anyone with access can already read it.")}
           candidates={candidates}
           hiddenBotIds={hiddenBotIds}
           hiddenBotScope={hiddenBotScope}
@@ -656,15 +659,15 @@ export function useChannelMemberViewModel({
       <>
         <AddMembersDialog
           scopeId={`${serverId}:${channelId}:access`}
-          title={`Add members to /${channelName}`}
-          subtitle="Added members can see and post here."
+          title={t("Add members to /{name}", { name: channelName })}
+          subtitle={t("Added members can see and post here.")}
           candidates={candidates}
           hiddenBotIds={hiddenBotIds}
           hiddenBotScope={hiddenBotScope}
           emptyDescription={
             canInviteToServer
-              ? "Invite teammates or add a bot to this server first, then bring them into this channel."
-              : "All members of this server are already in this channel."
+              ? t("Invite teammates or add a bot to this server first, then bring them into this channel.")
+              : t("All members of this server are already in this channel.")
           }
           emptyAction={
             canInviteToServer ? (
@@ -679,7 +682,7 @@ export function useChannelMemberViewModel({
                 }}
               >
                 <UserPlus aria-hidden="true" className="size-4" />
-                Invite to server
+                {t("Invite to server")}
               </Button>
             ) : undefined
           }
@@ -705,6 +708,7 @@ export function useChannelMemberViewModel({
       </>
     )
   }, [
+    t,
     manageMembersOpen,
     inviteDialogOpen,
     closeInviteDialog,

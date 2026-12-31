@@ -1,5 +1,8 @@
+// Modified by Qunce for bilingual local use.
 "use client"
-
+import { QuickGuide } from "@/i18n/quick-guide"
+import { presentError } from "@/i18n/errors"
+import { LanguagePicker, useLocale } from "@/i18n/locale"
 import { captureProductAnalytics, clearUnboundFirstHumanMessageActivation, markAuthSignInStart } from "@/lib/product-analytics"
 import { authFailureParams, oauthCallbackErrorMessage } from "@/lib/auth-failure"
 import { resolveSignInEntrySource, takeLandingSignInCta } from "@/lib/landing-sign-in-cta"
@@ -26,11 +29,9 @@ import { SignInTermsNotice } from "./sign-in-terms"
 import { SignInMobileTypewriter } from "./sign-in-mobile-typewriter"
 import { GradientBackground } from "@/components/brand/gradient-background"
 import { Logo } from "@/components/brand/logo"
-import { DEV_PASSWORD } from "@alook/shared/constants"
 import { isTauri } from "@alook/shared/mode"
 import type { NativeOauthProvider } from "@alook/shared/native-oauth"
 import { ArrowLeft, ArrowRight, CircleCheck, Mail } from "lucide-react"
-
 const LazySignInProductGallery = lazy(() =>
   import("./sign-in-gallery").then((module) => ({
     default: module.SignInProductGallery,
@@ -41,24 +42,20 @@ import { useNativeOauth } from "@/hooks/use-native-oauth"
 import { safeNativeAppRedirectPath, safeRedirectPath } from "@/lib/safe-redirect"
 import { NATIVE_APP_HOME_PATH } from "@/lib/native-app-routes"
 import { cn } from "@/lib/utils"
-
 // Default post-login landing when no explicit `?redirect=` is present. Points
 // at the community home (/c/me); the old `/workspaces` target was the legacy
 // (v0) workspace surface being retired.
 const DEFAULT_POST_LOGIN = NATIVE_APP_HOME_PATH
-
 function safeRedirectUrl(redirect: string | null): string {
   return isTauri()
     ? safeNativeAppRedirectPath(redirect, DEFAULT_POST_LOGIN)
     : safeRedirectPath(redirect, DEFAULT_POST_LOGIN)
 }
-
 function readClientLastLoginMethod(): LoginMethod | null {
   const getter = (authClient as { getLastUsedLoginMethod?: () => string | null })
     .getLastUsedLoginMethod
   return normalizeLoginMethod(getter?.())
 }
-
 type StepViewState =
   | "methods"
   | "email"
@@ -71,19 +68,17 @@ type StepViewState =
   | "code"
   | "prepare-to-email"
   | "sliding-to-email"
-
 const STEP_SLIDE_FALLBACK_MS = 560
-
 const SIGN_IN_STEPS = [
   { step: "1", label: "Create room" },
   { step: "2", label: "Connect AI" },
   { step: "3", label: "Invite & chat" },
 ] as const
-
 function SignInSteps() {
+  const { t } = useLocale()
   return (
     <ol
-      aria-label="What happens next"
+      aria-label={t("What happens next")}
       className="flex w-full items-center justify-between gap-1 text-xs text-muted-foreground"
     >
       {SIGN_IN_STEPS.map((item, index) => (
@@ -97,18 +92,16 @@ function SignInSteps() {
             <Kbd className="h-5 min-w-5 px-1.5 font-mono text-xs font-semibold text-foreground">
               {item.step}
             </Kbd>
-            <span className="font-medium text-foreground">{item.label}</span>
+            <span className="font-medium text-foreground">{t(item.label)}</span>
           </li>
         </Fragment>
       ))}
     </ol>
   )
 }
-
 function normalizeOauthProvider(value: string | null): NativeOauthProvider | null {
   return value === "github" || value === "google" || value === "apple" ? value : null
 }
-
 function TurnstileSlot({
   containerRef, interactive, failed, onRetry, testId, className,
 }: {
@@ -119,6 +112,7 @@ function TurnstileSlot({
   testId: string
   className: string
 }) {
+  const { t } = useLocale()
   return (
     <div className={interactive || failed ? className : undefined}>
       <div
@@ -128,16 +122,15 @@ function TurnstileSlot({
       />
       {failed ? (
         <div className={cn("flex items-center justify-between gap-2", interactive && "mt-1")}>
-          <FieldError>Verification check failed to load.</FieldError>
+          <FieldError>{t("Verification check failed to load.")}</FieldError>
           <Button variant="ghost" size="sm" type="button" className="h-7 shrink-0 px-2 text-xs" onClick={onRetry}>
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       ) : null}
     </div>
   )
 }
-
 function SignInForm({
   postLoginUrl,
   isProd,
@@ -169,12 +162,12 @@ function SignInForm({
   oauthError?: string | null
   oauthProvider?: NativeOauthProvider | null
 }) {
+  const { t, locale } = useLocale()
   const hydrated = useHydratedClient()
   const entrySourceRef = useRef<AuthEntrySource>(
     isTauri() ? "desktop" : postLoginUrl.startsWith("/c/invite/") ? "invite" : "web_direct",
   )
   const loginViewTrackedRef = useRef(false)
-
   useEffect(() => {
     if (loginViewTrackedRef.current) return
     loginViewTrackedRef.current = true
@@ -190,7 +183,6 @@ function SignInForm({
     entrySourceRef.current = entrySource
     void captureProductAnalytics({ event: "login_page_view", entrySource })
   }, [accountDeleted, accountDeletionPending, logoutEntry, postLoginUrl])
-
   const failed = (failureStage: "send_code" | "verify_code", error: unknown) => {
     void captureProductAnalytics({
       event: "sign_in_failed",
@@ -200,7 +192,6 @@ function SignInForm({
       entrySource: entrySourceRef.current,
     })
   }
-
   const trackRef = useRef<HTMLDivElement>(null)
   const codePaneRef = useRef<HTMLDivElement>(null)
   const handledOauthErrorRef = useRef<string | null>(null)
@@ -210,6 +201,7 @@ function SignInForm({
   })
   const [oauthCallbackError, setOauthCallbackError] = useAtom(useCreateAtom(""))
   const [email, setEmail] = useAtom(useCreateAtom(""))
+  const [register, setRegister] = useAtom(useCreateAtom(false))
   const [password, setPassword] = useAtom(useCreateAtom(""))
   const [emailError, setEmailError] = useAtom(useCreateAtom(""))
   const [otpError, setOtpError] = useAtom(useCreateAtom(""))
@@ -228,22 +220,17 @@ function SignInForm({
   const [resendCooldown, setResendCooldown] = useAtom(useCreateAtom<number | null>(null))
   const [lastUsedMethod, setLastUsedMethod] = useAtom(useCreateAtom<LoginMethod | null>(initialLastUsedMethod))
   const nativeOauth = useNativeOauth(isTauri())
-
   const finishSlide = useCallback((target: "methods" | "email" | "code") => setViewState(target), [setViewState])
-
   const shouldAnimateSlide = () =>
     typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
   const slideTo = (target: "methods" | "email" | "code", prepare: StepViewState) => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     setViewState(shouldAnimateSlide() ? prepare : target)
   }
-
   const clearPendingEmailSubmit = () => {
     turnstileFlowRef.current.email.pendingEmail = null
     setEmailVerifying(false)
   }
-
   const resetEmailTurnstile = () => {
     const flow = turnstileFlowRef.current.email
     flow.session += 1
@@ -252,7 +239,6 @@ function SignInForm({
     setEmailVerifying(false)
     setEmailTurnstileActivated(false)
   }
-
   const resetResendChallenge = () => {
     const flow = turnstileFlowRef.current.resend
     flow.session += 1
@@ -260,20 +246,17 @@ function SignInForm({
     flow.consumedToken = null
     setResendChallengeOpen(false)
   }
-
   const switchMethodsStep = (target: "methods" | "email") => {
     if (isTransitioning) return
     if (target === "email") setOauthCallbackError("")
     else resetEmailTurnstile()
     slideTo(target, target === "email" ? "prepare-from-methods" : "prepare-to-methods")
   }
-
   const enterCodeStep = () => {
     resetEmailTurnstile()
     resetResendChallenge()
     slideTo("code", "prepare-to-code")
   }
-
   const returnToEmailStep = () => {
     resetResendChallenge()
     setCode("")
@@ -282,18 +265,15 @@ function SignInForm({
     setResendCooldown(null)
     slideTo("email", "prepare-to-email")
   }
-
   useEffect(() => {
     const stored = readClientLastLoginMethod()
     if (stored) setLastUsedMethod(stored)
   }, [setLastUsedMethod])
-
   useEffect(() => {
     if (!oauthError || isTauri()) return
     const key = `${oauthProvider ?? ""}:${oauthError}`
     if (handledOauthErrorRef.current === key) return
     handledOauthErrorRef.current = key
-
     const normalized = authFailureParams({ code: oauthError })
     setOauthCallbackError(oauthCallbackErrorMessage(normalized.error_code))
     void captureProductAnalytics({
@@ -303,7 +283,6 @@ function SignInForm({
       error: { code: oauthError },
       entrySource: entrySourceRef.current,
     })
-
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href)
       url.searchParams.delete("error")
@@ -312,10 +291,8 @@ function SignInForm({
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
     }
   }, [oauthError, oauthProvider, setOauthCallbackError])
-
   useCountdownSeconds(retryAfter, setRetryAfter)
   useCountdownSeconds(resendCooldown, setResendCooldown)
-
   useEffect(() => {
     if (!viewState.startsWith("prepare-")) return
     void trackRef.current?.getBoundingClientRect()
@@ -324,25 +301,22 @@ function SignInForm({
     })
     return () => window.cancelAnimationFrame(rafId)
   }, [setViewState, viewState])
-
   useEffect(() => {
     if (!viewState.startsWith("sliding-")) return
     const target = viewState === "sliding-to-code" ? "code" : viewState === "sliding-to-methods" ? "methods" : "email"
     const timerId = window.setTimeout(() => finishSlide(target), STEP_SLIDE_FALLBACK_MS)
     return () => window.clearTimeout(timerId)
   }, [finishSlide, viewState])
-
   useEffect(() => {
     if (!isProd || viewState !== "code" || loading) return
     const focusOtp = () => {
-      const otpInput = codePaneRef.current?.querySelector<HTMLInputElement>('input[aria-label="Verification code"]')
+      const otpInput = codePaneRef.current?.querySelector<HTMLInputElement>('input[data-qunce-otp]')
       if (otpInput && document.activeElement !== otpInput) otpInput.focus()
     }
     focusOtp()
     const rafId = window.requestAnimationFrame(focusOtp)
     return () => window.cancelAnimationFrame(rafId)
   }, [isProd, loading, viewState])
-
   function handleEmailSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const emailFlow = turnstileFlowRef.current.email
@@ -353,7 +327,7 @@ function SignInForm({
     if (!(emailInput instanceof HTMLInputElement)) return
     const targetEmail = emailInput.value
     if (!isProd) {
-      void (localPasswordRequired ? localPasswordSignIn(targetEmail, password) : devSignIn(targetEmail))
+      void submitLocal(targetEmail)
       return
     }
     if (retryAfter != null) return
@@ -375,7 +349,6 @@ function SignInForm({
     setEmailVerifying(true)
     setEmailTurnstileActivated(true)
   }
-
   async function sendCode(
     targetEmail: string,
     options?: { resend?: boolean; turnstileToken?: string },
@@ -386,7 +359,6 @@ function SignInForm({
     const activeTurnstile = isResend ? resendTurnstile : emailTurnstile
     const turnstileToken = turnstileEnabled ? (options?.turnstileToken ?? activeTurnstile.token) : null
     if (turnstileEnabled && (!turnstileToken || flow.consumedToken === turnstileToken)) return
-
     const flowSession = flow.session
     const setStageError = (message: string) => {
       if (!isResend) setEmailError(message)
@@ -425,11 +397,11 @@ function SignInForm({
         if (error.status !== 429) {
           setStageError(
             !trimmed || trimmed === "Failed to send code"
-              ? "Couldn't send the sign-in code. Check your email address and try again."
-              : trimmed,
+              ? t("Couldn't send the sign-in code. Check your email address and try again.")
+              : presentError(locale, trimmed, "Couldn't send the sign-in code. Check your email address and try again.", error.status),
           )
         } else if (parsedRetryAfter == null) {
-          setStageError(trimmed || "Too many requests. Wait a moment and try again.")
+          setStageError(presentError(locale, trimmed, "Too many requests. Wait a moment and try again.", error.status))
         }
       } else {
         succeeded = true
@@ -447,7 +419,7 @@ function SignInForm({
       }
     } catch (error) {
       failed("send_code", error)
-      setStageError("Couldn't send the sign-in code. Check your email address and try again.")
+      setStageError(t("Couldn't send the sign-in code. Check your email address and try again."))
     } finally {
       flow.inFlight = false
       if (isResend) setResending(false)
@@ -459,14 +431,12 @@ function SignInForm({
     }
     setLoading(false)
   }
-
   async function handleVerifyCode(value: string) {
     setCode(value)
     setOtpError("")
     if (value.length !== 6) return
     await verifyCode(value)
   }
-
   async function verifyCode(value: string) {
     resetResendChallenge()
     markAuthSignInStart()
@@ -478,8 +448,8 @@ function SignInForm({
         const trimmed = error.message?.trim()
         setOtpError(
           !trimmed || trimmed === "Invalid code"
-            ? "That code didn't work. Check the 6-digit code or request a new one."
-            : trimmed,
+            ? t("That code didn't work. Check the 6-digit code or request a new one.")
+            : presentError(locale, trimmed, "That code didn't work. Check the 6-digit code or request a new one.", error.status),
         )
         setCode("")
       } else {
@@ -491,17 +461,16 @@ function SignInForm({
       }
     } catch (error) {
       failed("verify_code", error)
-      setOtpError("That code didn't work. Check the 6-digit code or request a new one.")
+      setOtpError(t("That code didn't work. Check the 6-digit code or request a new one."))
       setCode("")
     }
     setLoading(false)
   }
-
   async function runEmailSignIn(run: () => Promise<string | null>) {
     setEmailError("")
     markAuthSignInStart()
     setLoading(true)
-    const errorMessage = await run()
+    const errorMessage = await run().catch(() => t("Could not sign in. Please try again."))
     if (errorMessage) {
       setEmailError(errorMessage)
       setLoading(false)
@@ -511,30 +480,23 @@ function SignInForm({
     setLastUsedMethod("email")
     window.location.href = postLoginUrl
   }
-
-  const localPasswordSignIn = (targetEmail: string, targetPassword: string) =>
-    runEmailSignIn(async () => {
-      const { error } = await signIn.email({ email: targetEmail, password: targetPassword }, { onError: () => {} })
-      return error ? (error.message ?? "Invalid email or password") : null
-    })
-
-  const devSignIn = (targetEmail: string) =>
-    runEmailSignIn(async () => {
-      const { error: signInErr } = await signIn.email({ email: targetEmail, password: DEV_PASSWORD }, { onError: () => {} })
-      if (!signInErr) return null
-      if (signInErr.code === "ACCOUNT_DELETED") {
-        return signInErr.message ?? "This account has been deleted and cannot sign in."
+  const submitLocal = (targetEmail: string) => runEmailSignIn(async () => {
+    const credentials = { email: targetEmail, password }
+    const options = { onError: () => {} }
+    if (!register) {
+      const { error } = await signIn.email(credentials, options)
+      if (!error) return null
+      if (error.code === "ACCOUNT_DELETED") return t("This account has been deleted and cannot sign in.")
+      if (localPasswordRequired || process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" || error.message !== "Account not found") {
+        return presentError(locale, error.message, "Invalid email or password", error.status === 401 ? undefined : error.status)
       }
-      const { error: signUpErr } = await signUp.email(
-        { name: targetEmail.split("@")[0], email: targetEmail, password: DEV_PASSWORD },
-        { onError: () => {} },
-      )
-      return signUpErr ? (signUpErr.message ?? "Failed to sign in") : null
-    })
-
+    }
+    const { error } = await signUp.email({ ...credentials, name: targetEmail.split("@")[0] }, options)
+    return error ? presentError(locale, error.message, "Could not create the account.", error.status) : null
+  })
   const isCoolingDown = retryAfter != null
-  const emailFeedback = isCoolingDown ? `Too many requests. Try again in ${retryAfter}s.` : emailError
-  const sendLabel = loading ? "Sending..." : emailVerifying ? "Verifying..." : isCoolingDown ? `Wait ${retryAfter}s` : "Continue"
+  const emailFeedback = isCoolingDown ? t("Too many requests. Try again in {seconds}s.", { seconds: retryAfter }) : emailError
+  const sendLabel = loading ? t("Sending...") : emailVerifying ? t("Verifying...") : isCoolingDown ? t("Wait {seconds}s", { seconds: retryAfter }) : t("Continue")
   const isEmailLastUsed = lastUsedMethod === "email"
   const methodsTransition = viewState.endsWith("methods") && viewState !== "methods"
   const isTransitioning = viewState.startsWith("prepare-") || viewState.startsWith("sliding-")
@@ -577,10 +539,10 @@ function SignInForm({
     loading || isTransitioning || retryAfter != null || resendCooldown != null
     || (resendTurnstileActive && !hasResendToken)
   const resendButtonLabel = (retryAfter ?? resendCooldown) != null
-    ? `Resend code (${retryAfter ?? resendCooldown}s)`
-    : resending ? "Sending..."
-    : resendTurnstileActive && !resendTurnstile.failed && !hasResendToken ? "Verifying..."
-    : "Resend code"
+    ? t("Resend code ({seconds}s)", { seconds: retryAfter ?? resendCooldown ?? 0 })
+    : resending ? t("Sending...")
+    : resendTurnstileActive && !resendTurnstile.failed && !hasResendToken ? t("Verifying...")
+    : t("Resend code")
   const handleResendClick = () => {
     if (loading || isTransitioning || retryAfter != null || resendCooldown != null) return
     if (!turnstileEnabled || resendChallengeOpen) {
@@ -602,14 +564,12 @@ function SignInForm({
       ? "translate3d(-100%, 0, 0)"
       : "translate3d(0%, 0, 0)"
     : undefined
-
   const handleTrackTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || event.propertyName !== "transform") return
     if (viewState === "sliding-to-code") finishSlide("code")
     else if (viewState === "sliding-to-methods") finishSlide("methods")
     else if (viewState === "sliding-to-email" || viewState === "sliding-from-methods") finishSlide("email")
   }
-
   return (
     <div className="app-auth-form-viewport scrollbar-none relative flex min-h-0 w-full flex-1 overflow-x-clip">
       <div
@@ -642,25 +602,24 @@ function SignInForm({
                       <div>
                         <div className="text-sm font-medium">
                           {accountDeletionPending
-                            ? "Account deletion requested"
-                            : "Account deleted"}
+                            ? t("Account deletion requested")
+                            : t("Account deleted")}
                         </div>
                         <p className="mt-0.5 text-sm text-muted-foreground">
                           {accountDeletionPending
-                            ? "Sign-in is off while we cancel billing and delete your data."
-                            : "Your account and its data were removed."}
+                            ? t("Sign-in is off while we cancel billing and delete your data.")
+                            : t("Your account and its data were removed.")}
                         </p>
                       </div>
                     </div>
                   ) : null}
-
                   <h1
-                    aria-label="Welcome to Alook"
+                    aria-label={locale === "en" ? t("Welcome to Qunce") : "欢迎使用群策"}
                     className="mb-0 flex w-full items-center justify-start gap-2 text-left text-[1.375rem] leading-7 font-semibold tracking-tight whitespace-nowrap sm:mb-4 sm:text-2xl sm:leading-8 [@media(min-height:740px)]:mb-4"
                   >
-                    <span>Welcome to</span>
+                    <span>{t("Welcome to")}</span>
                     <Image
-                      src="/alook.svg"
+                      src="/qunce.svg"
                       alt=""
                       width={24}
                       height={24}
@@ -668,10 +627,9 @@ function SignInForm({
                       className="size-5.5 shrink-0 sm:size-6"
                     />
                     <span className="font-brand text-[1.5625rem] leading-none font-bold tracking-tight sm:text-[1.6875rem]">
-                      Alook
+                      {locale === "en" ? "Qunce" : "群策"}
                     </span>
                   </h1>
-
                   <SocialSignIn
                     postLoginUrl={postLoginUrl}
                     appleEnabled={appleEnabled}
@@ -688,13 +646,11 @@ function SignInForm({
                       {oauthCallbackError}
                     </FieldError>
                   ) : null}
-
                   {(!selfHosted || githubEnabled || googleEnabled || appleEnabled) ? (
                     <FieldSeparator className="*:data-[slot=field-separator-content]:text-xs">
-                      or
+                      {t("or")}
                     </FieldSeparator>
                   ) : null}
-
                 <div className="relative">
                   <Button
                     variant="outline" size="lg" type="button" disabled={!hydrated}
@@ -705,18 +661,18 @@ function SignInForm({
                       switchMethodsStep("email")
                     }}
                   >
-                    <span className="flex items-center gap-2"><span className="grid h-9 w-6 place-items-center"><Mail className="size-4" aria-hidden /></span>Continue with email</span>
+                    <span className="flex items-center gap-2"><span className="grid h-9 w-6 place-items-center"><Mail className="size-4" aria-hidden /></span>{t("Continue with email")}</span>
                   </Button>
                   {isEmailLastUsed ? (
                     <span id="last-used-email-badge" data-testid="last-used-email" className={cn(
                       "pointer-events-none absolute -top-2 right-3 rounded-md border border-border",
                       "bg-background px-1.5 text-2xs leading-4 font-medium text-muted-foreground",
-                    )}>Last used</span>
+                    )}>{t("Last used")}</span>
                   ) : null}
                 </div>
                 {!selfHosted ? (
                   <p className="pt-1 text-left text-xs leading-relaxed text-muted-foreground">
-                    Free to start, no card required. Your AI agents and files stay on your computer.
+                    {t("Free to start, no card required. Your AI agents and files stay on your computer.")}
                   </p>
                 ) : null}
                 <SignInSteps />
@@ -738,14 +694,14 @@ function SignInForm({
                 {!emailOnlySelfHosted ? (
                   <Button variant="ghost" type="button" className="h-11 w-fit gap-2" disabled={loading || isTransitioning} onClick={() => switchMethodsStep("methods")}>
                     <ArrowLeft className="size-4" aria-hidden />
-                    Back
+                    {t("Back")}
                   </Button>
                 ) : null}
-                <h1 className="text-2xl font-semibold tracking-tight">Continue with email</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">{t("Continue with email")}</h1>
                 <p className="text-sm text-muted-foreground">
-                  {!isProd && localPasswordRequired
-                    ? "Sign in with your local account password."
-                    : "We’ll send you a sign-in code."}
+                  {!isProd
+                    ? register ? t("Use at least 8 characters for your local password.") : t("Sign in with your local account password.")
+                    : t("We’ll send you a sign-in code.")}
                 </p>
                   <form noValidate onSubmit={handleEmailSubmit}>
                     <fieldset disabled={isTransitioning} className="block min-w-0 space-y-2">
@@ -764,17 +720,18 @@ function SignInForm({
                           if (turnstileEnabled && nextValue.trim()) setEmailTurnstileActivated(true)
                         }}
                       />
-                      {!isProd && localPasswordRequired ? (
+                      {!isProd ? (
                         <Field>
                           <FieldLabel htmlFor="password" className="sr-only">
-                            Password
+                            {t("Password")}
                           </FieldLabel>
                           <Input
                             id="password"
                             name="password"
                             type="password"
-                            autoComplete="current-password"
-                            placeholder="Password"
+                            autoComplete={register ? "new-password" : "current-password"}
+                            minLength={register ? 8 : undefined}
+                            placeholder={t("Password")}
                             className="h-11 px-4"
                             aria-invalid={Boolean(emailError) || undefined}
                             value={password}
@@ -808,17 +765,23 @@ function SignInForm({
                             }
                             className="h-11 w-full justify-center px-4 text-sm font-medium"
                           >
-                            {isProd ? sendLabel : loading ? "Signing in..." : "Sign in"}
+                            {isProd ? sendLabel : loading ? t("Signing in...") : register ? t("Create local account") : t("Sign in")}
                           </Button>
                         </div>
                       </div>
                     </fieldset>
                   </form>
+                  {!isProd && !localPasswordRequired && (
+                    <Button type="button" variant="ghost" disabled={loading} onClick={() => {
+                      setRegister(!register)
+                      setEmailError("")
+                      setPassword("")
+                    }}>{register ? t("Already registered? Sign in") : t("Create local account")}</Button>
+                  )}
               </FieldGroup>
             </div>
           </div>
         ) : null}
-
         {showCodePane ? (
           <div
             key="code-pane"
@@ -833,10 +796,10 @@ function SignInForm({
                 <div className="mb-4 flex flex-col items-center gap-2 text-center sm:mb-0 [@media(max-height:579px)]:mb-0">
                   <Logo size="lg" iconOnly className="size-11 justify-center rounded-lg" />
                   <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    Check your email
+                    {t("Check your email")}
                   </h1>
                   <p className="max-w-full wrap-break-word text-sm text-muted-foreground">
-                    We sent a code to{" "}
+                    {t("We sent a code to")}{" "}
                     <strong className="font-medium text-foreground">{email}</strong>
                   </p>
                 </div>
@@ -848,7 +811,7 @@ function SignInForm({
                   onChange={handleVerifyCode}
                 />
                 <p className="text-center text-xs text-muted-foreground">
-                  Didn&apos;t get it? Check your spam folder or resend.
+                  {t("Didn't get it? Check your spam folder or resend.")}
                 </p>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-col">
@@ -879,7 +842,7 @@ function SignInForm({
                     disabled={isTransitioning}
                     onClick={returnToEmailStep}
                   >
-                    Use a different email
+                    {t("Use a different email")}
                   </Button>
                 </div>
               </FieldGroup>
@@ -890,10 +853,8 @@ function SignInForm({
     </div>
   )
 }
-
 function ProductGallery() {
   const [enabled, setEnabled] = useAtom(useCreateAtom(false))
-
   useEffect(() => {
     const viewport = window.matchMedia("(min-width: 640px)")
     const sync = () => setEnabled(viewport.matches)
@@ -901,16 +862,13 @@ function ProductGallery() {
     viewport.addEventListener("change", sync)
     return () => viewport.removeEventListener("change", sync)
   }, [setEnabled])
-
   if (!enabled) return null
-
   return (
     <Suspense fallback={null}>
       <LazySignInProductGallery />
     </Suspense>
   )
 }
-
 export default function SignInPageClient({
   isProd: initialIsProd,
   appleEnabled: initialAppleEnabled,
@@ -960,7 +918,6 @@ export default function SignInPageClient({
   const resolvedTurnstileSiteKey = (
     turnstileSiteKey ?? configTurnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
   ).trim()
-
   return (
     <div
       data-slot="auth-page"
@@ -971,6 +928,8 @@ export default function SignInPageClient({
         <div className="flex min-h-0 w-full flex-1 flex-col sm:max-w-5xl sm:flex-none">
           <Card className="min-h-0 flex-1 overflow-visible rounded-none bg-transparent p-0 shadow-none ring-0 sm:flex-none sm:overflow-hidden sm:rounded-xl sm:bg-card sm:ring-1 sm:ring-foreground/10">
             <CardContent className="flex min-h-0 flex-1 flex-col p-0 sm:grid sm:flex-none sm:grid-cols-[minmax(352px,0.88fr)_minmax(0,1.25fr)]">
+              <div className="flex min-w-0 flex-col">
+                <div className="px-6 pt-5"><LanguagePicker /></div>
               <SignInForm
                 postLoginUrl={postLoginUrl}
                 isProd={isProd}
@@ -978,17 +937,18 @@ export default function SignInPageClient({
                 logoutEntry={logoutEntry}
                 accountDeleted={accountDeleted}
                 accountDeletionPending={accountDeletionPending}
-                appleEnabled={appleEnabled}
-                githubEnabled={githubEnabled}
-                googleEnabled={googleEnabled}
-                selfHosted={selfHosted}
+                appleEnabled={process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1" && appleEnabled}
+                githubEnabled={process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1" && githubEnabled}
+                googleEnabled={process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1" && googleEnabled}
+                selfHosted={selfHosted || process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1"}
                 turnstileSiteKey={resolvedTurnstileSiteKey}
                 initialLastUsedMethod={initialLastUsedMethod}
                 oauthError={oauthError}
                 oauthProvider={oauthProvider}
               />
+              </div>
               <div className="relative hidden min-h-124 overflow-hidden bg-muted sm:block">
-                <ProductGallery />
+                {process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? <QuickGuide /> : <ProductGallery />}
               </div>
             </CardContent>
           </Card>

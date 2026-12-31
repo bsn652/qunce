@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import {
   BOT_WEBHOOK_PROVIDER_META,
@@ -38,6 +40,7 @@ export function BotTriggerProviderChooser({
   onSelect: (provider: BotWebhookProvider) => void
   onCancel: () => void
 }) {
+  const { t } = useLocale()
   const header = (
     <div className="space-y-2">
       {canGoBack ? (
@@ -49,22 +52,22 @@ export function BotTriggerProviderChooser({
           onClick={onCancel}
         >
           <ChevronLeft className="size-4" aria-hidden />
-          Triggers
+          {t("Triggers")}
         </Button>
       ) : null}
       <h3 className="text-base font-medium">
         {category === "im"
-          ? "Connect a messaging platform"
+          ? t("Connect a messaging platform")
           : category === "email"
-            ? "Connect an email account"
-            : "Connect an app"}
+            ? t("Connect an email account")
+            : t("Connect an app")}
       </h3>
       <p className="text-xs leading-5 text-muted-foreground">
         {category === "im"
-          ? "Chat with your bot directly from Telegram, Feishu, Slack, or WeChat."
+          ? t("Chat with your bot directly from Telegram, Feishu, Slack, or WeChat.")
           : category === "email"
-            ? "Let your bot read chosen emails, save drafts, and ask before sending."
-            : "Let other apps notify your bot automatically when events happen."}
+            ? t("Let your bot read chosen emails, save drafts, and ask before sending.")
+            : t("Let other apps notify your bot automatically when events happen.")}
       </p>
       {disabled && disabledReason ? (
         <p className="text-xs leading-5 text-muted-foreground">{disabledReason}</p>
@@ -104,19 +107,19 @@ export function BotTriggerProviderChooser({
             type="button"
             variant="ghost"
             disabled
-            title="Outlook is coming soon"
+            title={t("Outlook is coming soon")}
             className="stagger-fade h-auto min-h-11 w-full justify-start gap-3 rounded-xl px-3 py-2.5 text-left font-normal disabled:opacity-60"
           >
             <Mail className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             <span className="min-w-0 flex-1 whitespace-normal">
               <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <span>Outlook</span>
+                <span>{t("Outlook")}</span>
                 <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                  Coming soon
+                  {t("Coming soon")}
                 </Badge>
               </span>
               <span className="block text-xs text-muted-foreground">
-                Outlook inbox sync and draft replies are on the way.
+                {t("Outlook inbox sync and draft replies are on the way.")}
               </span>
             </span>
           </Button>

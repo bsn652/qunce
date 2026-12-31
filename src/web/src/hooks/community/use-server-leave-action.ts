@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useLayoutEffect } from "react"
 import { useCreateAtom } from "@tanstack/react-store"
 import type { QueryClient } from "@tanstack/react-query"
@@ -34,6 +36,7 @@ export function useServerLeaveAction({
   cancelPendingNavigation: () => void
   replace: (destination: string) => void
 }) {
+  const { t } = useLocale()
   const { mutate: leaveServerMutate } = useLeaveServer()
   const stateAtom = useCreateAtom<{
     mounted: boolean
@@ -65,7 +68,7 @@ export function useServerLeaveAction({
       {
         onSuccess: () => {
           const { mounted, navigation: currentNavigation } = stateAtom.get()
-          if (mounted && isUiCurrent()) toast("Left server")
+          if (mounted && isUiCurrent()) toast(t("Left server"))
           if (!mounted) return
           const activeHref = currentNavigation.navigationPending
             ? currentNavigation.pendingHref ?? ""
@@ -78,9 +81,9 @@ export function useServerLeaveAction({
         },
         onError: (error) => {
           consumeVoluntaryLeave(queryClient, serverId)
-          toastApiError(error, "Failed to leave server", assertUi)
+          toastApiError(error, t("Failed to leave server"), assertUi)
         },
       },
     )
-  }, [cancelPendingNavigation, communityDb, fallbackServers, leaveServerMutate, queryClient, replace, serverId, stateAtom])
+  }, [t, cancelPendingNavigation, communityDb, fallbackServers, leaveServerMutate, queryClient, replace, serverId, stateAtom])
 }

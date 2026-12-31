@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { memo, useRef, type KeyboardEvent, type RefObject } from "react"
 import { useBreakpoint } from "@/hooks/use-mobile"
 import {
@@ -375,6 +377,7 @@ export const MessageTimelineRail = memo(function MessageTimelineRail({
   resolveUserName?: (userId: string) => string
   onOpenTask?: (task: BotTask) => void
 }) {
+  const { t } = useLocale()
   const railRef = useRef<HTMLDivElement | null>(null)
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const {
@@ -416,7 +419,7 @@ export const MessageTimelineRail = memo(function MessageTimelineRail({
       <div
         ref={toolbarRef}
         role="toolbar"
-        aria-label="Conversation timeline"
+        aria-label={t("Conversation timeline")}
         aria-orientation="vertical"
         className="flex w-full flex-col items-end"
         onPointerLeave={() => onPreview("leave")}
@@ -438,7 +441,12 @@ export const MessageTimelineRail = memo(function MessageTimelineRail({
               data-highlighted={anchor.id === highlightedId ? "true" : undefined}
               tabIndex={anchor.id === rovingId ? 0 : -1}
               aria-current={isActive ? "true" : undefined}
-              aria-label={`Timeline ${index + 1} of ${anchors.length}: ${anchor.author}${detailParts ? `, ${detailParts}` : ""}`}
+              aria-label={t("Timeline {index} of {count}: {author}{detail}", {
+                index: index + 1,
+                count: anchors.length,
+                author: anchor.author,
+                detail: detailParts ? `, ${detailParts}` : "",
+              })}
               onPointerEnter={(e) => { if (e.pointerType !== "touch") onPreview({ id: anchor.id, kind: "hover" }) }}
               onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) onPreview({ id: anchor.id, kind: "focus" }) }}
               onClick={() => onSelectAnchor(anchor)}

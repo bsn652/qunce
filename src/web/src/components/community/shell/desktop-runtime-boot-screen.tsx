@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import "./desktop-runtime-boot-screen.css"
 
@@ -41,6 +43,7 @@ export function DesktopRuntimeBootScreen({
   onRetry,
   paused,
 }: DesktopRuntimeBootScreenProps) {
+  const { t } = useLocale()
   const { title, detail } = resolveBootCopy({
     phase,
     offline,
@@ -83,7 +86,7 @@ export function DesktopRuntimeBootScreen({
           <AlookLoading
             size={192}
             paused={logoPaused}
-            label={title ?? "Loading"}
+            label={title ?? t("Loading")}
             className="scale-90 sm:scale-100"
           />
         </div>
@@ -107,7 +110,7 @@ export function DesktopRuntimeBootScreen({
 
           <div
             role="progressbar"
-            aria-label="Setup progress"
+            aria-label={t("Setup progress")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={showProgressBar ? progressPercent : 0}
@@ -167,7 +170,7 @@ export function DesktopRuntimeBootScreen({
                 onClick={onRetry}
               >
                 <RefreshCw className="size-4" aria-hidden="true" />
-                Try again
+                {t("Try again")}
               </Button>
             ) : null}
           </div>

@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react"
 import { hashKey, useMutation, useQuery, useQueryClient, type QueryState } from "@tanstack/react-query"
 import {
@@ -312,6 +314,7 @@ export function useReadOnlyChannelPosters({
   onSetBotDefaultPermission?: (permission: ChannelBotDefaultPermission) => void
   botDefaultPermissionPending?: boolean
 }) {
+  const { t } = useLocale()
   const isReadOnlyChannel = postingPolicy === "admins_only"
   const permissionsQuery = useChannelPermissionsQuery(anchorChannelId, enabled)
   const [pendingUserIds, setPendingUserIds] = useState<ReadonlySet<string>>(() => new Set())
@@ -338,8 +341,8 @@ export function useReadOnlyChannelPosters({
       toastApiError(
         error,
         input.permission === null
-          ? "Failed to reset channel permission"
-          : "Failed to update channel permission",
+          ? t("Failed to reset channel permission")
+          : t("Failed to update channel permission"),
       )
     },
     onSettled: (input) => {

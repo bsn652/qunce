@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useQuery } from "@tanstack/react-query"
 import { useSelector } from "@tanstack/react-store"
@@ -67,6 +69,7 @@ function HtmlPreviewFullscreenFrame({
   themeRevisionKey: string
   fontSheet: string | undefined
 }) {
+  const { t } = useLocale()
   const owner = useApplicationOwner()
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [heightEpoch, setHeightEpoch] = useState(0)
@@ -154,15 +157,15 @@ function HtmlPreviewFullscreenFrame({
   return (
     <div className="relative flex size-full min-h-0 flex-1 flex-col overflow-hidden bg-transparent">
       {showLoadingSpinner && !error && (
-        <div role="status" aria-label="Loading preview" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-muted-foreground">
+        <div role="status" aria-label={t("Loading preview")} className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-muted-foreground">
           <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
         </div>
       )}
       {error ? (
         <div role="alert" className="flex size-full items-center justify-center gap-3 p-4 text-sm text-muted-foreground">
-          <span>Preview didn&apos;t finish loading.</span>
+          <span>{t("Preview didn't finish loading.")}</span>
           <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       ) : url ? (
@@ -268,6 +271,7 @@ export function HtmlAttachmentPreview({ attachment }: { attachment: FileAttachme
 }
 
 function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id: string } }) {
+  const { t } = useLocale()
   const owner = useApplicationOwner()
   const { onQuoteBlock } = useMessageBlockActions()
   const selectionQuoteHost = useMessageSelectionQuoteHost()
@@ -368,13 +372,13 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
     >
       {status === "ready" && (
         <MessageBlockActionBar
-          ariaLabel="Web preview actions"
+          ariaLabel={t("Web preview actions")}
           visible={hovering || fullscreenOpen}
           className={showOverlayScrollbar ? "pr-3.5 z-30" : "z-30"}
         >
           {onQuoteBlock && (
             <MessageBlockActionButton
-              label="Quote block"
+              label={t("Quote block")}
               onClick={() => onQuoteBlock(buildHtmlPreviewBlockQuote(attachment.name))}
             >
               <Quote />
@@ -382,7 +386,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
           )}
           {canExpand && (
             <MessageBlockActionButton
-              label={expanded ? "Collapse preview" : "Expand preview"}
+              label={expanded ? t("Collapse preview") : t("Expand preview")}
               pressed={expanded}
               onClick={() => setExpanded((prev) => !prev)}
             >
@@ -390,7 +394,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
             </MessageBlockActionButton>
           )}
           <MessageBlockActionButton
-            label={openPane ? "Open in side panel" : "View fullscreen"}
+            label={openPane ? t("Open in side panel") : t("View fullscreen")}
             onClick={openFullscreen}
           >
             <Maximize2 />
@@ -400,7 +404,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
       {showLoadingSpinner && !error && (
         <Skeleton
           role="status"
-          aria-label="Loading preview"
+          aria-label={t("Loading preview")}
           className="pointer-events-none absolute inset-0 flex animate-none items-center justify-center rounded-none text-muted-foreground"
         >
           <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
@@ -411,9 +415,9 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
           role="alert"
           className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
         >
-          <span>Preview didn&apos;t finish loading.</span>
+          <span>{t("Preview didn't finish loading.")}</span>
           <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       )}

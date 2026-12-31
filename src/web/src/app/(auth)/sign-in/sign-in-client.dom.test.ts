@@ -1,3 +1,4 @@
+// Modified by Qunce for bilingual local use.
 import { createElement, StrictMode, type ComponentType } from "react"
 import { renderToString } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -76,6 +77,7 @@ vi.mock("./sign-in-otp-field", () => ({
     mocks.verifyInput = onChange
     return createElement("input", {
       "aria-label": "Verification code",
+      "data-qunce-otp": "",
       "data-testid": "otp-field-stub",
       "data-autofocus": String(autoFocus),
       "data-error": error ?? "",
@@ -175,6 +177,7 @@ async function submitEmailStep(
 ) {
   await user.click(screen.getByRole("button", { name: "Continue with email" }))
   await user.type(screen.getByRole("textbox", { name: "Email" }), email)
+  if (submitLabel === "Sign in") await user.type(screen.getByLabelText("Password"), "fixture-only")
   await user.click(screen.getByRole("button", { name: submitLabel }))
 }
 
@@ -279,7 +282,7 @@ describe("sign-in client layout, consent-on-continue, and last-used method", () 
   it("shows only method buttons before opening a separate email screen", async () => {
     render(createElement(SignInPageClient, { isProd: true, appleEnabled: true }))
     expect(screen.queryByRole("textbox")).toBeNull()
-    expect(screen.getByRole("heading", { name: /Welcome to\s+Alook/i })).toBeVisible()
+    expect(screen.getByRole("heading", { name: /Welcome to\s+Qunce/i })).toBeVisible()
     expect(screen.getByTestId("social-sign-in-props")).toBeVisible()
     await setupUser().click(screen.getByRole("button", { name: "Continue with email" }))
     expect(screen.getByRole("textbox", { name: "Email" })).toBeVisible()
@@ -912,7 +915,7 @@ describe("sign-in client layout, consent-on-continue, and last-used method", () 
         mocks.searchParams = new URLSearchParams(query)
         mocks.useSession.mockReturnValue({ data: { user: { id: "u1" } }, isPending: false, error: null })
         render(createElement(SignInPageClient, { isProd: true, appleEnabled: false }))
-        expect(screen.getByRole("heading", { name: /Welcome to\s+Alook/i })).toBeVisible()
+        expect(screen.getByRole("heading", { name: /Welcome to\s+Qunce/i })).toBeVisible()
         expect(replaceSpy).not.toHaveBeenCalled()
       })
     },
@@ -922,12 +925,12 @@ describe("sign-in client layout, consent-on-continue, and last-used method", () 
     await withStubbedLocationReplace((replaceSpy) => {
       mocks.useSession.mockReturnValue({ data: { user: { id: "bot_1", isBot: true } }, isPending: false, error: null })
       const view = render(createElement(SignInPageClient, { isProd: true, appleEnabled: false }))
-      expect(screen.getByRole("heading", { name: /Welcome to\s+Alook/i })).toBeVisible()
+      expect(screen.getByRole("heading", { name: /Welcome to\s+Qunce/i })).toBeVisible()
       expect(replaceSpy).not.toHaveBeenCalled()
 
       mocks.useSession.mockReturnValue({ data: null, isPending: false, error: new Error("offline") })
       view.rerender(createElement(SignInPageClient, { isProd: true, appleEnabled: false }))
-      expect(screen.getByRole("heading", { name: /Welcome to\s+Alook/i })).toBeVisible()
+      expect(screen.getByRole("heading", { name: /Welcome to\s+Qunce/i })).toBeVisible()
       expect(replaceSpy).not.toHaveBeenCalled()
     })
   })
@@ -956,7 +959,7 @@ describe("sign-in client layout, consent-on-continue, and last-used method", () 
 
       mocks.useSession.mockReturnValue({ data: null, isPending: false, error: null })
       view.rerender(createElement(SignInPageClient, { isProd: false, appleEnabled: false }))
-      const heading = screen.getByRole("heading", { name: /Welcome to\s+Alook/i })
+      const heading = screen.getByRole("heading", { name: /Welcome to\s+Qunce/i })
       expect(heading).toBeVisible()
       await setupUser().click(screen.getByRole("button", { name: "Continue with email" }))
       const emailInput = screen.getByRole("textbox", { name: "Email" })

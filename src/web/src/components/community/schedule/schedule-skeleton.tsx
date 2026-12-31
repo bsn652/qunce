@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { ChevronLeft } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
@@ -21,11 +23,12 @@ const WEEK_INLINE_PLACEHOLDERS: ReadonlyArray<{
 ]
 
 export function ScheduleWeekInlineSkeleton() {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       role="status"
       aria-busy="true"
-      aria-label="Updating week tasks"
+      aria-label={t("Updating week tasks")}
       data-schedule-inline-skeleton="week"
       className="pointer-events-none absolute inset-0 z-20 grid grid-cols-7"
     >
@@ -48,11 +51,12 @@ export function ScheduleWeekInlineSkeleton() {
 }
 
 export function ScheduleAgendaInlineSkeleton() {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       role="status"
       aria-busy="true"
-      aria-label="Updating schedule list"
+      aria-label={t("Updating schedule list")}
       data-schedule-inline-skeleton="agenda"
       className="flex flex-col divide-y divide-border/50"
     >
@@ -97,11 +101,12 @@ export function SchedulePageSkeleton({
   onBack?: () => void
   reserveBackSlot?: boolean
 } = {}) {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       role="status"
       aria-busy="true"
-      aria-label="Loading schedule"
+      aria-label={t("Loading schedule")}
       className="flex min-h-0 flex-1 flex-col bg-background"
     >
       <header className="relative shrink-0 border-b border-border/55 px-4 py-2.5 sm:px-6 sm:py-3">
@@ -113,7 +118,7 @@ export function SchedulePageSkeleton({
                   variant="ghost"
                   size="icon-sm"
                   className="shrink-0 text-muted-foreground hover:text-foreground sm:hidden"
-                  aria-label="Back"
+                  aria-label={t("Back")}
                   onClick={onBack}
                 >
                   <ChevronLeft className="size-5" />

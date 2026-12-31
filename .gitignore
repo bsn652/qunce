@@ -16,9 +16,17 @@ coverage/
 .vitest-reports/
 temp/
 docs/
+# Modified by Qunce to include the local guides and validation report.
+!/docs/
+/docs/*
+!/docs/qunce-*.md
 .DS_Store
 .alook/
 .dev.vars
+.dev.vars.qunce-*
+*.dpapi
+service.keys
+discussions.sqlite*
 plans/
 src/desktop/src-tauri/gen/android/app/google-services.json
 perf-artifacts/

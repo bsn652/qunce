@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { X } from "@/components/icons/lucide"
 import { IconButton } from "@/components/ui/icon-button"
@@ -23,6 +25,7 @@ export function SettingsDialogSkeleton({
   titleId?: string
   label: string
 }) {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       role="status"
@@ -42,7 +45,7 @@ export function SettingsDialogSkeleton({
           size="icon-sm"
           className="size-11 sm:size-8"
           onClick={onClose}
-          tooltip="Close settings"
+          tooltip={t("Close settings")}
           data-testid={tid.settingsClose}
         >
           <X className="size-4" />

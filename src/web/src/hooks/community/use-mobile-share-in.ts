@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -97,6 +99,7 @@ export function useMobileShareInSession({
   onComplete: (batchId: string) => Promise<void>
   onDiscard: (batchId: string) => Promise<void>
 }) {
+  const { t } = useLocale()
   const uploadFile = useUploadFile()
   const sendMessage = useSendMessage()
   const sendDmMessage = useSendDmMessage()
@@ -188,7 +191,7 @@ export function useMobileShareInSession({
           setPrepState({
             batchId: batch.batchId,
             items: [...working],
-            error: hadError ? "Couldn’t prepare shared files" : null,
+            error: hadError ? t("Couldn’t prepare shared files") : null,
           })
         } catch (error) {
           if (controller.signal.aborted || isAbortError(error)) return
@@ -201,7 +204,7 @@ export function useMobileShareInSession({
           setPrepState({
             batchId: batch.batchId,
             items: [...working],
-            error: "Couldn’t prepare shared files",
+            error: t("Couldn’t prepare shared files"),
           })
         }
       }
@@ -212,7 +215,7 @@ export function useMobileShareInSession({
       revokeObjectUrls(createdUrls)
       createdUrls.clear()
     }
-  }, [batch])
+  }, [t, batch])
 
   const sendToTargets = useCallback(
     async (
@@ -225,7 +228,7 @@ export function useMobileShareInSession({
       const preparing = items.some((item) => item.preparing)
       const failedPrep = items.some((item) => item.failed || !item.file)
       if (preparing || failedPrep || preparationError) {
-        toast.error(preparationError ?? "Shared files are not ready")
+        toast.error(preparationError ?? t("Shared files are not ready"))
         return { failedIds: targets.map((t) => t.id) }
       }
 
@@ -307,7 +310,7 @@ export function useMobileShareInSession({
         urlsRef.current.clear()
         await onComplete(batch.batchId)
         toast.success(
-          succeededIds.length === 1 ? "Sent" : `Sent to ${succeededIds.length} chats`,
+          succeededIds.length === 1 ? t("Sent") : `Sent to ${succeededIds.length} chats`,
         )
         return { failedIds: [] }
       }
@@ -315,11 +318,11 @@ export function useMobileShareInSession({
       toast.error(
         succeededIds.length > 0
           ? `Sent to ${succeededIds.length}, failed for ${failedIds.length}`
-          : "Failed to send",
+          : t("Failed to send"),
       )
       return { failedIds }
     },
-    [author, batch, items, onComplete, preparationError, sendDmMessage, sendMessage, uploadFile],
+    [t, author, batch, items, onComplete, preparationError, sendDmMessage, sendMessage, uploadFile],
   )
 
   const cancel = useCallback(() => {

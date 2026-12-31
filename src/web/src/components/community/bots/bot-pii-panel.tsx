@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { ArrowRight, Bot, MessageSquare, Shield } from "@/components/icons/lucide"
@@ -18,6 +20,7 @@ import { HOME_TAB_COLUMN_CLASS } from "../home-tab-layout"
 import { BotSelectMenuContent, BotSelectMenuItem } from "./bot-select-menu"
 
 function PiiLocalInfoPopover() {
+  const { t } = useLocale()
   return (
     <Popover>
       <PopoverTrigger
@@ -27,36 +30,36 @@ function PiiLocalInfoPopover() {
         className="max-sm:-ml-2 min-h-11 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground sm:min-h-7 sm:h-7"
       >
         <Shield aria-hidden="true" className="size-3.5 shrink-0" />
-        Local only
+        {t("Local only")}
       </PopoverTrigger>
       <PopoverContent
         side="bottom"
         align="start"
         className="flex w-88 max-w-[calc(var(--app-safe-width)-2rem)] flex-col gap-3 p-4"
       >
-        <PopoverTitle className="text-sm font-semibold leading-tight">How local checks work</PopoverTitle>
+        <PopoverTitle className="text-sm font-semibold leading-tight">{t("How local checks work")}</PopoverTitle>
         <div
-          aria-label="Bot to local filters to Alook"
+          aria-label={t("Bot to local filters to Alook")}
           className="flex flex-wrap items-center justify-center gap-1.5 rounded-lg bg-muted/50 px-3 py-2.5"
         >
           <Badge variant="secondary" className="gap-1">
             <Bot aria-hidden="true" className="size-3" />
-            Bot
+            {t("Bot")}
           </Badge>
           <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
           <Badge variant="outline" className="gap-1 bg-background">
             <Shield aria-hidden="true" className="size-3" />
-            Local filters
+            {t("Local filters")}
           </Badge>
           <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
           <Badge variant="secondary" className="gap-1">
             <MessageSquare aria-hidden="true" className="size-3" />
-            Alook
+            {t("Alook")}
           </Badge>
         </div>
         <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-          <li>Runs on your computer — Alook servers never see your rules.</li>
-          <li>Checks outgoing messages, files, and images, and stops the send if a filter matches.</li>
+          <li>{t("Runs on your computer — Alook servers never see your rules.")}</li>
+          <li>{t("Checks outgoing messages, files, and images, and stops the send if a filter matches.")}</li>
         </ul>
       </PopoverContent>
     </Popover>
@@ -71,18 +74,19 @@ export function BotPiiPanel({ bots, selectedId, onSelect, emptyAction, embedded 
   embedded?: boolean
   children: ReactNode
 }) {
+  const { t } = useLocale()
   const selected = bots.find(bot => bot.id === selectedId)
   const content = (
     <div className="flex w-full flex-1 flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Checks outgoing messages, files, and images on your computer and blocks anything that matches.
+          {t("Checks outgoing messages, files, and images on your computer and blocks anything that matches.")}
         </p>
         <PiiLocalInfoPopover />
       </div>
       {bots.length ? (
         <div className="flex flex-col items-start gap-2 pb-2">
-          <label id="pii-bot-label" className="text-sm font-medium">Bot</label>
+          <label id="pii-bot-label" className="text-sm font-medium">{t("Bot")}</label>
           <div className="w-full sm:max-w-xs">
             <Select
               value={selectedId}
@@ -136,9 +140,9 @@ export function BotPiiPanel({ bots, selectedId, onSelect, emptyAction, embedded 
             <div className="aspect-200/130 w-full"><CreateTile /></div>
           </div>
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-medium text-foreground">Create a bot first</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Create a bot first")}</h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              Filters belong to a bot. Create one in My Bots, then manage its filters here.
+              {t("Filters belong to a bot. Create one in My Bots, then manage its filters here.")}
             </p>
           </div>
           {emptyAction}
@@ -155,7 +159,7 @@ export function BotPiiPanel({ bots, selectedId, onSelect, emptyAction, embedded 
     >
       <section aria-labelledby="pii-heading" data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col gap-6 sm:gap-8`}>
         <header className="max-sm:sr-only">
-          <h1 id="pii-heading" className="text-xl font-medium text-foreground">Privacy</h1>
+          <h1 id="pii-heading" className="text-xl font-medium text-foreground">{t("Privacy")}</h1>
         </header>
         {content}
       </section>
@@ -169,12 +173,13 @@ export function BotPiiWorkspace({ action, reload, children, playground }: {
   children: ReactNode
   playground: ReactNode
 }) {
+  const { t } = useLocale()
   return <div className="grid min-w-0 gap-8 @min-4xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
     <section className="flex min-w-0 flex-col gap-4" aria-labelledby="pii-filters-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 id="pii-filters-heading" className="text-base font-medium">Active filters</h3>
-          <p className="text-xs text-muted-foreground">Checked top to bottom.</p>
+          <h3 id="pii-filters-heading" className="text-base font-medium">{t("Active filters")}</h3>
+          <p className="text-xs text-muted-foreground">{t("Checked top to bottom.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">{action}{reload}</div>
       </div>
@@ -182,8 +187,8 @@ export function BotPiiWorkspace({ action, reload, children, playground }: {
     </section>
     <section className="flex min-w-0 flex-col gap-4" aria-labelledby="pii-playground-heading">
       <div>
-        <h3 id="pii-playground-heading" className="text-base font-medium">Test a message</h3>
-        <p className="text-xs text-muted-foreground">Check if a draft would be blocked or allowed.</p>
+        <h3 id="pii-playground-heading" className="text-base font-medium">{t("Test a message")}</h3>
+        <p className="text-xs text-muted-foreground">{t("Check if a draft would be blocked or allowed.")}</p>
       </div>
       {playground}
     </section>

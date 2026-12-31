@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useRef, useState, type ReactElement } from "react"
 import type { BotCloneSummary } from "@alook/shared"
@@ -108,6 +110,7 @@ export function DmSidebarBotTasksFolder({
   }
   className?: string
 }) {
+  const { t } = useLocale()
   const [showAll, setShowAll] = useState(defaultShowAll)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -143,7 +146,7 @@ export function DmSidebarBotTasksFolder({
       title={DELETE_BOT_CHAT_DIALOG_COPY.title}
       description={DELETE_BOT_CHAT_DIALOG_COPY.description}
       confirmLabel={DELETE_BOT_CHAT_DIALOG_COPY.label}
-      loadingLabel="Deleting…"
+      loadingLabel={t("Deleting…")}
       loading={deleting}
       confirmDisabled={!onDeleteSidechat}
       confirmVariant="destructive"
@@ -169,10 +172,10 @@ export function DmSidebarBotTasksFolder({
           data-slot="dm-bot-tasks-folder"
           data-testid={folderId}
           role="region"
-          aria-label="Chats"
+          aria-label={t("Chats")}
           className={cn(styles.folder, className)}
         >
-      {showLoading && <span role="status" className="sr-only">Loading chats</span>}
+      {showLoading && <span role="status" className="sr-only">{t("Loading chats")}</span>}
       <ul
         data-slot="dm-bot-tasks-list"
         aria-busy={showLoading || undefined}
@@ -225,7 +228,7 @@ export function DmSidebarBotTasksFolder({
               <span aria-hidden="true" className={styles.indicator}>
                 {working ? <BotTaskSpinner /> : <span data-slot="dm-bot-task-idle-dot" className={styles.idleDot} />}
               </span>
-              <span className="sr-only">{working ? "Working:" : "Idle:"}</span>
+              <span className="sr-only">{working ? t("Working:") : t("Idle:")}</span>
               <span className={styles.body}>
                 <span className="flex min-w-0 items-center gap-1.5">
                   <span
@@ -238,7 +241,7 @@ export function DmSidebarBotTasksFolder({
                     )}
                   >{task.purpose}</span>
                   {showUnread && (
-                    <span data-slot="dm-bot-sidechat-unread" aria-label="Unread" className="size-1.5 shrink-0 rounded-full bg-primary" />
+                    <span data-slot="dm-bot-sidechat-unread" aria-label={t("Unread")} className="size-1.5 shrink-0 rounded-full bg-primary" />
                   )}
                 </span>
                 {(modelProvider || displayModelLabel) && (
@@ -286,7 +289,7 @@ export function DmSidebarBotTasksFolder({
             "transition-colors duration-150 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center motion-reduce:transition-none",
           )}
         >
-          {showAll ? "Show fewer" : "Show more"}
+          {showAll ? t("Show fewer") : t("Show more")}
         </button>
       )}
         </div>

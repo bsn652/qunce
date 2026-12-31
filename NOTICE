@@ -1,0 +1,14 @@
+Qunce (群策)
+An independent derivative of Alook, https://github.com/alookai/alook
+Upstream revision 14fbe5c9db35b4c5d3bd1ab090ddd57a356006b0
+Copyright 2026 Alook
+
+Qunce modifications include local Windows startup and packaging, encrypted
+credential storage, the bilingual Web interface, local sign-up, group
+discussion controls, HTTP model adapters, restricted Codex CLI and Claude Code
+profiles, local access checks, navigation, product identity, tests and
+documentation. The upstream project is not the publisher of this derivative.
+The Apache License, Version 2.0 is included in LICENSE.
+Existing third-party attribution files remain at
+src/daemon/THIRD_PARTY_NOTICES.md and
+src/web/src/components/icons/THIRD_PARTY_NOTICES.md.

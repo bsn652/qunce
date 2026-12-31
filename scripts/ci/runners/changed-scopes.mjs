@@ -1,3 +1,4 @@
+// Modified by Qunce for bilingual local use.
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import {
@@ -256,8 +257,10 @@ export function queryNativeTasks({ root = ROOT, baseSha, headSha, manifest = loa
   const localTurbo = process.platform === "win32" ? null : resolve(root, "node_modules", ".bin", "turbo")
   const useLocalTurbo = Boolean(localTurbo && existsSync(localTurbo))
   const query = (source) => {
-    const command = useLocalTurbo ? localTurbo : (process.platform === "win32" ? "pnpm.cmd" : "pnpm")
-    const args = useLocalTurbo ? ["query", source] : ["exec", "turbo", "query", source]
+    const win = process.platform === "win32"
+    const command = win ? process.execPath : useLocalTurbo ? localTurbo : "pnpm"
+    const args = win ? [resolve(root, "node_modules/turbo/bin/turbo"), "query", source]
+      : useLocalTurbo ? ["query", source] : ["exec", "turbo", "query", source]
     const result = JSON.parse(execute(command, args, {
       cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
       env: { ...isolatedRepositoryGitEnvironment(), GIT_OPTIONAL_LOCKS: "0" },

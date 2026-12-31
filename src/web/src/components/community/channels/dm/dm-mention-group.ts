@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { useSyncExternalStore } from "react"
 import { MAX_GROUP_DM_MEMBERS } from "@alook/shared"
 import { extractChatMentionedUserIds } from "@alook/shared/chat-markdown"
@@ -161,7 +163,7 @@ export function resolveDmMentionedOtherContacts({
 
 export function formatProposedGroupNames(members: readonly Pick<DmMentionGroupParticipant, "name">[]): string {
   const names = members.map((member) => member.name.trim()).filter(Boolean)
-  if (names.length === 0) return "these contacts"
+  if (names.length === 0) return currentText("these contacts")
   if (names.length === 1) return names[0]!
   if (names.length === 2) return `${names[0]} and ${names[1]}`
   if (names.length === 3) return `${names[0]}, ${names[1]}, and ${names[2]}`

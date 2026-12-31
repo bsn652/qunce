@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { loadAndSeedProfiles } from "@/lib/community/account-cache-lifecycle"
 import { CommunitySelfProfileReadSchema, parseCommunitySelfProfileRead } from "@alook/shared"
 import { measureAnalyticsOperation, trackDailyActivePing } from "@/lib/analytics-foundation"
@@ -90,6 +92,7 @@ function ProfileAccountBoundary({
 }
 
 function CommunityBootstrap({ children, viewerId }: { children: ReactNode; viewerId: string }) {
+  const { t } = useLocale()
   const profileQueryClient = useQueryClient()
   const pathname = usePathname()
   const registry = getCommunityDbRegistry(profileQueryClient)
@@ -271,15 +274,15 @@ function CommunityBootstrap({ children, viewerId }: { children: ReactNode; viewe
     return (
       <CommunitySessionPendingFrame pathname={pathname}>
         {failed ? <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-8" role="alert">
-          <p>Could not load your profile.</p>
+          <p>{t("Could not load your profile.")}</p>
           {projection.isError
-            ? <Button size="lg" onClick={handleReload}>Reload</Button>
+            ? <Button size="lg" onClick={handleReload}>{t("Reload")}</Button>
             : stalled && !isError
               ? <div className="flex items-center gap-2">
-                  <Button size="lg" onClick={handleRetry}>Try again</Button>
-                  <Button size="lg" variant="outline" onClick={handleReload}>Reload</Button>
+                  <Button size="lg" onClick={handleRetry}>{t("Try again")}</Button>
+                  <Button size="lg" variant="outline" onClick={handleReload}>{t("Reload")}</Button>
                 </div>
-              : <Button size="lg" disabled={isFetching} onClick={handleRetry}>Try again</Button>}
+              : <Button size="lg" disabled={isFetching} onClick={handleRetry}>{t("Try again")}</Button>}
         </div> : undefined}
       </CommunitySessionPendingFrame>
     )

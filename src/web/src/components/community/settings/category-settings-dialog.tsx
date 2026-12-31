@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
@@ -18,6 +20,7 @@ export function CategorySettingsDialog({ name, isPrivate, onClose, onSave }: {
   onClose: () => void
   onSave: (name: string) => void
 }) {
+  const { t } = useLocale()
   const [nameDraft, setNameDraft] = useAtom(useCreateAtom(name))
   const trimmedName = nameDraft.trim()
   const dirty = trimmedName !== name.trim()
@@ -30,11 +33,11 @@ export function CategorySettingsDialog({ name, isPrivate, onClose, onSave }: {
     <CreateDialogShell
       dirty={dirty}
       onClose={onClose}
-      title="Category settings"
+      title={t("Category settings")}
       footer={(requestClose) => (
         <>
-          <Button variant="ghost" size="sm" onClick={requestClose}>Cancel</Button>
-          <Button size="sm" onClick={save} disabled={!trimmedName || !dirty}>Save</Button>
+          <Button variant="ghost" size="sm" onClick={requestClose}>{t("Cancel")}</Button>
+          <Button size="sm" onClick={save} disabled={!trimmedName || !dirty}>{t("Save")}</Button>
         </>
       )}
     >
@@ -44,9 +47,9 @@ export function CategorySettingsDialog({ name, isPrivate, onClose, onSave }: {
           value={nameDraft}
           onChange={(e) => setNameDraft(e.target.value)}
           onKeyDown={onEnterSubmit(save)}
-          placeholder="e.g. Text channels"
+          placeholder={t("e.g. Text channels")}
           autoFocus
-          aria-label="Category name"
+          aria-label={t("Category name")}
           className={[
             "w-full rounded-none border-0 border-b border-transparent bg-transparent p-0",
             "text-3xl font-medium leading-tight tracking-tight shadow-none outline-none",

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { Ref } from "react"
 import { Check, ChevronDown } from "@/components/icons/lucide"
@@ -84,10 +86,11 @@ export function formatGenUiReplySummary(text: string): string {
 }
 
 function GenUiAnsweredBadge() {
+  const { t } = useLocale()
   return (
     <Badge variant="secondary" className="shrink-0 gap-1 text-2xs font-medium">
       <Check isAnimated={false} className="size-3 text-primary" aria-hidden />
-      <span>Answered</span>
+      <span>{t("Answered")}</span>
     </Badge>
   )
 }
@@ -106,6 +109,7 @@ export function GenUiCollapsedCard({
   onExpand: () => void
   toggleButtonRef?: Ref<HTMLButtonElement>
 }) {
+  const { t } = useLocale()
   const summary = formatGenUiReplySummary(replyText)
   return (
     <Card
@@ -139,7 +143,7 @@ export function GenUiCollapsedCard({
               <GenUiAnsweredBadge />
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
-              <span>Show</span>
+              <span>{t("Show")}</span>
               <ChevronDown isAnimated={false} className="size-4" aria-hidden />
             </span>
           </span>
@@ -169,6 +173,7 @@ export function GenUiExpandedReviewBar({
   onCollapse: () => void
   toggleButtonRef?: Ref<HTMLButtonElement>
 }) {
+  const { t } = useLocale()
   const summary = formatGenUiReplySummary(replyText)
   return (
     <div data-genui-review-bar="" className="flex min-w-0 items-center justify-between gap-2">
@@ -189,7 +194,7 @@ export function GenUiExpandedReviewBar({
         type="button"
         data-genui-toggle=""
         aria-expanded={true}
-        aria-label={`Collapse ${title}`}
+        aria-label={t("Collapse {name}", { name: title })}
         onClick={onCollapse}
         className={cn(
           TOGGLE_BASE_CLS,
@@ -197,7 +202,7 @@ export function GenUiExpandedReviewBar({
           "text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-7",
         )}
       >
-        <span>Hide</span>
+        <span>{t("Hide")}</span>
         <ChevronDown isAnimated={false} className="size-4 rotate-180" aria-hidden />
       </button>
     </div>

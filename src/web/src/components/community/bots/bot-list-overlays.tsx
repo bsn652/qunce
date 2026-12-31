@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { english, type Translator } from "@/i18n/locale"
 import { overlayLoad } from "@/lib/overlay-load"
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -24,6 +26,7 @@ import { BillingSheet } from "@/components/community/billing/billing-sheet"
 
 export function renderBotListOverlaySlots(
   controller: BotListController,
+  t: Translator = english.t,
 ): BotListOverlaySlots {
   return {
     billing: <BillingSheet open={controller.billingOpen && controller.canShowLimit} onOpenChange={controller.setBillingOpen} summary={controller.planSummary} offers={controller.billingOffers} onViewPlan={controller.viewPlan} />,
@@ -72,9 +75,9 @@ export function renderBotListOverlaySlots(
         alert
         open={!!controller.confirmDelete}
         onOpenChange={(open) => !open && controller.setConfirmDelete(null)}
-        title={`Delete ${controller.confirmDelete?.name}?`}
-        description="This bot will be removed from every server and stop working right away. Its local memory and workspace files on the connected machine will be permanently deleted. Past messages remain in history with the bot's current name and avatar."
-        confirmLabel="Delete"
+        title={t("Delete {name}?", { name: controller.confirmDelete?.name ?? "" })}
+        description={t("This bot will be removed from every server and stop working right away. Its local memory and workspace files on the connected machine will be permanently deleted. Past messages remain in history with the bot's current name and avatar.")}
+        confirmLabel={t("Delete")}
         onConfirm={controller.deleteConfirmedBot}
       />
     ),
@@ -83,9 +86,9 @@ export function renderBotListOverlaySlots(
         alert
         open={!!controller.confirmReset}
         onOpenChange={(open) => !open && controller.setConfirmReset(null)}
-        title="Restart this bot?"
-        description="The bot will stop what it's doing and start fresh. Your saved memory and pending tasks will not be lost."
-        confirmLabel="Restart"
+        title={t("Restart this bot?")}
+        description={t("The bot will stop what it's doing and start fresh. Your saved memory and pending tasks will not be lost.")}
+        confirmLabel={t("Restart")}
         confirmTestId="bot-reset-confirm"
         onConfirm={controller.resetConfirmedBot}
       />
@@ -95,9 +98,9 @@ export function renderBotListOverlaySlots(
         alert
         open={!!controller.confirmResetMachine}
         onOpenChange={(open) => !open && controller.setConfirmResetMachine(null)}
-        title={`Restart all bots on ${controller.confirmResetMachine ? controller.machineName(controller.confirmResetMachine) : "this machine"}?`}
-        description="All bots on this machine will stop current work and start fresh. Saved memory and tasks stay safe."
-        confirmLabel="Restart all"
+        title={t("Restart all bots on {name}?", { name: controller.confirmResetMachine ? controller.machineName(controller.confirmResetMachine) : t("this machine") })}
+        description={t("All bots on this machine will stop current work and start fresh. Saved memory and tasks stay safe.")}
+        confirmLabel={t("Restart all")}
         confirmTestId="machine-reset-all-confirm"
         onConfirm={controller.resetConfirmedMachine}
       />

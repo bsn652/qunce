@@ -1,5 +1,8 @@
+// Modified by Qunce for bilingual local use.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
+import { systemSummary } from "@/i18n/messages"
 import { memo, useMemo, useState, type ReactNode } from "react"
 import type React from "react"
 import { Brain, CalendarDays, Check, ChevronRight, FileText, InfoIcon, Link2, MessageSquare, MessagesSquare, Pencil, Shield, UserMinus, UserPlus, Users } from "@/components/icons/lucide"
@@ -199,6 +202,7 @@ function MemoryUpdateEditorialBody({
   update: BotMemoryUpdatePayload
   hasAvatar: boolean
 }) {
+  const { t } = useLocale()
   const hasSections = !update.piiFiltered && Boolean(update.sections?.length)
   const hasExperiences = Boolean(update.experiences?.length)
   const isEmpty = !update.piiFiltered && !hasSections && !hasExperiences
@@ -212,11 +216,11 @@ function MemoryUpdateEditorialBody({
         <div data-slot="memory-update-pii-hidden" className="space-y-0.5">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Shield className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
-            <span>Details hidden by privacy filter</span>
+            <span>{t("Details hidden by privacy filter")}</span>
           </div>
           {update.memoryChanged ? (
             <p className="pl-5 text-xs text-muted-foreground/75">
-              Memory · {formatLineCountDetail(update.addedLines, update.removedLines)}
+              {t("Memory ·")} {formatLineCountDetail(update.addedLines, update.removedLines)}
             </p>
           ) : null}
         </div>
@@ -268,18 +272,18 @@ function MemoryUpdateEditorialBody({
 
       {update.truncated ? (
         <p className="text-xs text-muted-foreground/65">
-          Earlier lines shown; remaining changes were truncated.
+          {t("Earlier lines shown; remaining changes were truncated.")}
         </p>
       ) : isEmpty ? (
         <p className="text-xs text-muted-foreground/65">
-          Memory updated.
+          {t("Memory updated.")}
         </p>
       ) : null}
 
       {hasExperiences ? (
         <div data-slot="memory-update-experiences" className="space-y-1">
           <div className="text-xs font-medium tracking-wide text-muted-foreground/75">
-            Notes
+            {t("Notes")}
           </div>
           <ul className="space-y-1">
             {update.experiences!.map((exp) => {
@@ -321,7 +325,8 @@ export const MutedSystemEventRow = memo(function MutedSystemEventRow({
   const expanded = overrideExpanded ?? defaultExpanded
   const canonicalIdentity = useCanonicalCommunityIdentity(event.actorId)
   const source = (canonicalIdentity?.name?.trim() || event.source.trim())
-  const summary = event.summary.trim()
+  const { locale } = useLocale()
+  const summary = event.eventKind === "system" ? systemSummary(locale, event.summary.trim()) : event.summary.trim()
   const dmPeer = event.dmPeer
   const memoryUpdate = event.memoryUpdate
   const showSource = (Boolean(memoryUpdate) || !hideActorName)
@@ -397,7 +402,7 @@ export const MutedSystemEventRow = memo(function MutedSystemEventRow({
           {dmPeer ? (
             <span
               className="inline-flex min-w-0 items-center gap-1 overflow-hidden text-muted-foreground"
-              title={event.summaryTitle ?? summary}
+              title={event.summaryTitle && event.eventKind === "system" ? systemSummary(locale, event.summaryTitle) : event.summaryTitle ?? summary}
             >
               <span className="shrink-0">{dmPeer.direction}</span>
               <span className="inline-flex shrink-0 items-center">
@@ -418,7 +423,7 @@ export const MutedSystemEventRow = memo(function MutedSystemEventRow({
               ) : null}
             </span>
           ) : (
-            <span className="min-w-0 truncate text-muted-foreground" title={event.summaryTitle ?? summary}>
+            <span className="min-w-0 truncate text-muted-foreground" title={event.summaryTitle && event.eventKind === "system" ? systemSummary(locale, event.summaryTitle) : event.summaryTitle ?? summary}>
               {event.eventKind === "system" ? renderSystemSummaryWithRefs(summary) : summary}
             </span>
           )}
@@ -461,10 +466,11 @@ export const MutedSystemEventFoldRow = memo(function MutedSystemEventFoldRow({
   onToggle?: () => void
   onToggleGroup?: (groupId: string, memberGroupIds?: readonly string[]) => void
 }) {
+  const { t } = useLocale()
   const noun = count === 1 ? "event" : "events"
   const label = expanded
-    ? `Hide ${count} earlier ${noun}`
-    : `${count} earlier ${noun}`
+    ? t("Hide {count} earlier {unit}", { count, unit: noun })
+    : t("{count} earlier {unit}", { count, unit: noun })
 
   return (
     <div

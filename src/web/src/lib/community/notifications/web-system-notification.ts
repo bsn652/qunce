@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { isTauri } from "@alook/shared/mode"
 import { registerAccountStorageResetListener } from "@/lib/account-storage-reset"
 import {
@@ -67,14 +69,14 @@ export function getWebNotificationSupportStatus(): WebNotificationSupportStatus 
   if (typeof window === "undefined") return "unsupported"
   if (isTauri()) return "native"
   if (isIosWebDevice() && !isStandaloneDisplayMode()) return "ios_install_required"
-  if (!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator)) {
+  if (!window.isSecureContext || !(currentText("Notification") in window) || !("serviceWorker" in navigator)) {
     return "unsupported"
   }
   return "supported"
 }
 
 export function getWebNotificationPermission(): NotificationPermission | "unsupported" {
-  if (typeof window === "undefined" || !("Notification" in window)) return "unsupported"
+  if (typeof window === "undefined" || !(currentText("Notification") in window)) return "unsupported"
   try {
     return window.Notification.permission
   } catch {

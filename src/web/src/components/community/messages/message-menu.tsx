@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { ExternalLink, Reply, Pin, Share, Trash2 } from "@/components/icons/lucide";
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
@@ -80,6 +82,7 @@ function IconSlot({ icon: Icon }: { icon?: Item["icon"] }) {
 }
 
 export function MessageContextItems(props: MessageMenuHandlers & MessageLinkMenuHandlers) {
+  const { label } = useLocale()
   const allItems = messageMenuItems(props)
   const regularItems = allItems.filter((item) => !item.destructive)
   const destructiveItems = allItems.filter((item) => item.destructive)
@@ -88,19 +91,19 @@ export function MessageContextItems(props: MessageMenuHandlers & MessageLinkMenu
     <>
       {regularItems.map((it) => (
         <ContextMenuItem key={it.label} onClick={it.onClick}>
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </ContextMenuItem>
       ))}
       {linkItems.length > 0 && regularItems.length > 0 && <ContextMenuSeparator />}
       {linkItems.map((it) => (
         <ContextMenuItem key={it.label} onClick={it.onClick}>
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </ContextMenuItem>
       ))}
       {destructiveItems.length > 0 && (regularItems.length > 0 || linkItems.length > 0) && <ContextMenuSeparator />}
       {destructiveItems.map((it) => (
         <ContextMenuItem key={it.label} variant="destructive" onClick={it.onClick}>
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </ContextMenuItem>
       ))}
     </>
@@ -111,6 +114,7 @@ export function MessageDropdownItems({
   touch = false,
   ...props
 }: MessageMenuHandlers & MessageLinkMenuHandlers & { touch?: boolean }) {
+  const { label } = useLocale()
   const allItems = messageMenuItems(props)
   const regularItems = allItems.filter((item) => !item.destructive)
   const destructiveItems = allItems.filter((item) => item.destructive)
@@ -123,7 +127,7 @@ export function MessageDropdownItems({
           onClick={it.onClick}
           className={touch ? "min-h-11" : undefined}
         >
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </DropdownMenuItem>
       ))}
       {linkItems.length > 0 && regularItems.length > 0 && <DropdownMenuSeparator />}
@@ -133,7 +137,7 @@ export function MessageDropdownItems({
           onClick={it.onClick}
           className={touch ? "min-h-11" : undefined}
         >
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </DropdownMenuItem>
       ))}
       {destructiveItems.length > 0 && (regularItems.length > 0 || linkItems.length > 0) && <DropdownMenuSeparator />}
@@ -144,7 +148,7 @@ export function MessageDropdownItems({
           onClick={it.onClick}
           className={touch ? "min-h-11" : undefined}
         >
-          <IconSlot icon={it.icon} /> {it.label}
+          <IconSlot icon={it.icon} /> {label(it.label)}
         </DropdownMenuItem>
       ))}
     </>

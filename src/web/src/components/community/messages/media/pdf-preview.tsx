@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { EmptyState } from "../../empty-state"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
@@ -64,7 +67,7 @@ function pdfErrorMessage(error: unknown): string {
   if (error instanceof Error && error.name === "PasswordException") {
     return "Password-protected PDFs aren’t supported yet"
   }
-  return "Couldn’t open this PDF"
+  return currentText("Couldn’t open this PDF")
 }
 
 function useElementWidth(ref: React.RefObject<HTMLDivElement | null>): number {
@@ -93,6 +96,7 @@ function PdfPage({
   pageNumber: number
   availableWidth: number
 }) {
+  const { t } = useLocale()
   const containerRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [nearby, setNearby] = useAtom(useCreateAtom(false))
@@ -174,18 +178,18 @@ function PdfPage({
     <section
       ref={containerRef}
       data-testid={tid.pdfPreviewPage(pageNumber)}
-      aria-label={`Page ${pageNumber}`}
+      aria-label={t("Page {index}", { index: pageNumber })}
       className="relative w-full overflow-hidden rounded-lg bg-background shadow-(--e1)"
       style={{ aspectRatio }}
     >
       {status === "loading" && (
         <div
           role="status"
-          aria-label={`Loading page ${pageNumber}`}
+          aria-label={t("Loading page {index}", { index: pageNumber })}
           aria-busy="true"
           className="absolute inset-0 flex flex-col gap-3 p-6"
         >
-          <span className="sr-only">Loading page {pageNumber}…</span>
+          <span className="sr-only">{t("Loading page")} {pageNumber}…</span>
           <Skeleton aria-hidden="true" className="h-5 w-1/3 rounded" />
           <Skeleton aria-hidden="true" className="h-3.5 w-full rounded" />
           <Skeleton aria-hidden="true" className="h-3.5 w-11/12 rounded" />
@@ -195,12 +199,12 @@ function PdfPage({
       )}
       {status === "error" && (
         <div role="alert" className="absolute inset-0 flex flex-col px-4">
-          <EmptyState icon={FileWarning} label={`Couldn’t show page ${pageNumber}`} />
+          <EmptyState icon={FileWarning} label={t("Couldn’t show page {index}", { index: pageNumber })} />
         </div>
       )}
       <canvas
         ref={canvasRef}
-        aria-label={`Rendered page ${pageNumber}`}
+        aria-label={t("Rendered page {index}", { index: pageNumber })}
         className={status === "ready" ? "block h-auto w-full" : "invisible block h-auto w-full"}
       />
     </section>
@@ -228,6 +232,7 @@ function PdfPages({ document }: { document: PDFDocumentProxy }) {
 }
 
 export function PdfPreview({ data }: { data: Uint8Array<ArrayBuffer> }) {
+  const { t } = useLocale()
   const [state, setState] = useAtom(useCreateAtom<DocumentState>({
     status: "loading",
     document: null,
@@ -282,11 +287,11 @@ export function PdfPreview({ data }: { data: Uint8Array<ArrayBuffer> }) {
         <div
           data-testid={tid.pdfPreviewStatus}
           role="status"
-          aria-label="Loading PDF"
+          aria-label={t("Loading PDF")}
           aria-busy="true"
           className="p-4"
         >
-          <span className="sr-only">Loading PDF…</span>
+          <span className="sr-only">{t("Loading PDF…")}</span>
           <div aria-hidden="true" className="mx-auto flex w-full max-w-5xl flex-col gap-4">
             <div className="aspect-8.5/11 w-full space-y-3 rounded-lg bg-background p-6 shadow-(--e1)">
               <Skeleton className="h-5 w-1/3 rounded" />

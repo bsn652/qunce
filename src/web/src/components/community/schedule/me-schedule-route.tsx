@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo, useState } from "react"
 import { useCommunityModuleLocation } from "@/contexts/community/module-route"
@@ -30,6 +32,7 @@ const ASK_BOT_SCHEDULE_PROMPT =
   "Help me set up a recurring or one-time schedule for yourself. First ask me what task I want scheduled, when it should run, and which conversation to post in."
 
 export default function MeSchedulePage() {
+  const { t } = useLocale()
   const handlers = useUiHandlers()
   const { router } = useCommunityModuleLocation()
   const bots = useBots()
@@ -143,10 +146,10 @@ export default function MeSchedulePage() {
         botId,
         content: prompt ?? ASK_BOT_SCHEDULE_PROMPT,
         mode: "draft",
-        errorMessage: "Couldn’t open the schedule chat. Try again.",
+        errorMessage: t("Couldn’t open the schedule chat. Try again."),
       })
     },
-    [startBotChat],
+    [t, startBotChat],
   )
 
   const handleOpenBots = useCallback(() => {
@@ -155,7 +158,7 @@ export default function MeSchedulePage() {
   }, [handlers, router])
 
   const loadError = scheduleQuery.isError && !scheduleQuery.data
-    ? "Couldn’t load your schedule — check your connection and retry."
+    ? t("Couldn’t load your schedule — check your connection and retry.")
     : null
 
   return (

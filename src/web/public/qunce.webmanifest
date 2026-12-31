@@ -1,0 +1,20 @@
+{
+  "name": "群策 · 本地协作空间",
+  "short_name": "群策",
+  "description": "人与智能体的本地协作空间",
+  "lang": "zh-CN",
+  "id": "/qunce",
+  "start_url": "/sign-in",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#12594e",
+  "icons": [
+    {
+      "src": "/qunce.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

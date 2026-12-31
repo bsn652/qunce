@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { LocalNotice } from "@/i18n/local-notices"
+import { LanguagePicker, useLocale } from "@/i18n/locale"
 import { useCommunityViewSource } from "@/hooks/community/use-community-view-source"
 import { WEB_BUILD_ID } from "@/lib/web-build"
 import type { CommunityProfile } from "@/lib/community/models/people"
@@ -91,22 +94,25 @@ const USER_SETTINGS_TABS: SettingsShellTab<UserSettingsTab>[] = [
   { value: "terms", label: "Terms of Service", icon: FileText },
 ]
 
+const localPreview = process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1"
 const CACHE_SIZE_QUERY_KEY = ["device", "cache", "size"] as const
 
 function AdvancedVersionFooter({ webVersion = process.env.NEXT_PUBLIC_APP_VERSION }: { webVersion?: string }) {
+  const { t, label } = useLocale()
   if (!webVersion) return null
   return (
     <footer
       data-testid={tid.settingsWebVersion}
       className="mt-auto pt-8 font-mono text-xs tabular-nums text-muted-foreground"
     >
-      Web v{webVersion}
-      <span className="block break-all select-text" data-web-build-id={WEB_BUILD_ID}>Build {WEB_BUILD_ID}</span>
+      {t("Web v")}{webVersion}
+      <span className="block break-all select-text" data-web-build-id={WEB_BUILD_ID}>{t("Build")} {label(WEB_BUILD_ID)}</span>
     </footer>
   )
 }
 
 export function AdvancedSettings({ showVersionFooter = true }: { showVersionFooter?: boolean } = {}) {
+  const { t, label } = useLocale()
   const [confirmOpen, setConfirmOpen] = useAtom(useCreateAtom(false))
   const [clearError, setClearError] = useAtom(useCreateAtom<string | null>(null))
   const queryClient = useQueryClient()
@@ -126,10 +132,10 @@ export function AdvancedSettings({ showVersionFooter = true }: { showVersionFoot
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={(o) => { if (!o) setConfirmOpen(false) }}
-        title="Clear temporary files?"
-        description="Deletes saved copies on this device to free space or fix loading glitches. Your messages stay safe and reload automatically."
-        confirmLabel="Clear temporary files"
-        loadingLabel="Clearing..."
+        title={t("Clear temporary files?")}
+        description={t("Deletes saved copies on this device to free space or fix loading glitches. Your messages stay safe and reload automatically.")}
+        confirmLabel={t("Clear temporary files")}
+        loadingLabel={t("Clearing...")}
         loading={clearing}
         onConfirm={async () => {
           setClearError(null)
@@ -156,7 +162,7 @@ export function AdvancedSettings({ showVersionFooter = true }: { showVersionFoot
                 ? error.message.trim()
                 : ""
             const clearErr = !rawMsg || /indexeddb|cachestorage/i.test(rawMsg)
-              ? "Couldn’t finish clearing temporary files. Close other Alook tabs or refresh the page and try again."
+              ? t("Couldn’t finish clearing temporary files. Close other Alook tabs or refresh the page and try again.")
               : rawMsg
             setClearError(clearErr)
             toastApiError(null, clearErr, assertActive)
@@ -167,27 +173,27 @@ export function AdvancedSettings({ showVersionFooter = true }: { showVersionFoot
       <div className="flex min-h-full w-full flex-col">
         <section className="space-y-3">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-base font-medium tracking-tight">Temporary files</h2>
+            <h2 className="text-base font-medium tracking-tight">{t("Temporary files")}</h2>
             <span
               data-testid={tid.settingsCacheSize}
               className="font-mono text-sm tabular-nums text-foreground"
             >
               {cacheSize === "loading"
-                ? "Calculating…"
+                ? t("Calculating…")
                 : cacheSize === "unavailable"
-                  ? "Unavailable"
-                  : formatBytes(cacheSize)}
+                  ? t("Unavailable")
+                  : formatBytes(cacheSize).replace(/[A-Z]+$/, label)}
             </span>
           </div>
           {clearError && <p role="alert" className="text-sm text-destructive">{clearError}</p>}
           <p className="text-sm text-muted-foreground">
-            Clear saved copies on this device to free space or fix loading glitches. Your messages stay safe.
+            {t("Clear saved copies on this device to free space or fix loading glitches. Your messages stay safe.")}
           </p>
           <Button
             variant="outline"
             onClick={() => setConfirmOpen(true)}
           >
-            Clear temporary files
+            {t("Clear temporary files")}
           </Button>
         </section>
         {showVersionFooter ? <AdvancedVersionFooter /> : null}
@@ -245,6 +251,7 @@ export function UserSettings({
   onAccountDeleted: () => Promise<void>
   onUploadAvatar?: () => void
 } & Pick<CommunityProfile, "statusEmoji" | "statusText">) {
+  const { t, label } = useLocale()
   // Mount owns the draft; WS echoes must not replace unsaved edits.
   const [name, setName] = useAtom(useCreateAtom(userName))
   const [value, setValue] = useAtom(useCreateAtom(aboutMe))
@@ -259,6 +266,8 @@ export function UserSettings({
   const billingEnabled = billingEnabledProp ?? deploymentConfig.billingEnabled
   const computerUseEnabled = computerUseEnabledProp ?? isMacosDesktopRuntime()
   const webNotificationsEnabled = webNotificationsEnabledProp ?? !isTauri()
+  const privacyTitle = localPreview ? t("Local privacy notice") : t("Privacy Policy")
+  const termsTitle = localPreview ? t("Local use guide") : t("Terms of Service")
   const tabs = billingEnabled
     ? USER_SETTINGS_TABS
     : USER_SETTINGS_TABS.filter((item) => item.value !== "billing")
@@ -305,7 +314,7 @@ export function UserSettings({
       setName((current) => current === submitted.rawName ? submitted.name : current)
       setValue((current) => current === submitted.rawAbout ? submitted.aboutMe : current)
     },
-    onError: (error, submitted) => toastApiError(error, "Failed to save profile", submitted.assertActive),
+    onError: (error, submitted) => toastApiError(error, t("Failed to save profile"), submitted.assertActive),
   })
   const handleSave = () => {
     if (!dirty || save.isPending) return
@@ -325,15 +334,15 @@ export function UserSettings({
         titleId={titleId}
         value={activeTab}
         onValueChange={setTab}
-        label="User Settings"
-        title={activeTab === "billing" ? "Subscription & billing" : deletionOpen ? "Delete account" : activeTab === "appearance" ? "Appearance" : activeTab === "advanced" ? "Advanced" : activeTab === "privacy" ? "Privacy Policy" : activeTab === "terms" ? "Terms of Service" : "My Profile"}
-        tabs={tabs}
+        label={t("User Settings")}
+        title={activeTab === "billing" ? t("Subscription & billing") : deletionOpen ? t("Delete account") : activeTab === "appearance" ? t("Appearance") : activeTab === "advanced" ? t("Advanced") : activeTab === "privacy" ? privacyTitle : activeTab === "terms" ? termsTitle : t("My Profile")}
+        tabs={tabs.map(tab => ({ ...tab, label: tab.value === "privacy" ? privacyTitle : tab.value === "terms" ? termsTitle : label(tab.label) }))}
         onClose={onDirtyChange ? onClose : () => standaloneCloseGuard.requestClose()}
         disabled={deletionOpen}
       navFooter={
         // eslint-disable-next-line alook/require-icon-button-tooltip -- visible text label on desktop (sm:not-sr-only); mobile touch-only icon
-        <Button variant="ghost" className={SETTINGS_LOGOUT_CLASS} size="sm" onClick={onLogout} aria-label="Log out" disabled={deletionOpen}>
-          <LogOut className="size-4" /> <span className="sr-only sm:not-sr-only">Log Out</span>
+        <Button variant="ghost" className={SETTINGS_LOGOUT_CLASS} size="sm" onClick={onLogout} aria-label={t("Log out")} disabled={deletionOpen}>
+          <LogOut className="size-4" /> <span className="sr-only sm:not-sr-only">{t("Log Out")}</span>
         </Button>
       }
     >
@@ -348,7 +357,7 @@ export function UserSettings({
           {billingEnabled ? <SettingsShellPanel value="billing"><div className="w-full"><BillingContent billing={billing} /></div></SettingsShellPanel> : null}
           <SettingsShellPanel value="profile">
             <div className="w-full space-y-8">
-              {/* Avatar and the shared change-photo action. */}
+              <LanguagePicker />
               <div className="flex flex-col items-center gap-2">
                 <span className="block size-24 overflow-hidden rounded-full ring-1 ring-border/50">
                   <Avatar label={avatar} seed={userId ?? undefined} size={96} />
@@ -358,7 +367,7 @@ export function UserSettings({
                   onClick={onUploadAvatar}
                   className="flex min-h-8 items-center gap-2 rounded-full border border-border/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <Camera className="size-3.5" /> Change photo
+                  <Camera className="size-3.5" /> {t("Change photo")}
                 </Button>
               </div>
               {/* Display name — inline title input, borderless (name-as-heading,
@@ -366,52 +375,52 @@ export function UserSettings({
               <Input variant="frameless"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
-                aria-label="Display name"
+                placeholder={t("Your name")}
+                aria-label={t("Display name")}
                 className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-xl font-medium leading-[1.2] tracking-tight shadow-none outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-2xl"
               />
               {/* About — borderless auto-resizing textarea. */}
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">About</div>
+                <div className="text-xs text-muted-foreground">{t("About")}</div>
                 <AutoResizeTextarea
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="Add a bit about yourself…"
+                  placeholder={t("Add a bit about yourself…")}
                   className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-sm leading-6 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                 />
               </div>
               {/* Status — quiet label + a soft chip (more formed than a bare
                   borderless button, still in the frameless language). */}
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">Status</div>
+                <div className="text-xs text-muted-foreground">{t("Status")}</div>
                 <StatusEditor emoji={status.emoji} text={status.text} onChange={(emoji, text) => setStatus({ emoji, text })}>
                   <Button variant="ghost" size="sm" className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border/50 px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                     {hasStatus(status.emoji, status.text) ? (
                       <span>{status.emoji} {status.text}</span>
                     ) : (
-                      <span className="text-muted-foreground">Set a status</span>
+                      <span className="text-muted-foreground">{t("Set a status")}</span>
                     )}
                   </Button>
                 </StatusEditor>
               </div>
               <div className="flex items-center justify-end gap-2">
-                <Button variant="ghost" onClick={handleCancel} disabled={!dirty}>Cancel</Button>
-                <Button onClick={handleSave} disabled={!dirty || save.isPending}>Save changes</Button>
+                <Button variant="ghost" onClick={handleCancel} disabled={!dirty}>{t("Cancel")}</Button>
+                <Button onClick={handleSave} disabled={!dirty || save.isPending}>{t("Save changes")}</Button>
               </div>
               {/* Danger zone: kept apart from the profile's primary actions via generous whitespace. */}
               <div data-slot="settings-danger-zone" className="flex items-center justify-between gap-4 pt-4">
                 <div className="min-w-0 space-y-1">
-                  <div className="text-sm font-medium">Delete account</div>
-                  <p className="text-xs text-muted-foreground">Permanently remove your account and its data.</p>
+                  <div className="text-sm font-medium">{t("Delete account")}</div>
+                  <p className="text-xs text-muted-foreground">{t("Permanently remove your account and its data.")}</p>
                 </div>
                 <Button
                   variant="ghost"
                   className="shrink-0 px-3 text-destructive hover:text-destructive"
                   onClick={() => setDeletionOpen(true)}
-                  aria-label="Delete account"
+                  aria-label={t("Delete account")}
                   data-testid={tid.accountDeletionOpen}
                 >
-                  Delete account
+                  {t("Delete account")}
                 </Button>
               </div>
             </div>
@@ -435,25 +444,25 @@ export function UserSettings({
                 }}
                 className="flex w-full flex-1 flex-col gap-6"
               >
-                <TabsList aria-label="Advanced sections" className="shrink-0">
+                <TabsList aria-label={t("Advanced sections")} className="shrink-0">
                   <TabsTrigger value="storage">
                     <Database aria-hidden="true" className="size-4" />
-                    Storage
+                    {t("Storage")}
                   </TabsTrigger>
                   <TabsTrigger value="automation">
                     <KeyRound aria-hidden="true" className="size-4" />
-                    Automation
+                    {t("Automation")}
                   </TabsTrigger>
                   {webNotificationsEnabled ? (
                     <TabsTrigger value="notifications">
                       <Bell aria-hidden="true" className="size-4" />
-                      Notifications
+                      {t("Notifications")}
                     </TabsTrigger>
                   ) : null}
                   {computerUseEnabled ? (
                     <TabsTrigger value="computer_use">
                       <Monitor aria-hidden="true" className="size-4" />
-                      Computer Use
+                      {t("Computer Use")}
                     </TabsTrigger>
                   ) : null}
                 </TabsList>
@@ -495,12 +504,12 @@ export function UserSettings({
           </SettingsShellPanel>
           <SettingsShellPanel value="privacy">
             <div className="w-full pb-8">
-              <PrivacyPolicyContent />
+              {localPreview ? <LocalNotice privacy /> : <PrivacyPolicyContent />}
             </div>
           </SettingsShellPanel>
           <SettingsShellPanel value="terms">
             <div className="w-full pb-8">
-              <TermsContent />
+              {localPreview ? <LocalNotice privacy={false} /> : <TermsContent />}
             </div>
           </SettingsShellPanel>
         </>

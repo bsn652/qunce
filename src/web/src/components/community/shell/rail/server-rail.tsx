@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { overlayLoad } from "@/lib/overlay-load"
 import { useCommunityPreviewNavigation } from "../community-preview-navigation"
 
@@ -246,6 +248,7 @@ function ServerRailContent({
   onOpenInvitePopover?: (serverId: string) => void
   onOpenNotifications?: (serverId: string) => void
 }) {
+  const { t } = useLocale()
   const dragInstructionsId = useId()
   const [announcement, announce] = useAtom(useCreateAtom(""))
   const breakpoint = useBreakpoint()
@@ -253,7 +256,7 @@ function ServerRailContent({
   const characterOnly = breakpoint === "desktop" && safeAreaTop === 0
   const isPreview = useCommunityPreviewNavigation()
   const hydratedClient = useHydratedClient()
-  const showDownload = !isPreview && hydratedClient && !isTauri()
+  const showDownload = process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1" && !isPreview && hydratedClient && !isTauri()
   const expandedAtom = useCreateAtom<string[]>([])
   const [expanded, setExpanded] = useAtom(expandedAtom)
   const expansionOverrides = useCreateAtom(new Map<string, boolean>())
@@ -294,11 +297,11 @@ function ServerRailContent({
   const serverIds = useMemo(() => new Set(servers.map((server) => server.id)), [servers])
   const claimMutation = useCallback(() => {
     if (railMutation.isCommandPending()) {
-      announce("A server rail move is already being saved")
+      announce(t("A server rail move is already being saved"))
       return false
     }
     return true
-  }, [announce, railMutation])
+  }, [t, announce, railMutation])
   const releaseMutation = useCallback(() => expansionOverrides.set(() => new Map()), [expansionOverrides])
   useEffect(() => {
     try {
@@ -445,7 +448,7 @@ function ServerRailContent({
             for (const [id, open] of expansionOverrides.get()) { if (open) restored.add(id); else restored.delete(id) }
             return [...restored].filter((id) => !created.has(id))
           })
-          announce(`${label} failed and was rolled back`)
+          announce(t("{action} failed and was rolled back", { action: label }))
         },
         onSettled: () => {
           try { assertUI() } catch { return }
@@ -454,7 +457,7 @@ function ServerRailContent({
         },
       },
     )
-  }, [announce, isPreview, captureUI, claimMutation, expansionOverrides, focusEntity, folderNames, railMutation, releaseMutation, serverNames, setExpanded, setPendingFocusEntity])
+  }, [t, announce, isPreview, captureUI, claimMutation, expansionOverrides, focusEntity, folderNames, railMutation, releaseMutation, serverNames, setExpanded, setPendingFocusEntity])
 
   const dnd = useServerRailDnd({
     getState: () => renderState,
@@ -557,8 +560,8 @@ function ServerRailContent({
 
   const homeBadgeCount = Math.max(0, Math.floor(homeUnreadCount))
   const homeDisplayCount = homeBadgeCount > 99 ? "99+" : String(homeBadgeCount)
-  const homeAriaLabel = homeBadgeCount > 0 ? `Home, ${homeDisplayCount} unread` : "Home"
-  const homeTooltipLabel = homeBadgeCount > 0 ? `Home · ${homeDisplayCount} unread` : "Home"
+  const homeAriaLabel = homeBadgeCount > 0 ? t("Home, {count} unread", { count: homeDisplayCount }) : t("Home")
+  const homeTooltipLabel = homeBadgeCount > 0 ? t("Home · {count} unread", { count: homeDisplayCount }) : t("Home")
 
   const home = (
     <Tooltip>
@@ -641,7 +644,7 @@ function ServerRailContent({
           label={<RefreshCw aria-hidden="true" className={retryingServers ? "size-5 animate-spin motion-reduce:animate-none" : "size-5"} />}
           round
           disabled={retryingServers}
-          tooltip={retryingServers ? "Retrying servers…" : "Couldn’t load servers · Retry"}
+          tooltip={retryingServers ? t("Retrying servers…") : t("Couldn’t load servers · Retry")}
           onClick={onRetryServers}
         />
       </div>
@@ -717,7 +720,7 @@ function ServerRailContent({
                 data-slot="community-rail-folder-header"
                 data-folder-motion={animateRailDisplacement && !isMega ? "true" : undefined}
               >
-                <RailFolder folderId={folderId} name={folderNames.get(folderId) ?? "Group"} open={open}
+                <RailFolder folderId={folderId} name={folderNames.get(folderId) ?? t("Group")} open={open}
                   active={!open && active}
                   unread={!open && children.some((server) => server.unread || server.mentions > 0)}
                   mentions={open ? 0 : folderMentions}
@@ -791,7 +794,7 @@ function ServerRailContent({
 
   return (
     <ServerRailFrame
-      ariaLabel="Server navigation"
+      ariaLabel={t("Server navigation")}
       home={home}
       items={items}
       footer={serverListPending ? undefined : footer}
@@ -809,7 +812,7 @@ function ServerRailContent({
             label={<Plus className="size-6" />}
             round
             accent
-            tooltip="Add a Server"
+            tooltip={t("Add a Server")}
             testId={tid.serverAdd}
             onboardingTarget="add-server"
             onClick={() => {
@@ -821,7 +824,7 @@ function ServerRailContent({
               label={<Search className="size-5" />}
               round
               accent
-              tooltip="Quick Switcher (⌘K)"
+              tooltip={t("Quick Switcher (⌘K)")}
               testId={tid.serverRailQuickSwitcher}
               onClick={openQuickSwitcher}
             />
@@ -831,7 +834,7 @@ function ServerRailContent({
               label={<Download className="size-5" />}
               round
               accent
-              tooltip="Download App"
+              tooltip={t("Download App")}
               testId={tid.serverRailDownload}
               href="/download"
               target="_blank"
@@ -848,7 +851,7 @@ function ServerRailContent({
     >
       <ServerRailDragPreview dnd={dnd} servers={serverById} folderNames={folderNames} state={renderState} activeServerId={isServerView ? activeId : ""} />
       <span id={dragInstructionsId} className="sr-only">
-        Drag to move a server or group. On touch screens, hold before moving. Escape cancels.
+        {t("Drag to move a server or group. On touch screens, hold before moving. Escape cancels.")}
       </span>
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
       {createOpen && (

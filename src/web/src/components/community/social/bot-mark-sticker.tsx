@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState } from "react"
 import type { BotCloneSummary } from "@alook/shared"
@@ -91,6 +93,7 @@ export function BotMarkStickerView({
   marksRefreshing?: boolean
   onRetryMarks?: () => void
 }) {
+  const { t } = useLocale()
   const [expandedNotes, setExpandedNotes] = useState<ReadonlySet<string>>(() => new Set())
   const [activeTab, setActiveTab] = useState<BotLogTab>("tasks")
 
@@ -118,7 +121,7 @@ export function BotMarkStickerView({
   const marksBody = (
     <ScrollAreaRoot className={`${styles.bodySurface} min-h-0 flex-1`}>
       <ScrollAreaViewport
-        aria-label="Marked messages"
+        aria-label={t("Marked messages")}
         className="size-full overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4"
       >
         <ScrollAreaContent className="flex min-h-full flex-col">
@@ -127,7 +130,7 @@ export function BotMarkStickerView({
               role="status"
               className={`${styles.statusBar} flex items-center gap-2 px-4 py-2 text-xs`}
             >
-              <span className="min-w-0 flex-1">Could not refresh marked messages</span>
+              <span className="min-w-0 flex-1">{t("Could not refresh marked messages")}</span>
               {onRetryMarks && (
                 <Button
                   variant="ghost"
@@ -136,7 +139,7 @@ export function BotMarkStickerView({
                   disabled={marksRefreshing}
                   onClick={onRetryMarks}
                 >
-                  Retry
+                  {t("Retry")}
                 </Button>
               )}
             </div>
@@ -145,7 +148,7 @@ export function BotMarkStickerView({
           {isLoading && !marksKnown ? (
             <MarksLoading />
           ) : isError && !marksKnown ? (
-            <StickerState label="Marked messages unavailable" action={onRetryMarks ? (
+            <StickerState label={t("Marked messages unavailable")} action={onRetryMarks ? (
               <Button
                 variant="ghost"
                 size="sm"
@@ -153,7 +156,7 @@ export function BotMarkStickerView({
                 disabled={marksRefreshing}
                 onClick={onRetryMarks}
               >
-                Retry
+                {t("Retry")}
               </Button>
             ) : undefined} />
           ) : marks.length === 0 ? (
@@ -208,13 +211,13 @@ export function BotMarkStickerView({
                               onClick={() => toggleNote(mark.id)}
                               className={styles.toggleNote}
                             >
-                              {noteExpanded ? "Show less" : "Show more"}
+                              {noteExpanded ? t("Show less") : t("Show more")}
                             </button>
                           )}
                         </>
                       ) : (
                         <p className={styles.emptyNote}>
-                          No note yet
+                          {t("No note yet")}
                         </p>
                       )}
                     </div>
@@ -275,13 +278,13 @@ export function BotMarkStickerView({
     <section
       data-slot="bot-mark-sticker"
       data-testid={tid.botMarkSticker}
-      aria-label="Bot activity"
+      aria-label={t("Bot activity")}
       className={styles.card}
     >
       <header className={styles.header}>
         <FollowingBotsWorkingIndicator active={active || activeTaskCount > 0} size="sm" />
         <span className={`${styles.brandTitle} shrink-0`}>
-          Bot activity
+          {t("Bot activity")}
         </span>
         {active && (
           <div className={styles.orbitWrap}>
@@ -297,7 +300,7 @@ export function BotMarkStickerView({
               data-testid={tid.botMarkStickerStop}
               onClick={onStop}
               disabled={stopPending}
-              aria-label={stopPending ? "Stopping bot" : "Stop bot"}
+              aria-label={stopPending ? t("Stopping bot") : t("Stop bot")}
               className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               {stopPending ? (
@@ -305,7 +308,7 @@ export function BotMarkStickerView({
               ) : (
                 <CircleStop className="size-3" aria-hidden />
               )}
-              <span>{stopPending ? "Stopping…" : "Stop"}</span>
+              <span>{stopPending ? t("Stopping…") : t("Stop")}</span>
             </Button>
           ) : countStampText ? (
             <span
@@ -333,7 +336,7 @@ export function BotMarkStickerView({
                 data-testid={tid.botMarkStickerTabTasks}
                 className="tabular-nums"
               >
-                <span>Parallel tasks</span>
+                <span>{t("Parallel tasks")}</span>
                 {orderedTasks.length > 0 ? <TabsCount>{orderedTasks.length}</TabsCount> : null}
               </TabsTrigger>
               <TabsTrigger
@@ -341,7 +344,7 @@ export function BotMarkStickerView({
                 data-testid={tid.botMarkStickerTabMarks}
                 className="tabular-nums"
               >
-                <span>Marks</span>
+                <span>{t("Marks")}</span>
                 {marks.length > 0 ? <TabsCount>{marks.length}</TabsCount> : null}
               </TabsTrigger>
             </TabsList>
@@ -353,11 +356,11 @@ export function BotMarkStickerView({
               nowMs={nowMs}
               fallbackModelProvider={fallbackModelProvider}
               fallbackModelLabel={fallbackModelLabel}
-              emptyLabel="No parallel tasks"
+              emptyLabel={t("No parallel tasks")}
               emptyDescription={
                 active
-                  ? "Working on its current task. Extra chats appear here when this bot splits work."
-                  : "Appears here when this bot splits work into extra chats at the same time."
+                  ? t("Working on its current task. Extra chats appear here when this bot splits work.")
+                  : t("Appears here when this bot splits work into extra chats at the same time.")
               }
               className={styles.bodySurface}
               viewportClassName="rounded-b-xl"
@@ -373,9 +376,10 @@ export function BotMarkStickerView({
 }
 
 function MarksLoading() {
+  const { t } = useLocale()
   return (
-    <div role="status" aria-label="Loading marked messages" className={styles.loadingList}>
-      <span className="sr-only">Loading marked messages</span>
+    <div role="status" aria-label={t("Loading marked messages")} className={styles.loadingList}>
+      <span className="sr-only">{t("Loading marked messages")}</span>
       {[0, 1].map((index) => (
         <div key={index} aria-hidden="true" className={`${styles.entry} space-y-2`}>
           <Skeleton className="h-2.5 w-12 rounded" />
@@ -392,15 +396,16 @@ function MarksLoading() {
 }
 
 function EmptyMarks({ active }: { active: boolean }) {
+  const { t } = useLocale()
   return (
     <div className={`${styles.stateWrap} flex flex-1 flex-col items-center justify-center px-4`}>
       <EmptyState
         icon={Bookmark}
-        label="No marked messages"
+        label={t("No marked messages")}
         description={
           active
-            ? "Working without a marked message. Messages this bot marks appear here."
-            : "Messages this bot marks with notes while working appear here."
+            ? t("Working without a marked message. Messages this bot marks appear here.")
+            : t("Messages this bot marks with notes while working appear here.")
         }
       />
     </div>

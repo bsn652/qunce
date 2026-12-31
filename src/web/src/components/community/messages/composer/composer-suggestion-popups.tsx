@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { observeVisibilitySentinel } from "@/lib/observe-visibility-sentinel"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -228,6 +230,7 @@ export function CommunityMentionList({
   presentation: MentionCandidatePresentation
   pagination?: MentionCandidateSource
 }) {
+  const { t } = useLocale()
   const { items, selectedIndex, command, getRect } = state
   const firstMemberIndex = items.findIndex((item) => item.kind === "member")
   const showMembersHeader = items.some((item) => item.kind !== "member") && firstMemberIndex > 0
@@ -278,16 +281,16 @@ export function CommunityMentionList({
               onMouseDown={(event) => event.preventDefault()}
               onClick={pagination.retry}
             >
-              Retry
+              {t("Retry")}
             </Button>
           )}
           {presentation.status !== "ready" && (
             <SuggestionStatus
               testId={tid.mentionStatus}
               status={presentation.status}
-              errorText="Couldn’t load members"
-              emptyText="No matching members"
-              loadingLabel={presentation.status === "loading-more" && items.length > 0 ? "Loading more…" : "Loading members…"}
+              errorText={t("Couldn’t load members")}
+              emptyText={t("No matching members")}
+              loadingLabel={presentation.status === "loading-more" && items.length > 0 ? t("Loading more…") : t("Loading members…")}
               widths={presentation.status === "loading-more" && items.length > 0 ? ["w-24"] : ["w-28", "w-24", "w-20"]}
               iconSkeletonClass="size-6 shrink-0 rounded-full"
             />
@@ -307,6 +310,7 @@ export function ChannelRefList({
   presentation?: ChannelRefCandidatePresentation
   onRetry?: () => void
 }) {
+  const { t } = useLocale()
   const { items, selectedIndex, command, getRect } = state
   const visible = command !== null && (items.length > 0 || presentation !== undefined)
   const handleSelectChannel = useCallback((item: ChannelRefCandidate) => {
@@ -344,16 +348,16 @@ export function ChannelRefList({
               onMouseDown={(event) => event.preventDefault()}
               onClick={onRetry}
             >
-              Retry
+              {t("Retry")}
             </Button>
           )}
           {presentation && presentation.status !== "ready" && (
             <SuggestionStatus
               testId={tid.channelRefStatus}
               status={presentation.status}
-              errorText="Couldn’t load channels"
-              emptyText="No matching channels"
-              loadingLabel="Loading channels…"
+              errorText={t("Couldn’t load channels")}
+              emptyText={t("No matching channels")}
+              loadingLabel={t("Loading channels…")}
               widths={["w-28", "w-24", "w-20"]}
               iconSkeletonClass="size-4 shrink-0 rounded"
             />
@@ -413,12 +417,13 @@ export const MentionRow = memo(function MentionRow({
   showMembersHeader: boolean
   onSelect: (item: MentionItem) => void
 }) {
+  const { t } = useLocale()
   const isOfflineMember = item.kind === "member" && item.status === "offline"
   return (
     <>
       {showMembersHeader && (
         <div className="-mx-1 mt-1 border-t border-border/60 px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
-          Members
+          {t("Members")}
         </div>
       )}
       <button
@@ -468,11 +473,11 @@ export const MentionRow = memo(function MentionRow({
             data-suggestion-offline=""
             className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs font-medium leading-none text-muted-foreground"
           >
-            Offline
+            {t("Offline")}
           </span>
         )}
         {item.kind !== "member" && (
-          <span className="ml-auto shrink-0 text-xs text-muted-foreground">Notify everyone</span>
+          <span className="ml-auto shrink-0 text-xs text-muted-foreground">{t("Notify everyone")}</span>
         )}
       </button>
     </>

@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import {
   useCallback,
   useEffect,
@@ -406,6 +408,7 @@ export function useMermaidDiagram(
   chart: string,
   shareMode = false,
 ) {
+  const { t } = useLocale()
   const [attempt, setAttempt] = useState(0)
   const [themeSignature, setThemeSignature] = useState(readThemeSignature)
   const cacheKey = `${shareMode ? "share" : "live"}\0${themeSignature}\0${chart}`
@@ -456,7 +459,7 @@ export function useMermaidDiagram(
           setResult((prev) => ({
             key: renderKey,
             svg: prev.svg,
-            error: "Failed to render diagram",
+            error: t("Failed to render diagram"),
           }))
           return
         }
@@ -468,14 +471,14 @@ export function useMermaidDiagram(
         setResult((prev) => ({
           key: renderKey,
           svg: prev.svg,
-          error: err instanceof Error ? err.message : "Failed to render diagram",
+          error: err instanceof Error ? err.message : t("Failed to render diagram"),
         }))
       })
 
     return () => {
       cancelled = true
     }
-  }, [plugin, chart, cacheKey, renderKey, attempt, shareMode])
+  }, [t, plugin, chart, cacheKey, renderKey, attempt, shareMode])
 
   const retry = useCallback(() => {
     setAttempt((prev) => prev + 1)
@@ -485,7 +488,7 @@ export function useMermaidDiagram(
   const resolved = result.key === renderKey || cachedSvg !== null
   const loading = Boolean(plugin) && !resolved
   const error = !plugin
-    ? "Mermaid plugin not available."
+    ? t("Mermaid plugin not available.")
     : result.key === renderKey
       ? result.error
       : null

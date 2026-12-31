@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useId, useRef } from "react"
 import gsap from "gsap"
@@ -8,6 +10,7 @@ import { TileDefs, tileIds } from "../onboarding-tiles/tile-defs"
 import { OT_EASE, comeOnline } from "../onboarding-tiles/tile-motion"
 
 export function MachinePairMessageDiagram() {
+  const { t } = useLocale()
   const scope = useRef<SVGSVGElement>(null)
   const idPrefix = useId()
   const id = tileIds(idPrefix)
@@ -42,7 +45,7 @@ export function MachinePairMessageDiagram() {
         ref={scope}
         viewBox="0 0 360 184"
         role="img"
-        aria-label="Your AI agent and local files stay on your computer. Messages and replies travel between the agent and Alook. Alook does not automatically upload local file contents."
+        aria-label={t("Your AI agent and local files stay on your computer. Messages and replies travel between the agent and Alook. Alook does not automatically upload local file contents.")}
         className="ot-svg w-full font-sans"
       >
         <TileDefs idPrefix={idPrefix} />
@@ -53,7 +56,7 @@ export function MachinePairMessageDiagram() {
         <rect x="80" y="158" width="48" height="5" rx="2.5" fill="currentColor" opacity="0.75" />
         <path d="M130 60H284" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.28" />
         <circle cx="196" cy="60" r="3" fill="var(--card)" stroke="currentColor" strokeWidth="1.5" />
-        <text x="248" y="40" textAnchor="middle" fontSize="12" fill="var(--muted-foreground)">Only messages</text>
+        <text x="248" y="40" textAnchor="middle" fontSize="12" fill="var(--muted-foreground)">{t("Only messages")}</text>
         <g className="pair-agent">
           <svg x="88" y="44" width="32" height="32" viewBox="0 0 36 36">
             <g clipPath={`url(#${id.disc})`}>
@@ -64,8 +67,8 @@ export function MachinePairMessageDiagram() {
           <circle className="pair-online" cx="117" cy="73" r="3.5" fill="var(--status-online)" />
         </g>
         <FolderLock className="pair-files" x="88" y="86" width="32" height="26" strokeWidth="1.5" />
-        <text x="104" y="126" textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">Local files · no auto-upload</text>
-        <image href="/alook.svg" x="296" y="44" width="32" height="32" />
+        <text x="104" y="126" textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">{t("Local files · no auto-upload")}</text>
+        <image href={process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? "/qunce.svg" : "/alook.svg"} x="296" y="44" width="32" height="32" />
         <circle cx="312" cy="60" className="pair-arrival" r="18" fill="none" stroke="var(--status-online)" strokeWidth="1.5" opacity="0" />
         <g className="pair-packet" opacity="0">
           <MessageSquare x="-9" y="-7" width="18" height="14" stroke="var(--status-online)" strokeWidth="1.5" fill="var(--muted)" />

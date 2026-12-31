@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useLayoutEffect, useMemo, type ComponentProps, type ReactNode, type Ref } from "react"
 
@@ -217,9 +219,10 @@ export function InboxUnreadOverflowIcon() {
 }
 
 export function InboxDeckCountPill({ count }: { count: number }) {
+  const { t } = useLocale()
   const displayCount = useRetainedInboxCount(count)
   if (count <= 0) return null
-  const label = `${count} unread ${count === 1 ? "message" : "messages"}`
+  const label = t("{count} unread {unit}", { count, unit: count === 1 ? t("message") : t("messages") })
   return (
     <span
       role="img"
@@ -265,12 +268,13 @@ export function InboxUnreadIndicator({ count, fallbackCount = 0, partial = false
   showOverflowCount?: boolean
   fallbackCount?: number
 }) {
+  const { t } = useLocale()
   const total = count || fallbackCount
   const displayCount = useRetainedInboxCount(total)
   const overflow = displayCount > 99
   return (
     <>
-      <span id={descriptionId} className="sr-only">{description ?? (count > 0 ? `${count}${partial ? "+" : ""} unread conversations or requests` : "No unread items")}</span>
+      <span id={descriptionId} className="sr-only">{description ?? (count > 0 ? t("{count}{more} unread conversations or requests", { count, more: partial ? "+" : "" }) : t("No unread items"))}</span>
       <span className={`${styles.indicator} ${styles.motion}`} data-unread={total > 0 && !open} data-count={count} data-partial={partial} aria-hidden="true" data-slot="inbox-unread-indicator">
         <span className={`${styles.circle} ${styles.countMotion} tabular-nums`} data-slot="inbox-unread-circle">
           {overflow && showOverflowCount ? <span data-slot="inbox-unread-overflow-count">99+</span> : overflow || partial ? <InboxUnreadOverflowIcon /> : <NumberTicker value={displayCount} duration={220} />}

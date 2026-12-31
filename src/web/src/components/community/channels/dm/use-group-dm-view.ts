@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { MAX_GROUP_DM_MEMBERS } from "@alook/shared"
@@ -80,6 +82,7 @@ export function useGroupDmView({
   onExitGroupDm?: () => void
   navigatePath?: (path: string) => void
 }): GroupDmViewController {
+  const { t } = useLocale()
   const [rightPanel, setRightPanel] = useState<RightPanel>(null)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [memberSearchQuery, setMemberSearchQuery] = useState("")
@@ -133,14 +136,14 @@ export function useGroupDmView({
         status: member.status,
         statusEmoji: member.statusEmoji ?? null,
         statusText: member.statusText ?? "",
-        sub: inviterName ? `Invited by ${inviterName}` : "",
+        sub: inviterName ? t("Invited by {name}", { name: inviterName }) : "",
         role: "member",
         source: member.source,
         isCreator: member.isCreator,
         ...(member.kind ? { kind: member.kind } : {}),
       }
     })
-  }, [isGroupDm, members])
+  }, [t, isGroupDm, members])
 
   const composerMembers = useMemo<Member[]>(
     () => allMembers.filter((member) => member.userId !== currentUserId),
@@ -205,21 +208,21 @@ export function useGroupDmView({
     try {
       await renameGroupDm.mutateAsync(nextName || null)
     } catch (error) {
-      toastApiError(error, "Failed to rename group")
+      toastApiError(error, t("Failed to rename group"))
       throw error
     }
-  }, [renameGroupDm])
+  }, [t, renameGroupDm])
 
   const handleLeave = useCallback(async () => {
     try {
       await removeGroupDmMember.mutateAsync({ userId: currentUserId, isSelf: true })
-      toast("Left the group chat.")
+      toast(t("Left the group chat."))
       exitGroup()
     } catch (error) {
-      toastApiError(error, "Failed to leave group")
+      toastApiError(error, t("Failed to leave group"))
       throw error
     }
-  }, [currentUserId, exitGroup, removeGroupDmMember])
+  }, [t, currentUserId, exitGroup, removeGroupDmMember])
 
   const handleRemoveMember = useCallback(async (userId: string) => {
     await removeGroupDmMember.mutateAsync({ userId, isSelf: false })
@@ -228,13 +231,13 @@ export function useGroupDmView({
   const handleDissolve = useCallback(async () => {
     try {
       await dissolveGroupDm.mutateAsync()
-      toast("Group chat deleted.")
+      toast(t("Group chat deleted."))
       exitGroup()
     } catch (error) {
-      toastApiError(error, "Couldn't delete group")
+      toastApiError(error, t("Couldn't delete group"))
       throw error
     }
-  }, [dissolveGroupDm, exitGroup])
+  }, [t, dissolveGroupDm, exitGroup])
 
   return {
     rightPanel,

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { toast } from "sonner"
 import { Check, Heart, ImageOff, LoaderCircle } from "@/components/icons/lucide"
@@ -32,6 +34,7 @@ export function MessageImageAttachment({
   contextMenuDisabled?: boolean
   compact?: boolean
 }) {
+  const { t } = useLocale()
   const download = useFileDownload(attachment)
   const transfer = useMediaTransfer({
     url: attachment.url,
@@ -85,7 +88,7 @@ export function MessageImageAttachment({
           ? "pointer-events-none select-none [-webkit-user-drag:none] [-webkit-touch-callout:none]"
           : "rounded-lg",
       )}
-      errorLabel={<ImageOff role="img" aria-label="Image unavailable" className="size-7" />}
+      errorLabel={<ImageOff role="img" aria-label={t("Image unavailable")} className="size-7" />}
       onReady={onReady}
       renderFrame={(frame) => (
         <AttachmentContextMenu
@@ -94,12 +97,12 @@ export function MessageImageAttachment({
           onDownload={!isSticker || !saveMeme.canSave
             ? () => {
                 void download.start((receipt) => {
-                  if (receipt.status === "error") toast.error("Couldn’t save")
+                  if (receipt.status === "error") toast.error(t("Couldn’t save"))
                 })
               }
             : undefined}
           downloading={download.state.status === "downloading"}
-          downloadLabel={transfer.preferSaveToFilesLabel ? "Save file" : "Download"}
+          downloadLabel={transfer.preferSaveToFilesLabel ? t("Save file") : t("Download")}
           onCopyImage={!isSticker && transfer.canCopyImage ? () => { void transfer.copyImage() } : undefined}
           copyingImage={transfer.busyAction === "copy"}
           onSaveToPhotos={!isSticker && transfer.canSaveToPhotos ? () => { void transfer.saveToPhotos() } : undefined}
@@ -128,12 +131,12 @@ export function MessageImageAttachment({
         data-testid={tid.attachmentSaveMeme}
         data-saved={saveMeme.saved ? "true" : "false"}
         disabled={saveMeme.saving || saveMeme.saved}
-        aria-label={saveMeme.saved ? `Saved ${attachment.name} to Memes` : `Save ${attachment.name} to Memes`}
+        aria-label={saveMeme.saved ? t("Saved {name} to Memes", { name: attachment.name }) : t("Save {name} to Memes", { name: attachment.name })}
         onClick={(e) => { e.stopPropagation(); saveMeme.save() }}
         className="pointer-events-none absolute top-1 right-1 z-2 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-background/95 px-2.5 text-xs font-medium text-foreground opacity-0 shadow-(--e1) transition-opacity duration-150 group-hover/media:pointer-events-auto group-hover/media:opacity-100 group-focus-within/media:pointer-events-auto group-focus-within/media:opacity-100 hover:bg-accent focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground motion-reduce:transition-none"
       >
         {saveMeme.saving ? <LoaderCircle aria-hidden="true" className="size-3 animate-spin motion-reduce:animate-none" /> : saveMeme.saved ? <Check aria-hidden="true" className="size-3" /> : <Heart aria-hidden="true" className="size-3" />}
-        <span>{saveMeme.saved ? "Saved" : "Save"}</span>
+        <span>{saveMeme.saved ? t("Saved") : t("Save")}</span>
       </button>
     </div>
   )

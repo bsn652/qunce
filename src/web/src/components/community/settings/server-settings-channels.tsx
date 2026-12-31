@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo } from "react"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
@@ -82,25 +84,26 @@ export function ServerSettingsChannelsView({
   pendingByChannelId?: ReadonlyMap<string, ChannelDefaultNotificationLevel | null>
   onSetChannelDefaultNotificationLevel?: (channelId: string, level: ChannelDefaultNotificationLevel | null) => void
 }) {
+  const { t } = useLocale()
   const [collapsed, setCollapsed] = useAtom(useCreateAtom<Set<string>>(new Set<string>()))
   const hoverCapable = useHoverCapable()
   const groupedChannels = useMemo(() => (channels ? groupChannels(channels) : null), [channels])
   const notifOptions = useMemo(() => getChannelDefaultNotificationOptions(serverDefaultNotificationLevel), [serverDefaultNotificationLevel])
   const serverDefaultDisplay = serverDefaultNotificationLabel(serverDefaultNotificationLevel)
 
-  if (forbidden) return <div role="alert" className="flex flex-1 flex-col"><EmptyState icon={Lock} label="Only server administrators can view channels." /></div>
-  if (isError && !channels) return <ConversationResolutionErrorFrame as="div" title="Couldn’t load channels." source="server_channels" error={error} retrying={isFetching} onRetry={onRetry ?? (() => undefined)} />
+  if (forbidden) return <div role="alert" className="flex flex-1 flex-col"><EmptyState icon={Lock} label={t("Only server administrators can view channels.")} /></div>
+  if (isError && !channels) return <ConversationResolutionErrorFrame as="div" title={t("Couldn’t load channels.")} source="server_channels" error={error} retrying={isFetching} onRetry={onRetry ?? (() => undefined)} />
 
   return (
     <div data-slot="community-settings-channels" data-testid={tid.settingsChannels} className={channels?.length === 0 ? "flex flex-1 flex-col gap-4" : "space-y-4"}>
       {isError && (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
-          <p>Couldn’t refresh channels.</p>
-          <Button variant="ghost" size="sm" className="h-11 sm:h-8" onClick={onRetry} disabled={isFetching}>Retry</Button>
+          <p>{t("Couldn’t refresh channels.")}</p>
+          <Button variant="ghost" size="sm" className="h-11 sm:h-8" onClick={onRetry} disabled={isFetching}>{t("Retry")}</Button>
         </div>
       )}
       {!channels && !isError && <ServerSettingsChannelsSkeleton />}
-      {channels?.length === 0 && <EmptyState icon={Hash} label="No channels yet." />}
+      {channels?.length === 0 && <EmptyState icon={Hash} label={t("No channels yet.")} />}
       {channels && channels.length > 0 && (
         <div
           data-testid={tid.settingsChannelsServerDefault}
@@ -108,25 +111,25 @@ export function ServerSettingsChannelsView({
         >
           <div className="flex min-w-0 items-center gap-2">
             <Bell className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="text-muted-foreground">Server default:</span>
+            <span className="text-muted-foreground">{t("Server default:")}</span>
             <span className="font-medium text-foreground">{serverDefaultDisplay}</span>
           </div>
-          <span className="text-muted-foreground">Change individual channels below</span>
+          <span className="text-muted-foreground">{t("Change individual channels below")}</span>
         </div>
       )}
       {groupedChannels && groupedChannels.map(([id, group]) => {
         const open = !collapsed.has(id)
         return (
-          <section key={id} aria-label={`Group: ${group.name}`} className="mb-4">
+          <section key={id} aria-label={t("Group: {name}", { name: group.name })} className="mb-4">
             <button
               type="button"
               data-slot="channel-category-header"
-              aria-label={`Group: ${group.name}`}
+              aria-label={t("Group: {name}", { name: group.name })}
               aria-expanded={open}
               className={cn(CHANNEL_CATEGORY_HEADER_CLASS, "min-h-11 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-0")}
               onClick={() => setCollapsed((cur) => { const next = new Set(cur); if (next.has(id)) next.delete(id); else next.add(id); return next })}
             >
-              <ChannelCategoryIcon isPrivate={group.private} privateLabel="Private group" />
+              <ChannelCategoryIcon isPrivate={group.private} privateLabel={t("Private group")} />
               <span className="pointer-events-none flex-1 truncate text-left">{group.name}</span>
               <ChannelCategoryChevron open={open} />
             </button>
@@ -143,10 +146,10 @@ export function ServerSettingsChannelsView({
                     : level ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary" : "text-muted-foreground/55 hover:text-foreground"
                   const noAccess = channel.hasChannelAccess === false
                   const tooltip = noAccess
-                    ? "Join this private channel to change its default notifications"
+                    ? t("Join this private channel to change its default notifications")
                     : level === null
-                      ? `Uses server default (${serverDefaultDisplay})`
-                      : `Channel default: ${notifOptions.find((o) => o.value === level)?.label ?? level}`
+                      ? t("Uses server default ({mode})", { mode: serverDefaultDisplay })
+                      : t("Channel default: {mode}", { mode: notifOptions.find((o) => o.value === level)?.label ?? level })
                   const trigger = (
                     <Button
                       variant="ghost"
@@ -154,7 +157,7 @@ export function ServerSettingsChannelsView({
                       disabled={isPending || !onSetChannelDefaultNotificationLevel || noAccess}
                       data-testid={tid.settingsChannelNotifSelect(channel.id)}
                       data-notif-level={level ?? "inherit"}
-                      aria-label={`Default notifications for ${channel.name}`}
+                      aria-label={t("Default notifications for {name}", { name: channel.name })}
                       className={cn("size-10 shrink-0 sm:size-7", stateClass, isPending && "opacity-50")}
                     />
                   )
@@ -166,13 +169,13 @@ export function ServerSettingsChannelsView({
                           <div className="min-w-0 flex-1">
                             <span title={channel.name} className="block text-sm font-semibold leading-5 text-foreground wrap-anywhere">{channel.name}</span>
                             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground/80">
-                              <span className="sr-only">Creator: </span>
+                              <span className="sr-only">{t("Creator:")} </span>
                               <span className="min-w-0 max-w-44 truncate">
-                                {channel.creator ? <MentionPill label={`@${channel.creator.handle}`}>@{channel.creator.handle}</MentionPill> : <span>Deleted user</span>}
+                                {channel.creator ? <MentionPill label={`@${channel.creator.handle}`}>@{channel.creator.handle}</MentionPill> : <span>{t("Deleted user")}</span>}
                               </span>
                               <span aria-hidden="true" className="shrink-0 opacity-50">·</span>
                               <time dateTime={channel.createdAt} title={channel.createdAt} className="shrink-0 whitespace-nowrap tabular-nums">
-                                <span className="sr-only">Created: </span>
+                                <span className="sr-only">{t("Created:")} </span>
                                 {channel.createdAtLabel}
                               </time>
                             </div>
@@ -187,7 +190,7 @@ export function ServerSettingsChannelsView({
                             tooltip={tooltip}
                             data-testid={tid.settingsChannelNotifSelect(channel.id)}
                             data-notif-level={level ?? "inherit"}
-                            aria-label={`Default notifications for ${channel.name}`}
+                            aria-label={t("Default notifications for {name}", { name: channel.name })}
                             className={cn("size-10 shrink-0 sm:size-7", stateClass)}
                           >
                             <NotifBellGlyph state={bellState} />
@@ -214,7 +217,7 @@ export function ServerSettingsChannelsView({
                                 {notifOptions.map((o) => (
                                   <DropdownMenuRadioItem key={o.value} value={o.value} closeOnClick data-testid={tid.settingsChannelNotifOption(channel.id, o.value)}>
                                     <span className="flex min-w-0 flex-1 flex-col">
-                                      <span className="text-sm">{o.value === CHANNEL_DEFAULT_NOTIFICATION_INHERIT ? "Server default" : o.label}</span>
+                                      <span className="text-sm">{o.value === CHANNEL_DEFAULT_NOTIFICATION_INHERIT ? t("Server default") : o.label}</span>
                                       <span className="text-xs text-muted-foreground">{o.desc}</span>
                                     </span>
                                   </DropdownMenuRadioItem>
@@ -237,15 +240,16 @@ export function ServerSettingsChannelsView({
 }
 
 export function ServerSettingsChannels({ serverId, serverDefaultNotificationLevel = "all" }: { serverId: string; serverDefaultNotificationLevel?: ServerDefaultNotificationLevel }) {
+  const { t } = useLocale()
   const { channels, isError, error, isFetching, refetch, forbidden } = useServerAdminChannels(serverId, true)
   const renameChannel = useRenameChannel()
   const [pendingByChannelId, setPendingByChannelId] = useAtom(useCreateAtom<Map<string, ChannelDefaultNotificationLevel | null>>(new Map()))
   const onSetDefault = useCallback((channelId: string, level: ChannelDefaultNotificationLevel | null) => {
     setPendingByChannelId((cur) => new Map(cur).set(channelId, level))
     void renameChannel.mutateAsync({ serverId, channelId, defaultNotificationLevel: level })
-      .catch((error) => toastApiError(error, "Failed to update channel notifications"))
+      .catch((error) => toastApiError(error, t("Failed to update channel notifications")))
       .finally(() => setPendingByChannelId((cur) => { if (!cur.has(channelId)) return cur; const next = new Map(cur); next.delete(channelId); return next }))
-  }, [renameChannel, serverId, setPendingByChannelId])
+  }, [t, renameChannel, serverId, setPendingByChannelId])
   return (
     <ServerSettingsChannelsView
       channels={channels}
@@ -267,9 +271,10 @@ const CHANNEL_SKELETON_GROUPS = [
 ] as const
 
 function ServerSettingsChannelsSkeleton() {
+  const { t } = useLocale()
   return (
-    <div role="status" aria-label="Loading channels" aria-busy="true" className="space-y-4">
-      <span className="sr-only">Loading channels…</span>
+    <div role="status" aria-label={t("Loading channels")} aria-busy="true" className="space-y-4">
+      <span className="sr-only">{t("Loading channels…")}</span>
       <div aria-hidden="true" className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/35 px-3 py-2">
         <Skeleton className="h-3.5 w-44 rounded" />
         <Skeleton className="hidden h-3 w-36 rounded sm:block" />

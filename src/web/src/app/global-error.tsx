@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { readLocale } from "@/i18n/preference"
+import { defaultLocale, knownLabel, type Message } from "@/i18n/messages"
 
 import { isTauri } from "@alook/shared/mode"
 import { useReportClientError } from "@/hooks/use-client-error-telemetry"
@@ -35,10 +38,12 @@ export default function GlobalError({
 }) {
   useReportClientError(error, "global_error", { defaultKind: "react_boundary" })
   const hydrated = useHydratedClient()
+  const locale = hydrated ? readLocale() : defaultLocale
+  const t = (key: Message) => knownLabel(locale, key)
   const pathname = hydrated && typeof window !== "undefined" ? window.location.pathname : null
   const homeHref = resolveErrorHomeHref(undefined, pathname, hydrated && isTauri())
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -65,10 +70,10 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ margin: "0 0 8px", fontSize: "18px", fontWeight: 600, lineHeight: 1.35 }}>
-            Something went wrong
+            {t("Something went wrong")}
           </h1>
           <p style={{ margin: "0 0 20px", fontSize: "14px", lineHeight: 1.55, color: "#5c534a" }}>
-            An unexpected error occurred while loading the application. You can try again or return home.
+            {t("An unexpected error occurred while loading the application. You can try again or return home.")}
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <button
@@ -95,7 +100,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Try again
+              {t("Try again")}
             </button>
             <button
               type="button"
@@ -112,7 +117,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Reload
+              {t("Reload")}
             </button>
             {/* Hard navigation is intentional in global-error because RootLayout/Router context may be unavailable. */}
             <a
@@ -131,7 +136,7 @@ export default function GlobalError({
                 textDecoration: "none",
               }}
             >
-              Go home
+              {t("Go home")}
             </a>
           </div>
         </main>

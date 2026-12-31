@@ -1,3 +1,4 @@
+# Modified by Qunce. Upstream-only release and service jobs.
 name: IndexNow Sitemap Sync
 
 on:
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   submit:
+    if: github.repository == 'alookai/alook'
     name: Submit sitemap URLs to IndexNow
     runs-on: ubuntu-latest
     timeout-minutes: 5

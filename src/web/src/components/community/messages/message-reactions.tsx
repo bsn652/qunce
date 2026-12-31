@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Smile } from "@/components/icons/lucide"
 import { EmptyState } from "../empty-state"
@@ -122,6 +124,7 @@ function ReactionChip({
   onToggle?: (emoji: string) => void
   onOpen: (emoji: string, button: HTMLButtonElement) => void
 }) {
+  const { t } = useLocale()
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const blurCleanupRef = useRef<(() => void) | null>(null)
   const startRef = useRef<{ x: number; y: number } | null>(null)
@@ -144,7 +147,7 @@ function ReactionChip({
       type="button"
       data-testid={tid.reactionChip(messageId, reaction.emoji)}
       data-message-reaction={reaction.emoji}
-      aria-label={`${reaction.emoji}, ${reaction.count} ${reaction.count === 1 ? "reaction" : "reactions"}, ${reaction.me ? "you reacted" : "you have not reacted"}. Press to toggle${hoverCapable ? "" : "; long press for details"}`}
+      aria-label={`${reaction.emoji}, ${reaction.count} ${reaction.count === 1 ? "reaction" : "reactions"}, ${reaction.me ? t("you reacted") : t("you have not reacted")}. Press to toggle${hoverCapable ? "" : t("; long press for details")}`}
       aria-pressed={reaction.me}
       aria-haspopup={hoverCapable ? undefined : "dialog"}
       className={[
@@ -242,7 +245,7 @@ function ReactionChip({
   return (
     <Tooltip>
       <TooltipTrigger render={chip} />
-      <TooltipContent>Reacted by {tooltipNames}</TooltipContent>
+      <TooltipContent>{t("Reacted by")} {tooltipNames}</TooltipContent>
     </Tooltip>
   )
 }
@@ -276,6 +279,7 @@ export function ReactionDetailsDialog({
   selectedEmoji: string | null
   onSelectedEmojiChange: (emoji: string) => void
 }) {
+  const { t } = useLocale()
   const userIds = useMemo(
     () => reactions.flatMap((reaction) => reaction.userIds ?? []),
     [reactions],
@@ -372,7 +376,7 @@ export function ReactionDetailsDialog({
                     />
                   </MessageBlockActionsContext>
                 ) : visibleAttachments.length === 0 ? (
-                  <p className="text-sm italic text-muted-foreground">Message</p>
+                  <p className="text-sm italic text-muted-foreground">{t("Message")}</p>
                 ) : null}
                 {visibleAttachments.length > 0 ? (
                   <div className="flex flex-col gap-2">
@@ -408,7 +412,7 @@ export function ReactionDetailsDialog({
             className="max-w-full overflow-x-auto overscroll-x-contain snap-x snap-proximity scrollbar-none py-2 -my-2"
           >
             <TabsList
-              aria-label="Reaction types"
+              aria-label={t("Reaction types")}
               onKeyDown={onReactionRailKeyDown}
               className="w-max max-w-none flex-nowrap"
             >
@@ -445,7 +449,7 @@ export function ReactionDetailsDialog({
         }}
       >
         {details.isLoading ? (
-          <div className="space-y-2 py-1" aria-label="Loading reactions" role="status">
+          <div className="space-y-2 py-1" aria-label={t("Loading reactions")} role="status">
             {[0, 1, 2].map((index) => <Skeleton key={index} className="h-11 w-full rounded-lg" />)}
           </div>
         ) : reactorIds.length > 0 ? (
@@ -473,7 +477,7 @@ export function ReactionDetailsDialog({
             })}
           </ul>
         ) : (
-          <div data-testid={tid.reactionEmpty(messageId)} className="flex min-h-full flex-col"><EmptyState icon={Smile} label="No reactions yet" /></div>
+          <div data-testid={tid.reactionEmpty(messageId)} className="flex min-h-full flex-col"><EmptyState icon={Smile} label={t("No reactions yet")} /></div>
         )}
       </ScrollArea>
     </DialogContent>
@@ -529,6 +533,7 @@ export function MessageReactions({
   resolveUserName?: (userId: string) => string
   trailingControl?: React.ReactNode
 }) {
+  const { t } = useLocale()
   const emojis = useMemo(() => reactions.map((reaction) => reaction.emoji), [reactions])
   const previousEmojisRef = useRef(emojis)
   const initiatingChipRef = useRef<HTMLButtonElement | null>(null)
@@ -551,7 +556,7 @@ export function MessageReactions({
         data-message-reaction-strip=""
         className="flex flex-wrap gap-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         tabIndex={-1}
-        aria-label="Message reactions"
+        aria-label={t("Message reactions")}
       >
         {reactions.map((reaction) => {
           const tooltipNames = hoverCapable && tooltipActive

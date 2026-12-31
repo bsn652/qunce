@@ -1,3 +1,5 @@
+// Modified by Qunce for dynamic user interface messages.
+import { currentText } from "@/i18n/messages"
 import type {
   CommunityRole as Role,
   ServerDefaultNotificationLevel,
@@ -79,7 +81,7 @@ export function serverNotificationActorDescription({
 }) {
   const scope = serverName ? serverName : "this server"
   if (botName) {
-    return `Choose which messages in ${scope} wake ${botName} up.`
+    return currentText("Choose which messages in {scope} wake {name} up.", { scope, name: botName })
   }
-  return `Choose which messages in ${scope} notify you.`
+  return currentText("Choose which messages in {scope} notify you.", { scope })
 }

@@ -1938,7 +1938,8 @@
       "source": "src/web/src/components/brand/alook-loading/alook-loading.tsx",
       "application": "Web",
       "candidates": [
-        "AlookLoading"
+        "AlookLoading",
+        "UpstreamLoading"
       ],
       "kind": "composition",
       "examples": [
@@ -2002,7 +2003,8 @@
       "source": "src/web/src/components/brand/animated-alook-logo.tsx",
       "application": "Web",
       "candidates": [
-        "AnimatedAlookLogo"
+        "AnimatedAlookLogo",
+        "UpstreamLogo"
       ],
       "kind": "composition",
       "examples": [
@@ -3467,6 +3469,28 @@
       "reason": "Composes ChannelHeader, GroupDmAvatar, and CommunityPanel around useGroupDmView for temporary group chats; its header and avatar visuals render in the Group DM story."
     },
     {
+      "source": "src/web/src/components/community/channels/dm/model-discussion.tsx",
+      "application": "Web",
+      "candidates": [
+        "ClientPairing",
+        "DiscussionForm",
+        "DiscussionPanel",
+        "ModelDiscussion"
+      ],
+      "kind": "direct",
+      "examples": [
+        {
+          "story": "web-business-model-discussion--no-credentials",
+          "region": "Bilingual setup and model availability guide"
+        },
+        {
+          "story": "web-business-model-discussion--participants-and-roles",
+          "region": "Group roles, speaking order, budget, consent and topic composer"
+        }
+      ],
+      "reason": "The real discussion panel reads isolated example responses. Live room membership, stopping and provider behavior have separate integration tests."
+    },
+    {
       "source": "src/web/src/components/community/channels/forum/create-forum-thread.tsx",
       "application": "Web",
       "candidates": [
@@ -4166,6 +4190,7 @@
       "source": "src/web/src/components/community/machines/pair-machine-sheet.tsx",
       "application": "Web",
       "candidates": [
+        "DaemonPairSheet",
         "MachinePairHelpPopover",
         "MachinePairMessageDiagram",
         "Marker",
@@ -11185,7 +11210,8 @@
       "candidates": [
         "AnalyticsConsent",
         "AnalyticsPreferenceControl",
-        "ConsentButtons"
+        "ConsentButtons",
+        "MeasurementPreferences"
       ],
       "kind": "composition",
       "examples": [
@@ -14268,6 +14294,18 @@
       "title": "Web/Business/Message",
       "name": "Bot Dm System Events Dark",
       "source": "src/storybook/stories/business/message.stories.tsx"
+    },
+    {
+      "id": "web-business-model-discussion--no-credentials",
+      "title": "Web/Business/Model discussion",
+      "name": "No Credentials",
+      "source": "src/storybook/stories/business/model-discussion.stories.tsx"
+    },
+    {
+      "id": "web-business-model-discussion--participants-and-roles",
+      "title": "Web/Business/Model discussion",
+      "name": "Participants And Roles",
+      "source": "src/storybook/stories/business/model-discussion.stories.tsx"
     },
     {
       "id": "web-business-navigation--admin",

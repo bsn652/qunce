@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { LanguageProvider } from "@/i18n/locale";
 import "./globals.css";
 import technostalgia from "@/components/brand/technostalgia";
 import type { Metadata, Viewport } from "next";
@@ -31,7 +33,11 @@ import { buildPreHydrationBootGuardScript, WEB_BUILD_ID } from "@/lib/web-build"
 import { caveat, dmMono, dmSans, literata } from "./fonts";
 
 export const viewport: Viewport = siteViewport;
-export const metadata: Metadata = siteMetadata;
+const local = process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1";
+export const metadata: Metadata = {
+  ...(local ? { description: "人与智能体的本地协作空间", robots: { index: false, follow: false } } : siteMetadata),
+  title: { default: "群策", template: "%s · 群策" }, icons: { icon: "/qunce.svg" },
+};
 
 export default function RootLayout({
   children,
@@ -40,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="zh-CN"
       dir="ltr"
       data-alook-theme={DEFAULT_THEME_PACK_ID}
       className={`${dmSans.variable} ${dmMono.variable} ${caveat.variable} ${literata.variable} h-full antialiased`}
@@ -52,7 +58,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: communityShellLayoutBootstrapScript }} />
         <script dangerouslySetInnerHTML={{ __html: buildThemePackBootstrapScript() }} />
         <script dangerouslySetInnerHTML={{ __html: textScaleBootstrapScript }} />
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="manifest" href={local ? "/qunce.webmanifest" : "/manifest.json"} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <script dangerouslySetInnerHTML={{ __html: webviewGestureContainmentBootstrapScript }} />
@@ -64,10 +70,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: buildCleanWarmBodyClassBootstrapScript(technostalgia.theme) }} />
         <div data-slot="app-safe-bounds" aria-hidden className="app-safe-viewport app-safe-overlay-viewport pointer-events-none invisible fixed" />
         <div data-alook-native-caption="" data-tauri-drag-region="" aria-hidden className="app-native-caption" />
-        <DesktopWindowCaptionFallback />
         <MockNetworkBanner />
-        <ServiceWorkerRegistration />
-        {siteStructuredData.map((schema) => (
+        {!local && siteStructuredData.map((schema) => (
           <script
             key={schema["@type"]}
             type="application/ld+json"
@@ -77,19 +81,23 @@ export default function RootLayout({
           />
         ))}
         <ThemeProvider attribute={["class", THEME_MODE_ATTR, "data-tn-mode"]} defaultTheme="system" enableSystem>
-          <ThemePackProvider>
-            <CSPProvider disableStyleElements>
-              <ThemeColorSync />
-              <TauriThemeSync />
-              <NativeKeyboardSync />
-              <MessageNotificationToaster />
-              <TooltipProvider>
-                <NativeRouteContainmentGuard>{children}</NativeRouteContainmentGuard>
-              </TooltipProvider>
-              <ToasterProvider />
-              <AnalyticsConsent />
-            </CSPProvider>
-          </ThemePackProvider>
+          <LanguageProvider>
+            <DesktopWindowCaptionFallback />
+            <ServiceWorkerRegistration />
+            <ThemePackProvider>
+              <CSPProvider disableStyleElements>
+                <ThemeColorSync />
+                <TauriThemeSync />
+                <NativeKeyboardSync />
+                <MessageNotificationToaster />
+                <TooltipProvider>
+                  <NativeRouteContainmentGuard>{children}</NativeRouteContainmentGuard>
+                </TooltipProvider>
+                <ToasterProvider />
+                {process.env.NEXT_PUBLIC_QUNCE_LOCAL !== "1" && <AnalyticsConsent />}
+              </CSPProvider>
+            </ThemePackProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

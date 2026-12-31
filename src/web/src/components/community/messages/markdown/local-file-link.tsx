@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import type { Element, Root } from "hast"
@@ -65,6 +67,7 @@ export function LocalFileLinkPill({
   children,
   ...props
 }: Record<string, unknown> & { children?: ReactNode }) {
+  const { t } = useLocale()
   const { copied, copyText } = useCopyFeedback()
   const filePath = typeof props["data-file-path"] === "string" ? props["data-file-path"] : ""
   const displayLabel =
@@ -79,13 +82,13 @@ export function LocalFileLinkPill({
       type="button"
       data-local-file-link=""
       data-copied={copied ? "true" : undefined}
-      title={copied ? `Copied: ${filePath}` : filePath || undefined}
+      title={copied ? t("Copied: {path}", { path: filePath }) : filePath || undefined}
       aria-label={
         copied
-          ? `Copied path ${filePath}`
+          ? t("Copied path {path}", { path: filePath })
           : filePath
-            ? `Copy local file path ${filePath}`
-            : "Local file reference"
+            ? t("Copy local file path {path}", { path: filePath })
+            : t("Local file reference")
       }
       onClick={(event) => {
         event.stopPropagation()

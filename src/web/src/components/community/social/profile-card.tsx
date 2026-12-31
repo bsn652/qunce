@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Button } from "@/components/ui/button"
 import { createStore, useAtom, useCreateAtom, useSelector } from "@tanstack/react-store"
@@ -158,6 +160,7 @@ function ProfileCardContent({
   maskedStatus = null,
   defaultPreviewAsOthers = false,
 }: ProfileCardProps) {
+  const { t } = useLocale()
   const registry = useOptionalCommunityDbRegistry()
   const [msg, setMsg] = useAtom(useCreateAtom(""))
   const [open, setOpen] = useAtom(useCreateAtom(true))
@@ -383,27 +386,27 @@ function ProfileCardContent({
                 {previewingAsOthers ? (
                   <>
                     <Eye className="size-3 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 truncate">Viewing as others</span>
+                    <span className="min-w-0 truncate">{t("Viewing as others")}</span>
                     <span aria-hidden="true" className="shrink-0 opacity-50">·</span>
-                    <span className="shrink-0 opacity-80">Back</span>
+                    <span className="shrink-0 opacity-80">{t("Back")}</span>
                   </>
                 ) : (
                   <>
                     <EyeOff className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <span className="shrink-0">Hidden</span>
+                    <span className="shrink-0">{t("Hidden")}</span>
                     <span aria-hidden="true" className="shrink-0 text-muted-foreground/60">·</span>
-                    <span className="min-w-0 truncate text-muted-foreground">View as others</span>
+                    <span className="min-w-0 truncate text-muted-foreground">{t("View as others")}</span>
                   </>
                 )}
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={6} className="max-w-64 text-xs">
                 {effectiveHiddenScope === "group"
                   ? previewingAsOthers
-                    ? "Previewing how non-friends see this bot. Click to go back."
-                    : "Hidden from non-friends in this group. Click to preview how they see it."
+                    ? t("Previewing how non-friends see this bot. Click to go back.")
+                    : t("Hidden from non-friends in this group. Click to preview how they see it.")
                   : previewingAsOthers
-                    ? "Previewing how other members see this bot. Click to go back."
-                    : "Shown as a normal member here. Click to preview how others see it."}
+                    ? t("Previewing how other members see this bot. Click to go back.")
+                    : t("Shown as a normal member here. Click to preview how others see it.")}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -478,7 +481,7 @@ function ProfileCardContent({
                       {statusText && <span className="min-w-0 truncate">{statusText}</span>}
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Set a status</span>
+                    <span className="text-muted-foreground">{t("Set a status")}</span>
                   )}
                 </Button>
               </StatusEditor>
@@ -526,7 +529,7 @@ function ProfileCardContent({
               cloakPhase !== "idle" && styles.cloakBodyMorph,
             )}
           >
-            {displayAbout || "No bio yet."}
+            {displayAbout || t("No bio yet.")}
           </p>
           {(displayBotIdentity || data.contextLabel || mutual > 0) && (
             <div
@@ -552,7 +555,7 @@ function ProfileCardContent({
                     ) : (
                       <>
                         <Bot className="size-3 shrink-0" aria-hidden />
-                        Bot
+                        {t("Bot")}
                       </>
                     )}
                   </Badge>
@@ -561,7 +564,7 @@ function ProfileCardContent({
                     data-testid={tid.profileOwnerLink}
                     className="group/owner flex h-11 min-w-0 max-w-full items-center rounded-full text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-5"
                     onClick={() => onOpenOwnerProfile?.(displayBotIdentity.ownerProfile)}
-                    aria-label={`Open owner profile @${displayBotIdentity.ownerProfile.handle}`}
+                    aria-label={t("Open owner profile @{name}", { name: displayBotIdentity.ownerProfile.handle })}
                   >
                     <Badge
                       variant="secondary"
@@ -578,7 +581,7 @@ function ProfileCardContent({
                   <Shield className="size-3" /> {data.contextLabel}
                 </Badge>
               )}
-              {mutual > 0 && <span className="tabular-nums">{`${mutual} ${mutual === 1 ? "mutual server" : "mutual servers"}`}</span>}
+              {mutual > 0 && <span className="tabular-nums">{`${mutual} ${mutual === 1 ? t("mutual server") : t("mutual servers")}`}</span>}
             </div>
           )}
           {canSendMessage && (
@@ -599,7 +602,7 @@ function ProfileCardContent({
                       send()
                     }}
                     className="h-9 pr-9 placeholder:text-sm"
-                    placeholder={`Message @${name}`}
+                    placeholder={t("Message @{name}", { name })}
                   />
                   <Tooltip>
                     <TooltipTrigger
@@ -611,7 +614,7 @@ function ProfileCardContent({
                         />
                       }
                     />
-                    <TooltipContent>Send message</TooltipContent>
+                    <TooltipContent>{t("Send message")}</TooltipContent>
                   </Tooltip>
                 </div>
                 <Tooltip>
@@ -621,14 +624,14 @@ function ProfileCardContent({
                         type="button"
                         variant="outline"
                         size="icon-lg"
-                        aria-label="Open DM"
+                        aria-label={t("Open DM")}
                         onClick={openDm}
                       >
                         <MessagesSquare className="size-4" />
                       </Button>
                     }
                   />
-                  <TooltipContent>Open DM</TooltipContent>
+                  <TooltipContent>{t("Open DM")}</TooltipContent>
                 </Tooltip>
               </div>
             </TooltipProvider>
@@ -650,7 +653,7 @@ function ProfileCardContent({
                   ) : (
                     <UserPlus className="size-4" aria-hidden="true" />
                   )}
-                  <span>{friendAction.pending ? "Sending…" : "Add friend"}</span>
+                  <span>{friendAction.pending ? t("Sending…") : t("Add friend")}</span>
                 </Button>
               ) : friendAction.status === "incoming" ? (
                 <Button
@@ -665,7 +668,7 @@ function ProfileCardContent({
                   ) : (
                     <Check className="size-4" aria-hidden="true" />
                   )}
-                  <span>{friendAction.pending ? "Accepting…" : "Accept friend request"}</span>
+                  <span>{friendAction.pending ? t("Accepting…") : t("Accept friend request")}</span>
                 </Button>
               ) : (
                 <Button
@@ -676,7 +679,7 @@ function ProfileCardContent({
                   className="h-11 w-full gap-2 sm:h-9"
                 >
                   <Check className="size-4" aria-hidden="true" />
-                  <span>Request sent</span>
+                  <span>{t("Request sent")}</span>
                 </Button>
               )}
             </div>
@@ -764,8 +767,8 @@ function ProfileCardContent({
           showCloseButton={false}
           className="data-[side=bottom]:border-t-0 bg-transparent p-3 shadow-none"
         >
-          <SheetTitle className="sr-only">{name} profile</SheetTitle>
-          <SheetClose className="sr-only">Close profile</SheetClose>
+          <SheetTitle className="sr-only">{name} {t("profile")}</SheetTitle>
+          <SheetClose className="sr-only">{t("Close profile")}</SheetClose>
           <div className="flex flex-col gap-2">
             {secondaryCards}
             <div

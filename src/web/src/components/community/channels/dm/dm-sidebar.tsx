@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { EmptyState } from "../../empty-state"
 import { CommunityNavigationLink } from "../../shell/community-navigation-link"
@@ -100,6 +102,7 @@ function DmBotSidechatFolderWithActions({
   onPickDm: (id: string) => void
   onDeleteDialogOpenChange: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const { isFetching } = useChannelThreadsSync(dmChannelId, expanded)
   const deleteChannel = useDeleteChannel()
   const routeFrame = useContext(CommunityRouteContext)
@@ -119,7 +122,7 @@ function DmBotSidechatFolderWithActions({
       await deleteChannel.mutateAsync({ serverId: null, channelId: taskId, parentChannelId: dmChannelId })
     } catch (error) {
       if (wasActive) consumeVoluntaryGroupDmExit(taskId)
-      if (!isAbortError(error)) toastApiError(error, "Failed to delete chat")
+      if (!isAbortError(error)) toastApiError(error, t("Failed to delete chat"))
       throw error
     }
     if (!wasActive) return
@@ -132,7 +135,7 @@ function DmBotSidechatFolderWithActions({
       liveActiveDmId: activeSidechatIdRef.current,
       onFallbackNavigate: () => onPickDm(dmChannelId),
     })
-  }, [activeSidechatIdRef, deleteChannel, desktopSlot, dmChannelId, focusedDesktop, onPickDm, tabActionsRef])
+  }, [activeSidechatIdRef, deleteChannel, desktopSlot, dmChannelId, focusedDesktop, onPickDm, tabActionsRef, t])
   return (
     <DmSidebarBotTasksFolder
       botId={botId}
@@ -152,6 +155,7 @@ function DmBotSidechatFolderWithActions({
 function NewBotChatMenuItem({ dmId, botId, onOpenSidechat }: {
   dmId: string; botId: string; onOpenSidechat: (id: string) => void
 }) {
+  const { t } = useLocale()
   const createThread = useCreateThread()
   return (
     <ContextMenuItem
@@ -161,11 +165,11 @@ function NewBotChatMenuItem({ dmId, botId, onOpenSidechat }: {
         if (createThread.isPending) return
         void createThread.mutateAsync({ serverId: null, channelId: dmId, name: "New chat" })
           .then((created) => onOpenSidechat(created.id))
-          .catch((error) => { if (!isAbortError(error)) toastApiError(error, "Failed to create chat") })
+          .catch((error) => { if (!isAbortError(error)) toastApiError(error, t("Failed to create chat")) })
       }}
     >
       {createThread.isPending ? <BotTaskSpinner /> : <Plus className="size-4" />}
-      <span>New chat</span>
+      <span>{t("New chat")}</span>
     </ContextMenuItem>
   )
 }
@@ -196,6 +200,7 @@ const DmSidebarRow = memo(function DmSidebarRow({
   childThreads?: readonly ChannelRow[]; unreadChildIds?: ReadonlySet<string>; isBlocked: boolean
   onPickDm: (id: string) => void; onOpenSidechat: (id: string) => void; onTogglePinDm?: (dm: DM) => void
 }) {
+  const { t } = useLocale()
   const queryClient = useContext(QueryClientContext)
   const isGroup = dm.kind === "group_dm"
   const isPinned = Boolean(dm.pinnedAt)
@@ -308,7 +313,7 @@ const DmSidebarRow = memo(function DmSidebarRow({
             <span data-slot="dm-sidebar-pinned-indicator" className={styles.slot}>
               <Pin
                 data-testid={tid.dmPinnedBadge(dm.id)}
-                aria-label="Pinned"
+                aria-label={t("Pinned")}
                 className="size-3.5 shrink-0 text-primary"
               />
             </span>
@@ -327,7 +332,7 @@ const DmSidebarRow = memo(function DmSidebarRow({
           <IconButton
             type="button" variant="ghost" size="icon-sm"
             data-slot="dm-bot-tasks-toggle" data-testid={tid.dmBotTasksToggle(dm.userId)}
-            tooltip={isTasksExpanded ? "Collapse chats" : "Expand chats"}
+            tooltip={isTasksExpanded ? t("Collapse chats") : t("Expand chats")}
             aria-expanded={isTasksExpanded}
             aria-controls={isTasksExpanded ? tid.dmBotTasksFolder(dm.userId) : undefined}
             className={cn(
@@ -417,7 +422,7 @@ const DmSidebarRow = memo(function DmSidebarRow({
             {onTogglePinDm && (
               <ContextMenuItem onClick={handleTogglePin}>
                 {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-                <span>{isPinned ? "Unpin from top" : "Pin to top"}</span>
+                <span>{isPinned ? t("Unpin from top") : t("Pin to top")}</span>
               </ContextMenuItem>
             )}
           </ContextMenuContent>
@@ -456,6 +461,7 @@ export const DmSidebar = memo(function DmSidebar({
   privacyActive?: boolean
   scheduleActive?: boolean
 }) {
+  const { t } = useLocale()
   const viewportRef = useRef<HTMLDivElement>(null)
   const listContentRef = useRef<HTMLDivElement>(null)
   const activeRouteChannel = useRouteChannelProjection(activeDm)
@@ -488,12 +494,12 @@ export const DmSidebar = memo(function DmSidebar({
     href: string; label: string; Icon: LucideIcon; active?: boolean; onActivate: () => void
     testId?: string; ariaLabel?: string; badge?: string | null
   }> = [
-    { href: "/c/me/friends", label: "Friends", Icon: Users, active: isFriendsActive, onActivate: onShowFriends,
-      ariaLabel: requestCount ? `Friends, ${requestCount} new requests` : "Friends", badge: requestCount },
-    ...(onShowMachines ? [{ href: "/c/me/machines", label: "Machines", Icon: Monitor, active: machinesActive, onActivate: onShowMachines }] : []),
-    ...(onShowBots ? [{ href: "/c/me/bots", label: "My Bots", Icon: Bot, active: botsActive, onActivate: onShowBots }] : []),
-    ...(onShowSchedule ? [{ href: "/c/me/schedule", label: "Schedule", Icon: CalendarDays, active: scheduleActive, onActivate: onShowSchedule, testId: tid.scheduleShortcut }] : []),
-    ...(onShowPrivacy ? [{ href: "/c/me/privacy", label: "Privacy", Icon: Shield, active: privacyActive, onActivate: onShowPrivacy }] : []),
+    { href: "/c/me/friends", label: t("Friends"), Icon: Users, active: isFriendsActive, onActivate: onShowFriends,
+      ariaLabel: requestCount ? t("Friends, {count} new requests", { count: requestCount }) : t("Friends"), badge: requestCount },
+    ...(onShowMachines ? [{ href: "/c/me/machines", label: t("Machines"), Icon: Monitor, active: machinesActive, onActivate: onShowMachines }] : []),
+    ...(onShowBots ? [{ href: "/c/me/bots", label: t("My Bots"), Icon: Bot, active: botsActive, onActivate: onShowBots }] : []),
+    ...(onShowSchedule ? [{ href: "/c/me/schedule", label: t("Schedule"), Icon: CalendarDays, active: scheduleActive, onActivate: onShowSchedule, testId: tid.scheduleShortcut }] : []),
+    ...(onShowPrivacy ? [{ href: "/c/me/privacy", label: t("Privacy"), Icon: Shield, active: privacyActive, onActivate: onShowPrivacy }] : []),
   ]
   const activeShortcut = shortcuts.findIndex((shortcut) => shortcut.active)
   const dmOrderKey = useMemo(
@@ -563,7 +569,7 @@ export const DmSidebar = memo(function DmSidebar({
             data-slot="dm-sidebar-contacts-header"
             className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground/80 select-none"
           >
-            <span className="min-w-0 truncate">Contacts</span>
+            <span className="min-w-0 truncate">{t("Contacts")}</span>
             <DropdownMenu>
               <Tooltip>
                 <DropdownMenuTrigger
@@ -574,7 +580,7 @@ export const DmSidebar = memo(function DmSidebar({
                           type="button"
                           variant="secondary"
                           size="icon-xs"
-                          aria-label="New contact"
+                          aria-label={t("New contact")}
                           data-testid={tid.groupDmCreateOpen}
                           className="size-7 shrink-0 rounded-md border-border text-secondary-foreground sm:size-6"
                         />
@@ -584,7 +590,7 @@ export const DmSidebar = memo(function DmSidebar({
                 >
                   <Plus className="size-3.5" />
                 </DropdownMenuTrigger>
-                <TooltipContent>New contact</TooltipContent>
+                <TooltipContent>{t("New contact")}</TooltipContent>
               </Tooltip>
               <DropdownMenuContent
                 align="end"
@@ -598,7 +604,7 @@ export const DmSidebar = memo(function DmSidebar({
                   onClick={onNewFriend ?? onShowFriends}
                 >
                   <UserPlus className="size-4" />
-                  <span>New Friend</span>
+                  <span>{t("New Friend")}</span>
                 </DropdownMenuItem>
                 {(onNewBot || onShowBots) && (
                   <DropdownMenuItem
@@ -606,7 +612,7 @@ export const DmSidebar = memo(function DmSidebar({
                     onClick={onNewBot ?? onShowBots}
                   >
                     <Bot className="size-4" />
-                    <span>New Bot</span>
+                    <span>{t("New Bot")}</span>
                   </DropdownMenuItem>
                 )}
                 {onCreateGroupDm && (
@@ -615,7 +621,7 @@ export const DmSidebar = memo(function DmSidebar({
                     onClick={onCreateGroupDm}
                   >
                     <Users className="size-4" />
-                    <span>New Group</span>
+                    <span>{t("New Group")}</span>
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -627,15 +633,15 @@ export const DmSidebar = memo(function DmSidebar({
         <ScrollAreaViewport ref={viewportRef} data-slot="dm-sidebar-list" className="min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4 px-2 pb-4">
           <ScrollAreaContent ref={listContentRef} className="flex min-h-full flex-col">
             {loadError ? (
-              <ConversationResolutionErrorFrame as="div" title="Couldn't load direct messages" source="dm_sidebar" {...loadError} />
+              <ConversationResolutionErrorFrame as="div" title={t("Couldn't load direct messages")} source="dm_sidebar" {...loadError} />
             ) : loading && dms.length === 0 ? (
               <DmRowsSkeleton />
             ) : dms.length === 0 ? (
               <EmptyState
                 compact
                 icon={MessagesSquare}
-                label="No direct messages yet"
-                description="Add a friend or set up a bot to start a conversation."
+                label={t("No direct messages yet")}
+                description={t("Add a friend or set up a bot to start a conversation.")}
                 action={(onShowBots || onNewBot || onNewFriend) ? (
                   <>
                     {(onShowBots || onNewBot) && (
@@ -648,7 +654,7 @@ export const DmSidebar = memo(function DmSidebar({
                         onClick={botsActive ? (onNewBot ?? onShowBots) : (onShowBots ?? onNewBot)}
                       >
                         <Bot aria-hidden="true" className="size-3.5" />
-                        Set up a bot
+                        {t("Set up a bot")}
                       </Button>
                     )}
                     {onNewFriend && (
@@ -661,7 +667,7 @@ export const DmSidebar = memo(function DmSidebar({
                         onClick={onNewFriend}
                       >
                         <UserPlus aria-hidden="true" className="size-3.5" />
-                        Add a friend
+                        {t("Add a friend")}
                       </Button>
                     )}
                   </>

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useRef, useState } from "react"
 import { LayoutGrid } from "lucide-react"
@@ -28,8 +30,9 @@ import {
 const GENUI_SOURCE_GC_TIME_MS = 30 * 60_000
 
 function GenUiLoadingFallback({ filename }: { filename?: string }) {
+  const { t } = useLocale()
   return (
-    <div role="status" aria-label="Loading interactive card" data-genui-preview="" data-base-ui-swipe-ignore="x" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+    <div role="status" aria-label={t("Loading interactive card")} data-genui-preview="" data-base-ui-swipe-ignore="x" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
       {filename ? <div className="truncate text-xs text-muted-foreground">{filename}</div> : <Skeleton className="h-4 w-40" />}
       <Skeleton className="h-16 w-full" />
       <Skeleton className="h-8 w-28" />
@@ -67,6 +70,7 @@ export function GenUiAttachmentPreview({
   onSubmitReply?: DecisionCardSubmitHandler
   inlineSource?: string
 }) {
+  const { t } = useLocale()
   const owner = useApplicationOwner()
   const shareMode = useIsShareImage()
   const surfaceKey = `${messageId ?? "msg"}:${attachment.id}`
@@ -126,7 +130,7 @@ export function GenUiAttachmentPreview({
         <LayoutGrid className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{attachment.name}</div>
-          <div className="text-xs text-muted-foreground">Interactive card</div>
+          <div className="text-xs text-muted-foreground">{t("Interactive card")}</div>
         </div>
       </div>
     )
@@ -158,8 +162,8 @@ export function GenUiAttachmentPreview({
   if (inlineSource === undefined && query.isError) {
     return (
       <div role="alert" data-genui-error="" data-base-ui-swipe-ignore="x" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-sm text-muted-foreground">
-        <span>Couldn&apos;t load this card. Check your connection and try again.</span>
-        <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>Retry</Button>
+        <span>{t("Couldn't load this card. Check your connection and try again.")}</span>
+        <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>{t("Retry")}</Button>
       </div>
     )
   }

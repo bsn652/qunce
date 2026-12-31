@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useState } from "react"
 import { FileText, Link2, Loader2, MessageSquare } from "@/components/icons/lucide"
@@ -165,6 +167,7 @@ function ShareInTargetPickerView({
   onSend: () => void
   onCancel: () => void
 }) {
+  const { t } = useLocale()
   const selectedList = useMemo(() => [...selectedTargets.values()], [selectedTargets])
   const sendDisabled = sending || preparing || Boolean(preparationError) || selectedList.length === 0
   const onlyTarget = selectedList.length === 1 ? selectedList[0] : undefined
@@ -181,7 +184,7 @@ function ShareInTargetPickerView({
         data-own-padding=""
         className="flex h-[calc(var(--app-overlay-safe-height,100dvh)*0.9)] max-h-[calc(var(--app-overlay-safe-height,100dvh)-2rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-132"
       >
-        <PeoplePickerHeader title="Share to" />
+        <PeoplePickerHeader title={t("Share to")} />
 
         <ConversationPickerBody
           open={open}
@@ -196,15 +199,15 @@ function ShareInTargetPickerView({
           disabled={sending}
           slotPrefix="share-in"
           searchTestId={tid.shareInSearchInput}
-          searchPlaceholder="Search"
-          searchAriaLabel="Search"
+          searchPlaceholder={t("Search")}
+          searchAriaLabel={t("Search")}
           targetTestId={tid.shareInTarget}
           quickPickTestId={(id) => `share-in-quick-pick-${id}`}
           railDmsTestId="share-in-rail-dms"
           railServerTestId={(id) => `share-in-rail-server-${id}`}
-          emptySearchText="No matching chats"
-          emptyDmsText="No direct messages"
-          emptyChannelsText="No channels"
+          emptySearchText={t("No matching chats")}
+          emptyDmsText={t("No direct messages")}
+          emptyChannelsText={t("No channels")}
         />
 
         <div className="shrink-0 space-y-2.5 px-5 pt-3 pb-4">
@@ -219,9 +222,9 @@ function ShareInTargetPickerView({
             data-testid={tid.shareInMessageInput}
             value={note}
             onChange={(event) => onNoteChange(event.target.value)}
-            placeholder="Add a note (optional)"
+            placeholder={t("Add a note (optional)")}
             maxLength={500}
-            aria-label="Optional note"
+            aria-label={t("Optional note")}
             disabled={sending}
             className="h-9 rounded-xl text-sm"
             onKeyDown={(event) => {
@@ -238,7 +241,7 @@ function ShareInTargetPickerView({
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button type="button" variant="outline" onClick={onCancel} disabled={sending}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="button"
@@ -248,7 +251,7 @@ function ShareInTargetPickerView({
                 className="gap-1.5"
               >
                 {sending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                <span>{sending ? "Sending" : "Send"}</span>
+                <span>{sending ? t("Sending") : t("Send")}</span>
               </Button>
             </div>
           </DialogFooter>

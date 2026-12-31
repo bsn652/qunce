@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useOpenDesktopPane } from "@/contexts/community/desktop-pane-context"
 import { useState } from "react"
@@ -178,6 +180,7 @@ export function OpenArtifactCard({
   onPrefetch?: () => void
   disabled?: boolean
 }) {
+  const { t } = useLocale()
   const typeInfo = describePageType(page.type)
   const isDoc = typeInfo.kind === "docs"
   const isSlides = typeInfo.kind === "slides"
@@ -232,7 +235,7 @@ export function OpenArtifactCard({
         if (openPane && onOpen) {
           openPane({
             key: `page:${page.id}`,
-            title: page.title || "Page",
+            title: page.title || t("Page"),
             icon: isSlides ? "slides" : isDoc ? "doc" : isDashboard ? "diagram" : "page",
             body: close => <LazyOpenArtifactSheet page={target} open loadControl={{ active: true, dismiss: close }}
               onOpenChange={next => { if (!next) close() }} />,
@@ -248,7 +251,7 @@ export function OpenArtifactCard({
               dashboardKpis.length > 0 ? (
                 <DashboardCardPreview kpis={dashboardKpis} />
               ) : (
-                <DocExcerptPreview title={page.title} excerpt={page.excerpt ?? "Dashboard"} />
+                <DocExcerptPreview title={page.title} excerpt={page.excerpt ?? t("Dashboard")} />
               )
             ) : isNativeMarkdown ? (
               page.excerpt ? (
@@ -294,7 +297,7 @@ export function OpenArtifactCard({
           </span>
           {" "}
           <span className={styles.openCue}>
-            <span>Open</span>
+            <span>{t("Open")}</span>
             <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
           </span>
         </span>

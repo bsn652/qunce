@@ -1,8 +1,11 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { handleMessageExternalLinkClick } from "@/components/community/messages/markdown/message-external-link"
 
 export function SignInTermsNotice() {
+  const { t } = useLocale()
   const linkClass =
     "rounded-xs underline underline-offset-3 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
@@ -11,7 +14,7 @@ export function SignInTermsNotice() {
       className="mt-4 text-left text-xs leading-relaxed text-muted-foreground"
       data-testid="sign-in-terms"
     >
-      By continuing, you agree to our{" "}
+      {t("By continuing, you agree to our")}{" "}
       <a
         href="/terms"
         target="_blank"
@@ -21,9 +24,9 @@ export function SignInTermsNotice() {
           void handleMessageExternalLinkClick(event, event.currentTarget.href)
         }}
       >
-        Terms of Service
+        {t("Terms of Service")}
       </a>{" "}
-      and{" "}
+      {t("and")}{" "}
       <a
         href="/privacy"
         target="_blank"
@@ -33,7 +36,7 @@ export function SignInTermsNotice() {
           void handleMessageExternalLinkClick(event, event.currentTarget.href)
         }}
       >
-        Privacy Policy
+        {t("Privacy Policy")}
       </a>{"."}
     </p>
   )

@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { AtSign, Bell, BellOff, RotateCcw } from "@/components/icons/lucide";
 import { NOTIF_LEVELS, type NotifLevel } from "@alook/shared"
 import { Button } from "@/components/ui/button"
@@ -60,7 +62,8 @@ export function DmHeader({ dm, onBack, titleAs: Title = "h1", titleState = "read
 }
 
 function RetryRecipient({ onRetry, retrying }: { onRetry: () => void; retrying?: boolean }) {
-  return <IconButton variant="ghost" size="icon-sm" className="size-11 sm:size-7" tooltip="Retry recipient" disabled={retrying}
+  const { t } = useLocale()
+  return <IconButton variant="ghost" size="icon-sm" className="size-11 sm:size-7" tooltip={t("Retry recipient")} disabled={retrying}
     onClick={onRetry}><RotateCcw className="size-4" /></IconButton>
 }
 
@@ -68,22 +71,23 @@ const DM_NOTIF_OPTIONS = NOTIF_LEVELS.filter((option) => option.value !== "menti
 const DM_LEGACY_MENTIONS_LEVEL: NotifLevel = NOTIF_LEVELS.find((option) => option.value === "mentions")!.display
 
 function DmNotifDropdown({ level, onSetLevel }: { level: NotifLevel; onSetLevel?: (level: NotifLevel) => void }) {
+  const { t } = useLocale()
   const hoverCapable = useHoverCapable()
   const muted = level === "Nothing"
   const legacyMentions = level === DM_LEGACY_MENTIONS_LEVEL
   const notifState = muted ? "muted" : legacyMentions ? "mentions" : "all"
   const tooltipLabel = muted
-    ? "Direct message notifications · Muted"
+    ? t("Direct message notifications · Muted")
     : legacyMentions
-      ? "Direct message notifications · Replies only"
-      : "Direct message notifications · Every message"
+      ? t("Direct message notifications · Replies only")
+      : t("Direct message notifications · Every message")
   const triggerButton = (
     <Button
       variant="ghost"
       size="icon-sm"
       data-notif-state={notifState}
       className={muted ? "text-destructive" : legacyMentions ? "text-foreground" : "text-muted-foreground hover:text-foreground"}
-      aria-label="Direct message notifications"
+      aria-label={t("Direct message notifications")}
     />
   )
   const triggerIcon = muted ? (
@@ -119,7 +123,7 @@ function DmNotifDropdown({ level, onSetLevel }: { level: NotifLevel; onSetLevel?
       <DropdownMenuContent align="end" className="w-60">
         {legacyMentions && (
           <div className="px-2 py-1.5 text-xs text-muted-foreground">
-            Currently set to replies only. Choose Every message or Muted to update.
+            {t("Currently set to replies only. Choose Every message or Muted to update.")}
           </div>
         )}
         <DropdownMenuRadioGroup

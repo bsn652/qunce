@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo, useRef, useState } from "react"
 import { Bookmark, X } from "@/components/icons/lucide"
@@ -68,6 +70,7 @@ function MarkedDeckCard({
   getScrollOffset?: () => number
   onScrollOffsetChange?: (scrollTop: number) => void
 }) {
+  const { t } = useLocale()
   const { viewportRef, handleScroll } = useInboxCardScrollMemory({
     active: meta.isActive && !meta.isPreviewOnly,
     getSavedOffset: getScrollOffset,
@@ -138,7 +141,7 @@ function MarkedDeckCard({
             variant="secondary"
             size="icon"
             tabIndex={meta.isActive ? undefined : -1}
-            tooltip="Unmark"
+            tooltip={t("Unmark")}
             data-testid={tid.inboxUnmark(mk.m.id)}
             className="relative size-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-inset"
             onClick={() => onUnmark(mk.m.id)}
@@ -214,6 +217,7 @@ export function InboxMarkedTab({
   getScrollOffset?: (cardKey?: string) => number
   onScrollOffsetChange?: (scrollTop: number, cardKey?: string) => void
 }) {
+  const { t } = useLocale()
   const [selection, setSelection] = useState<{
     key: string | null
     fallbackIndex: number
@@ -301,8 +305,8 @@ export function InboxMarkedTab({
       {!loading && !error && marked.length === 0 && (
         <InboxEmptyCard
           icon={Bookmark}
-          label="No marked messages"
-          description="Mark any message to keep it handy."
+          label={t("No marked messages")}
+          description={t("Mark any message to keep it handy.")}
         />
       )}
       {marked.length > 0 && (
@@ -313,7 +317,7 @@ export function InboxMarkedTab({
           onActiveIndexChange={handleActiveIndexChange}
           promotedKey={promotedKey}
           activeSlotRef={bindActiveMarkedSlot}
-          itemLabel="marked message"
+          itemLabel={t("marked message")}
           renderCard={(mk, meta) => renderMarkedCard(mk, {
             isActive: meta.isActive,
             isPreviewOnly: meta.isPreviewOnly,

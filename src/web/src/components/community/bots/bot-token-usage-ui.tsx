@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { documentLocale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import type { ReactNode } from "react"
 import { ChevronRight } from "@/components/icons/lucide"
@@ -22,10 +25,17 @@ const METER_BLOCKS = 10
 const RANK_BADGE_VARIANTS = { 1: "default", 2: "secondary", 3: "outline" } as const
 
 export function pluralCount(count: number, singular: string, plural = `${singular}s`): string {
+  if (documentLocale() === "zh-CN") {
+    if (singular === "bot") return `${count} 个智能体`
+    if (singular === "machine") return `${count} 台设备`
+    if (singular === "agent") return `${count} 个运行环境`
+    if (singular === "model") return `${count} 个模型`
+  }
   return `${count} ${count === 1 ? singular : plural}`
 }
 
 export function formatOrdinalRank(rank: number): string {
+  if (documentLocale() === "zh-CN") return `第 ${rank} 名`
   const mod100 = rank % 100
   if (mod100 >= 11 && mod100 <= 13) return `${rank}th`
   const mod10 = rank % 10
@@ -85,14 +95,15 @@ export function DetailMetricTabs({
   onChange: (next: UsageMetricMode) => void
   metricTestId?: (metric: UsageMetricMode) => string
 }) {
+  const { t } = useLocale()
   return (
     <Tabs value={value} onValueChange={(next) => { if (next === "tokens" || next === "active_time") onChange(next) }}>
       <TabsList size="sm" className="shrink-0">
         <TabsTrigger value="tokens" data-testid={metricTestId("tokens")}>
-          Tokens
+          {t("Tokens")}
         </TabsTrigger>
         <TabsTrigger value="active_time" data-testid={metricTestId("active_time")}>
-          Agent time
+          {t("Agent time")}
         </TabsTrigger>
       </TabsList>
     </Tabs>

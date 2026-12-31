@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 import { RuntimeModelDiscoveryResultSchema } from "@alook/shared"
@@ -12,6 +14,7 @@ import { webSdk } from "@/lib/alook-sdk"
 export type { RuntimeModelsState } from "@/lib/community/ws/presence-machine-events"
 
 export function useRuntimeModels(machineId: string, runtimeId: string, options?: { open?: boolean }) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const origin = useCommunityMutationOrigin()
   const ownedRequest = useRef<string | null>(null)
@@ -53,12 +56,12 @@ export function useRuntimeModels(machineId: string, runtimeId: string, options?:
       await handleRuntimeModels({ type: "community:runtime.models", requestId, machineId, runtimeId, result: result.data }, { queryClient }, "http")
     }).catch((error: unknown) => {
       if (isAbortError(error)) return
-      const message = typeof error === "object" && error !== null && "name" in error && error.name === "TimeoutError" ? "Couldn’t load models in time. Try again."
-        : error instanceof Error ? error.message : "Could not load models."
-      finishError(requestId, message === "UPGRADE_REQUIRED" ? "Update Alook on this machine to see available models."
-        : message === "MACHINE_OFFLINE" ? "This machine is offline." : message)
+      const message = typeof error === "object" && error !== null && "name" in error && error.name === "TimeoutError" ? t("Couldn’t load models in time. Try again.")
+        : error instanceof Error ? error.message : t("Could not load models.")
+      finishError(requestId, message === "UPGRADE_REQUIRED" ? t("Update Alook on this machine to see available models.")
+        : message === "MACHINE_OFFLINE" ? t("This machine is offline.") : message)
     })
-  }, [finishError, machineId, origin, queryClient, queryKey, runtimeId])
+  }, [t, finishError, machineId, origin, queryClient, queryKey, runtimeId])
 
   const open = Boolean(options?.open)
   const lastAutoKeyRef = useRef<string | null>(null)

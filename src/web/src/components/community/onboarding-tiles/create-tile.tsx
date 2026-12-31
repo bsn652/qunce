@@ -1,14 +1,17 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { cn } from "@/lib/utils"
 import { TileAvatar, TileSvg } from "./tile-primitives"
 import styles from "./onboarding-tiles.module.css"
 
 export function CreateTile({ idPrefix = "ot-create" }: { idPrefix?: string }) {
+  const { t } = useLocale()
   return (
     <TileSvg
       idPrefix={idPrefix}
-      label="Create a bot and start chatting with it right away."
+      label={t("Create a bot and start chatting with it right away.")}
     >
       {(id) => (
         <>
@@ -33,14 +36,14 @@ export function CreateTile({ idPrefix = "ot-create" }: { idPrefix?: string }) {
           </g>
 
           <g data-ot-anim="" className={styles.crMessage}>
-            <text x="82" y="60" fontSize="15" fontWeight="600" className={styles.ink}>
-              Alli
+            <text x="86" y="60" fontSize="15" fontWeight="600" className={styles.ink}>
+              {t("Alli")}
             </text>
-            <text x="112" y="60" fontSize="12" className={styles.mutedInk}>
-              now
+            <text x="124" y="60" fontSize="12" className={styles.mutedInk}>
+              {t("now")}
             </text>
-            <text x="82" y="80" fontSize="15" className={styles.ink}>
-              Hello World
+            <text x="86" y="80" fontSize="15" className={styles.ink}>
+              {t("Hello World")}
             </text>
           </g>
         </>

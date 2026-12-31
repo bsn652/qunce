@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useNativeMutationFacade } from "@/hooks/use-native-mutation-facade"
 import type { ActiveViewGuard } from "@/lib/community/messages/message-send-input"
 
@@ -53,6 +55,7 @@ export function usePinMessage() { return usePinCommand("pin") }
 export function useUnpinMessage() { return usePinCommand("unpin") }
 
 function useMarkCommand<T extends { messageId: string; channelId?: string; assertActive?: ActiveViewGuard }>(marked: boolean) {
+  const { t } = useLocale()
   const origin = useCommunityMutationOrigin(), client = useQueryClient()
   type Intent = T & { original: ReturnType<typeof origin.begin>["token"]; resources: Array<Query> }
   const native = useMutation<void, Error, Intent>({
@@ -100,7 +103,7 @@ function useMarkCommand<T extends { messageId: string; channelId?: string; asser
     onError: (error, args) => {
       if (isAbortError(error)) return
       try { origin.assert(args.original); args.assertActive?.() } catch { return }
-      toastApiError(error, marked ? "Failed to mark message" : "Failed to unmark message", () => { origin.assert(args.original); args.assertActive?.() })
+      toastApiError(error, marked ? t("Failed to mark message") : t("Failed to unmark message"), () => { origin.assert(args.original); args.assertActive?.() })
     },
   })
   const capture = useCallback((input: T): Intent => { input.assertActive?.(); return { ...input, original: origin.begin().token, resources: [communityKeys.messageMarked(input.messageId), communityKeys.inboxMarked()].flatMap((key) => { const query = client.getQueryCache().find({ queryKey: key, exact: true }); return query ? [query] : [] }) } }, [origin, client])
@@ -110,6 +113,7 @@ function useMarkCommand<T extends { messageId: string; channelId?: string; asser
 export function useMarkMessage() { return useMarkCommand<MarkMessageArgs>(true) }
 export function useUnmarkMessage() { return useMarkCommand<UnmarkMessageArgs>(false) }
 export function useToggleMark() {
+  const { t } = useLocale()
   const client = useQueryClient()
   const { mutate: markMutate } = useMarkMessage()
   const { mutate: unmarkMutate } = useUnmarkMessage()
@@ -117,7 +121,7 @@ export function useToggleMark() {
     assertActive?.()
     const pending = client.getMutationCache().findAll({ mutationKey: ["community", "mark-command"], status: "pending", predicate: (mutation) => (mutation.state.variables as { messageId: string }).messageId === messageId }).at(-1)
     const marked = pending ? pending.options.mutationKey?.[2] === true : client.getQueryData<{ marked: boolean }>(communityKeys.messageMarked(messageId))?.marked ?? false
-    if (marked) unmarkMutate({ messageId, assertActive }, { onSuccess: () => { if (current(assertActive)) toast("Removed from marked") } })
-    else markMutate({ channelId, messageId, assertActive }, { onSuccess: () => { if (current(assertActive)) toast("Message marked") } })
-  }, [client, markMutate, unmarkMutate])
+    if (marked) unmarkMutate({ messageId, assertActive }, { onSuccess: () => { if (current(assertActive)) toast(t("Removed from marked")) } })
+    else markMutate({ channelId, messageId, assertActive }, { onSuccess: () => { if (current(assertActive)) toast(t("Message marked")) } })
+  }, [t, client, markMutate, unmarkMutate])
 }

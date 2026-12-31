@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import * as React from "react"
 import { Drawer as DialogPrimitive } from "@base-ui/react/drawer"
 
@@ -80,6 +82,7 @@ function DialogContent({
   overlayStyle?: React.CSSProperties
   disableContentAnimation?: boolean
 }) {
+  const { t } = useLocale()
   const hoverCapable = useHoverCapable()
   const popupRef = React.useRef<HTMLDivElement>(null)
   const mergedRef = useOverlayPopupRef(popupRef, ref)
@@ -127,14 +130,14 @@ function DialogContent({
                 render={<TooltipTrigger render={closeButton} />}
               >
                 <XIcon />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{t("Close")}</span>
               </DialogPrimitive.Close>
-              <TooltipContent>Close</TooltipContent>
+              <TooltipContent>{t("Close")}</TooltipContent>
             </Tooltip>
           ) : (
             <DialogPrimitive.Close data-slot="dialog-close" render={closeButton}>
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("Close")}</span>
             </DialogPrimitive.Close>
           )
         )}
@@ -162,6 +165,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <div
       data-slot="dialog-footer"
@@ -174,7 +178,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          {t("Close")}
         </DialogPrimitive.Close>
       )}
     </div>

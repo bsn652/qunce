@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { BOT_WEBHOOK_PROVIDER_META, type BotWebhookSummary } from "@alook/shared"
@@ -22,6 +24,7 @@ export function ImPairingSection({
   refreshing: boolean
   onRefreshCode: (webhookId: string) => Promise<void>
 }) {
+  const { t } = useLocale()
   const [refreshError, setRefreshError] = useAtom(useCreateAtom<string | null>(null))
   const meta = BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(webhook)]
   const isPaired = webhook.accessPolicy === "anyone" || webhook.allowedSenders.length > 0
@@ -47,9 +50,9 @@ export function ImPairingSection({
       >
         <CircleCheck className="mt-0.5 size-4 shrink-0 text-status-online" aria-hidden />
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="text-sm font-medium text-foreground">Account verified</p>
+          <p className="text-sm font-medium text-foreground">{t("Account verified")}</p>
           <p className="text-xs leading-5 text-muted-foreground">
-            You can chat with {botName} in {meta.label} right away.
+            {t("You can chat with")} {botName} {t("in")} {meta.label} {t("right away.")}
           </p>
         </div>
       </div>
@@ -89,6 +92,7 @@ export function ImPairingPanel({
   onRefreshCode: (webhookId: string) => Promise<void>
   onDone: () => void
 }) {
+  const { t } = useLocale()
   const meta = BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(webhook)]
   const isPaired = webhook.accessPolicy === "anyone" || webhook.allowedSenders.length > 0
 
@@ -98,13 +102,13 @@ export function ImPairingPanel({
         <div className="flex items-center gap-2">
           <WebhookProviderIcon provider={webhook.provider} className="size-5 shrink-0" />
           <h3 className="text-base font-medium">
-            {isPaired ? `${webhook.name} is ready` : `Verify ${webhook.name}`}
+            {isPaired ? t("{name} is ready", { name: webhook.name }) : t("Verify {name}", { name: webhook.name })}
           </h3>
         </div>
         <p className="text-sm leading-6 text-muted-foreground">
           {isPaired
-            ? `Your ${meta.label} account is linked to ${botName}.`
-            : `Complete this quick check so only your messages can wake ${botName}.`}
+            ? t("Your {provider} account is linked to {name}.", { provider: meta.label, name: botName })
+            : t("Complete this quick check so only your messages can wake {name}.", { name: botName })}
         </p>
       </div>
 
@@ -117,7 +121,7 @@ export function ImPairingPanel({
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant={isPaired ? "default" : "ghost"} className={control} onClick={onDone}>
-          {isPaired ? "Done" : "Skip for now"}
+          {isPaired ? t("Done") : t("Skip for now")}
         </Button>
       </div>
     </section>

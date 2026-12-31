@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, useState } from "react"
 import { Bell, KeyRound, MessageSquareLock, Search, Shield } from "@/components/icons/lucide"
@@ -74,6 +76,7 @@ function PolicyRadioSection<T extends string>({
   options: ReadonlyArray<{ value: T; label: string; hint: string }>
   onValueChange: (value: string) => void
 }) {
+  const { label } = useLocale()
   return (
     <section className="space-y-3">
       <div className="space-y-1">
@@ -90,8 +93,8 @@ function PolicyRadioSection<T extends string>({
           >
             <RadioGroupItem value={option.value} disabled={disabled} />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium">{option.label}</div>
-              <div className="text-xs leading-relaxed text-muted-foreground">{option.hint}</div>
+              <div className="text-sm font-medium">{label(option.label)}</div>
+              <div className="text-xs leading-relaxed text-muted-foreground">{label(option.hint)}</div>
             </div>
           </FieldLabel>
         ))}
@@ -133,6 +136,7 @@ export function ServerSettingsTrust({
   }) => void
   onTransferOwnership?: (targetUserId: string, targetName: string) => void
 }) {
+  const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<TrustTab>("access")
   const [searchQuery, setSearchQuery] = useState("")
   const [transferTarget, setTransferTarget] = useState<Member | null>(null)
@@ -166,7 +170,7 @@ export function ServerSettingsTrust({
             className="min-w-0 gap-1.5 text-xs sm:text-sm"
           >
             <Shield className="size-3.5 shrink-0" />
-            <span className="truncate">Access</span>
+            <span className="truncate">{t("Access")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="notifications"
@@ -174,7 +178,7 @@ export function ServerSettingsTrust({
             className="min-w-0 gap-1.5 text-xs sm:text-sm"
           >
             <Bell className="size-3.5 shrink-0" />
-            <span className="truncate">Alerts</span>
+            <span className="truncate">{t("Alerts")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="ownership"
@@ -182,14 +186,14 @@ export function ServerSettingsTrust({
             className="min-w-0 gap-1.5 text-xs sm:text-sm"
           >
             <KeyRound className="size-3.5 shrink-0" />
-            <span className="truncate">Owner</span>
+            <span className="truncate">{t("Owner")}</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="access" className="space-y-8 outline-none">
           <PolicyRadioSection
-            title="Who can invite new people"
-            description={`Choose who is allowed to create invite links for ${serverName || "this server"}.`}
+            title={t("Who can invite new people")}
+            description={t("Choose who is allowed to create invite links for {name}.", { name: serverName || t("this server") })}
             value={invitePolicy}
             disabled={!onUpdatePolicies || savingPolicy}
             options={POLICY_OPTIONS.map((o) => ({ value: o.value, label: o.label, hint: o.inviteHint }))}
@@ -199,8 +203,8 @@ export function ServerSettingsTrust({
           />
 
           <PolicyRadioSection
-            title="Who can start private channels"
-            description="Control whether everyone or only admins can create new rooms inside private categories."
+            title={t("Who can start private channels")}
+            description={t("Control whether everyone or only admins can create new rooms inside private categories.")}
             value={privateChannelCreatePolicy}
             disabled={!onUpdatePolicies || savingPolicy}
             options={POLICY_OPTIONS.map((o) => ({ value: o.value, label: o.label, hint: o.privateChannelHint }))}
@@ -212,9 +216,9 @@ export function ServerSettingsTrust({
           <div className={`flex items-start gap-3 ${SURFACE_TONAL_CLASS} px-3.5 py-3`}>
             <MessageSquareLock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 space-y-1">
-              <div className="text-sm font-medium text-foreground">Private channels stay private</div>
+              <div className="text-sm font-medium text-foreground">{t("Private channels stay private")}</div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Even admins and the server owner cannot read messages in a private channel unless someone invites them in.
+                {t("Even admins and the server owner cannot read messages in a private channel unless someone invites them in.")}
               </p>
             </div>
           </div>
@@ -222,9 +226,9 @@ export function ServerSettingsTrust({
 
         <TabsContent value="notifications" className="space-y-6 outline-none">
           <PolicyRadioSection
-            title="Default notifications for members and bots"
+            title={t("Default notifications for members and bots")}
             description={
-              `Choose the default notification level for members and bots in ${serverName || "this server"}.`
+              t("Choose the default notification level for members and bots in {name}.", { name: serverName || t("this server") })
             }
             value={defaultNotificationLevel}
             disabled={!onUpdatePolicies || savingPolicy}
@@ -235,14 +239,13 @@ export function ServerSettingsTrust({
           />
 
           <p className={`${SURFACE_TONAL_CLASS} px-3.5 py-3 text-xs leading-relaxed text-muted-foreground`}>
-            With Only @mentions, bots wake up only when @mentioned or replied to. Anyone can change their own setting in
-            Server Settings → Notifications.
+            {t("With Only @mentions, bots wake up only when @mentioned or replied to. Anyone can change their own setting in Server Settings → Notifications.")}
           </p>
         </TabsContent>
 
         <TabsContent value="ownership" className="space-y-6 outline-none">
           <section className="space-y-3">
-            <h3 className="text-sm font-medium text-foreground">Current owner</h3>
+            <h3 className="text-sm font-medium text-foreground">{t("Current owner")}</h3>
             <div className={`flex items-center gap-3 ${SURFACE_TONAL_CLASS} px-3.5 py-3`}>
               {currentOwner ? (
                 <>
@@ -257,17 +260,17 @@ export function ServerSettingsTrust({
                       {currentOwner.name}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      Full control of this server
+                      {t("Full control of this server")}
                     </div>
                   </div>
                 </>
               ) : (
                 <div className="min-w-0 flex-1 text-sm text-muted-foreground">
-                  Server owner
+                  {t("Server owner")}
                 </div>
               )}
               <Badge variant="secondary" className="shrink-0 gap-1">
-                <KeyRound className="size-3" /> Owner
+                <KeyRound className="size-3" /> {t("Owner")}
               </Badge>
             </div>
           </section>
@@ -275,9 +278,9 @@ export function ServerSettingsTrust({
           {isOwner ? (
             <section className="space-y-3">
               <div className="space-y-1">
-                <h3 className="text-sm font-medium text-foreground">Transfer ownership</h3>
+                <h3 className="text-sm font-medium text-foreground">{t("Transfer ownership")}</h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Hand full control to another human member. You will become an Admin and will no longer be able to delete this server.
+                  {t("Hand full control to another human member. You will become an Admin and will no longer be able to delete this server.")}
                 </p>
               </div>
               <div className="relative">
@@ -289,8 +292,8 @@ export function ServerSettingsTrust({
                     setSearchQuery(next)
                     onSearchMembers?.(next)
                   }}
-                  placeholder="Search members to transfer to"
-                  aria-label="Search members to transfer to"
+                  placeholder={t("Search members to transfer to")}
+                  aria-label={t("Search members to transfer to")}
                   className="h-11 pl-8 sm:h-9"
                 />
               </div>
@@ -299,8 +302,8 @@ export function ServerSettingsTrust({
                   {transferCandidates.length === 0 ? (
                     <div className="px-3 py-6 text-center text-xs text-muted-foreground">
                       {searchQuery.trim()
-                        ? "No matching human members found."
-                        : "Invite another human member to transfer ownership."}
+                        ? t("No matching human members found.")
+                        : t("Invite another human member to transfer ownership.")}
                     </div>
                   ) : (
                     transferCandidates.map((member) => (
@@ -333,7 +336,7 @@ export function ServerSettingsTrust({
                           disabled={!onTransferOwnership || transferPending}
                           onClick={() => setTransferTarget(member)}
                         >
-                          Transfer
+                          {t("Transfer")}
                         </Button>
                       </div>
                     ))
@@ -343,7 +346,7 @@ export function ServerSettingsTrust({
             </section>
           ) : (
             <p className={`${SURFACE_TONAL_CLASS} px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground`}>
-              Only the server owner can transfer ownership or delete this server.
+              {t("Only the server owner can transfer ownership or delete this server.")}
             </p>
           )}
         </TabsContent>
@@ -352,9 +355,12 @@ export function ServerSettingsTrust({
       <ConfirmDialog
         open={transferTarget !== null}
         onOpenChange={(open) => { if (!open) setTransferTarget(null) }}
-        title={`Transfer ownership to ${transferTarget?.name ?? "this member"}?`}
-        description={`"${serverName}" will belong to ${transferTarget?.name ?? "this member"}, including the ability to delete the server. You will become an Admin.`}
-        confirmLabel="Transfer ownership"
+        title={t("Transfer ownership to {name}?", { name: transferTarget?.name ?? t("this member") })}
+        description={t("\"{server}\" will belong to {name}, including the ability to delete the server. You will become an Admin.", {
+          server: serverName,
+          name: transferTarget?.name ?? t("this member"),
+        })}
+        confirmLabel={t("Transfer ownership")}
         confirmVariant="destructive"
         onConfirm={() => {
           if (transferTarget) {

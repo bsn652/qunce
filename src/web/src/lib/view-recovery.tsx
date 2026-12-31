@@ -1,9 +1,12 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { AlertCircle } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
 
 export function ViewRecovery({ compact, chunk, retry }: { compact?: boolean; chunk?: boolean; retry: () => void }) {
+  const { t } = useLocale()
   const Element = compact ? "div" : "main"
   return (
     <Element
@@ -18,15 +21,15 @@ export function ViewRecovery({ compact, chunk, retry }: { compact?: boolean; chu
           <AlertCircle className="size-6" aria-hidden />
         </div>
         <p className="text-sm leading-snug font-medium">
-          {chunk ? "Couldn't load this view" : "Couldn't display this view"}
+          {chunk ? t("Couldn't load this view") : t("Couldn't display this view")}
         </p>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {chunk ? "Check your connection and try again." : "Try opening this view again."}
+          {chunk ? t("Check your connection and try again.") : t("Try opening this view again.")}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Button variant="outline" size={compact ? "sm" : "lg"} onClick={retry}>
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     </Element>

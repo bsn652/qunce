@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useTabStrip } from "@/contexts/community/desktop-tabs"
 import type { DesktopPaneToggleState } from "@/contexts/community/desktop-pane-context"
@@ -58,6 +60,7 @@ export function DesktopTabBar({
   platform = getNativeDesktopPlatform(),
   className,
 }: DesktopTabBarProps) {
+  const { t } = useLocale()
   const activeTabId = tabs.find(tab => tab.active)?.id ?? null
   const strip = useTabStrip(activeTabId)
   if (chrome.chromeMode === "none") return null
@@ -93,7 +96,7 @@ export function DesktopTabBar({
         />
       )}
 
-      <nav aria-label="Open tabs" className="flex h-full min-w-0 items-center gap-1">
+      <nav aria-label={t("Open tabs")} className="flex h-full min-w-0 items-center gap-1">
         {onSelectHome && (
           <DesktopHomeTab
             active={!tabs.some((tab) => tab.active)}
@@ -131,7 +134,7 @@ export function DesktopTabBar({
           ref={newTabRef}
           type="button"
           variant="ghost"
-          tooltip="New tab"
+          tooltip={t("New tab")}
           tooltipSide="bottom"
           disabled={!canOpenNewTab}
           data-testid="desktop-tab-new"
@@ -155,7 +158,7 @@ export function DesktopTabBar({
             type="button"
             variant="ghost"
             size="icon-sm"
-            tooltip={sidePaneToggle.open ? "Collapse side panel" : `Expand side panel (${sidePaneToggle.count})`}
+            tooltip={sidePaneToggle.open ? t("Collapse side panel") : t("Expand side panel ({count})", { count: sidePaneToggle.count })}
             tooltipSide="bottom"
             aria-pressed={sidePaneToggle.open}
             data-slot="desktop-pane-toggle"

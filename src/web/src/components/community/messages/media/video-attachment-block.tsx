@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { canonicalMediaAttachmentUrl, mediaEdgeFallbackUrl } from "@alook/shared/constants/community"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
@@ -45,6 +47,7 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
   expanded: boolean
   onExpand: () => void
 }) {
+  const { t } = useLocale()
   const requestControlsLock = usePlayer(state => state.requestControlsLock)
   const hoverCapable = useHoverCapable()
   const expandButton = useRef<HTMLButtonElement>(null)
@@ -73,7 +76,7 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
   return <>
     <Controls.Root visibility={expanded ? "always" : "auto"}>
       {!expanded && <Controls.Backdrop className="video-controls-backdrop" />}
-      <Controls.Content className="video-controls video-controls-content video-controls-wrap" role="toolbar" aria-label="Video controls">
+      <Controls.Content className="video-controls video-controls-content video-controls-wrap" role="toolbar" aria-label={t("Video controls")}>
         <Controls.Group className="video-controls-start">
           <PlayButton className="media-button media-play-button" data-testid={tid.mediaPlay(attachment.name)}>
             <Play className="media-button-icon media-play-button-play-icon" />
@@ -112,10 +115,10 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
         </Controls.Group>
         <Controls.Group className="video-controls-end">
           <Menu.Root side="top" align="end">
-            <Menu.Trigger className="media-button" aria-label="More"><MoreHorizontal className="media-button-icon" /></Menu.Trigger>
+            <Menu.Trigger className="media-button" aria-label={t("More")}><MoreHorizontal className="media-button-icon" /></Menu.Trigger>
             <Menu.Popup className="media-popup media-menu-popup media-popup-surface media-menu-resizable-popup"
               onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-              <Menu.Content className="media-menu-content scrollbar-none" aria-label="More">
+              <Menu.Content className="media-menu-content scrollbar-none" aria-label={t("More")}>
                 {transfer.canSaveToPhotos && (
                   <Menu.Item
                     className="media-menu-trigger-item"
@@ -123,7 +126,7 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
                     onSelect={() => { void transfer.saveToPhotos() }}
                   >
                     <ImageDown className="media-menu-trigger-item-icon" />
-                    <span>{transfer.busyAction === "photos" ? "Saving…" : "Save video"}</span>
+                    <span>{transfer.busyAction === "photos" ? t("Saving…") : t("Save video")}</span>
                   </Menu.Item>
                 )}
                 <Menu.Item className="media-menu-trigger-item" data-testid={tid.mediaDownload(attachment.name)} onSelect={() => {
@@ -133,12 +136,12 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
                   <Download className="media-menu-trigger-item-icon" />
                   <span>
                     {download.state.status === "downloading"
-                      ? "Cancel"
+                      ? t("Cancel")
                       : download.state.status === "error"
-                        ? "Retry download"
+                        ? t("Retry download")
                         : transfer.preferSaveToFilesLabel
-                          ? "Save file"
-                          : "Download"}
+                          ? t("Save file")
+                          : t("Download")}
                   </span>
                 </Menu.Item>
                 {transfer.canShare && (
@@ -148,19 +151,19 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
                     onSelect={() => { void transfer.share() }}
                   >
                     <Share2 className="media-menu-trigger-item-icon" />
-                    <span>{transfer.busyAction === "share" ? "Sharing…" : "Share"}</span>
+                    <span>{transfer.busyAction === "share" ? t("Sharing…") : t("Share")}</span>
                   </Menu.Item>
                 )}
                 <Menu.Root>
                   <PlaybackRateRadioGroup.Root>
                     <Menu.Trigger className="media-menu-trigger-item">
-                      <Gauge className="media-menu-trigger-item-icon" /><span>Speed</span>
+                      <Gauge className="media-menu-trigger-item-icon" /><span>{t("Speed")}</span>
                       <span className="media-menu-hint"><PlaybackRateRadioGroup.Value className="media-menu-hint-label" /><ChevronRight className="media-menu-forward-chevron" /></span>
                     </Menu.Trigger>
-                    <Menu.Content className="media-menu-content scrollbar-none" aria-label="Playback speed">
-                      <Menu.Item className="media-menu-back-item" aria-label="Back to More"><ChevronLeft className="media-menu-back-chevron" /><span>Speed</span></Menu.Item>
+                    <Menu.Content className="media-menu-content scrollbar-none" aria-label={t("Playback speed")}>
+                      <Menu.Item className="media-menu-back-item" aria-label={t("Back to More")}><ChevronLeft className="media-menu-back-chevron" /><span>{t("Speed")}</span></Menu.Item>
                       <Menu.Separator className="media-menu-separator" />
-                      <PlaybackRateRadioGroup.Options className="media-menu-radio-group" aria-label="Playback speed" renderItem={(props, state) => <Menu.RadioItem {...props} className="media-menu-radio-item">
+                      <PlaybackRateRadioGroup.Options className="media-menu-radio-group" aria-label={t("Playback speed")} renderItem={(props, state) => <Menu.RadioItem {...props} className="media-menu-radio-item">
                         <span>{state.label}</span>
                         <Menu.ItemIndicator forceMount className="media-menu-item-indicator"><Check className="media-menu-radio-item-icon" /></Menu.ItemIndicator>
                       </Menu.RadioItem>} />
@@ -171,7 +174,7 @@ function VideoControls({ attachment, download, transfer, expanded, onExpand }: {
             </Menu.Popup>
           </Menu.Root>
           {(() => {
-            const label = expanded ? "Shrink video" : "Expand video"
+            const label = expanded ? t("Shrink video") : t("Expand video")
             const button = (
               <button ref={expandButton} type="button" className="media-button" aria-label={label} onClick={toggleMask}>
                 {expanded ? <Minimize className="media-button-icon" /> : <Maximize className="media-button-icon" />}
@@ -197,6 +200,7 @@ type VideoAttachmentProps = {
 }
 
 function VideoAttachmentSession(props: VideoAttachmentProps & { registry: CommunityDbRegistry | null }) {
+  const { t } = useLocale()
   const { attachment, registry, contextMenuDisabled, autoPlay = false, initialExpanded = false, playStartMs } = props
   const hydrated = useHydratedClient()
   const hoverCapable = useHoverCapable()
@@ -434,12 +438,12 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
           runPlay(++playGenRef.current)
           return
         }
-        setError(blocked ? "Playback was blocked — try again" : "Couldn’t play this file")
+        setError(blocked ? t("Playback was blocked — try again") : t("Couldn’t play this file"))
         if (!blocked && !aborted) reportPlayError(playing)
       })
     }
     runPlay(++playGenRef.current)
-  }, [mediaSrc, posterSurface, reportPlayError, swapToEdgeFallback])
+  }, [t, mediaSrc, posterSurface, reportPlayError, swapToEdgeFallback])
 
   useLayoutEffect(() => {
     if (!video) return
@@ -483,7 +487,7 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
 
   const downloadError = download.state.status === "error" && <div className="alook-video-download-error" role="alert">
     <span>{fileDownloadStatusText(download.state)}</span>
-    <button type="button" onClick={() => { void download.start() }}>Retry download</button>
+    <button type="button" onClick={() => { void download.start() }}>{t("Retry download")}</button>
   </div>
 
   const player = <VideoPlayer>
@@ -532,7 +536,7 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
             return
           }
           const m = metrics.current
-          setError("Couldn’t play this file")
+          setError(t("Couldn’t play this file"))
           if (m.seekStart !== null) {
             trackVideoOp("video.seek", "player", "scrub", "error", { startedAtMs: m.seekStart })
             m.seekStart = null
@@ -547,7 +551,7 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
       />
       {!activated && !error && (() => {
         const startButton = (
-          <button type="button" className="alook-video-start" aria-label={`Play video ${attachment.name}`} onClick={play}>
+          <button type="button" className="alook-video-start" aria-label={t("Play video {name}", { name: attachment.name })} onClick={play}>
             <span className="alook-video-start-badge"><Play /></span>
           </button>
         )
@@ -555,12 +559,12 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
         return (
           <Tooltip>
             <TooltipTrigger render={startButton} />
-            <TooltipContent>Play video</TooltipContent>
+            <TooltipContent>{t("Play video")}</TooltipContent>
           </Tooltip>
         )
       })()}
-      {!ready && !error && <span className="sr-only" role="status">Loading media…</span>}
-      {error && <div className="alook-video-error"><p role="alert">{error}</p><button type="button" onClick={error.startsWith("Playback was blocked") ? play : retry} data-testid={tid.mediaRetry(attachment.name)}>{error.startsWith("Playback was blocked") ? "Try playing" : "Retry"} {attachment.name}</button></div>}
+      {!ready && !error && <span className="sr-only" role="status">{t("Loading media…")}</span>}
+      {error && <div className="alook-video-error"><p role="alert">{error}</p><button type="button" onClick={error.startsWith("Playback was blocked") ? play : retry} data-testid={tid.mediaRetry(attachment.name)}>{error.startsWith("Playback was blocked") ? t("Try playing") : t("Retry")} {attachment.name}</button></div>}
       </div>
       {(activated || expanded) && (
         <VideoControls
@@ -596,10 +600,10 @@ function VideoAttachmentSession(props: VideoAttachmentProps & { registry: Commun
       }}
       onDownload={() => { void download.start() }}
       downloading={download.state.status === "downloading"}
-      downloadLabel={transfer.preferSaveToFilesLabel ? "Save file" : "Download"}
+      downloadLabel={transfer.preferSaveToFilesLabel ? t("Save file") : t("Download")}
       onSaveToPhotos={transfer.canSaveToPhotos ? () => { void transfer.saveToPhotos() } : undefined}
       savingToPhotos={transfer.busyAction === "photos"}
-      saveToPhotosLabel="Save video"
+      saveToPhotosLabel={t("Save video")}
       onShare={transfer.canShare ? () => { void transfer.share() } : undefined}
       sharing={transfer.busyAction === "share"}
     />

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { isPresenceOnline } from "@alook/shared"
 import { CircleAlert, Download, LoaderCircle } from "@/components/icons/lucide"
@@ -17,7 +19,6 @@ function updateDisplay(update: UserBarUpdateState) {
   return { retry, updating, Icon: retry ? CircleAlert : updating ? LoaderCircle : Download }
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export function DaemonUpdatePanel({
   update, eligibleMachines, onRequestUpdate,
@@ -26,6 +27,8 @@ export function DaemonUpdatePanel({
   eligibleMachines: readonly MachineSummary[]
   onRequestUpdate: () => void
 }) {
+  const { t, label } = useLocale()
+  const plural = (n: number, one: string, many: string) => `${n} ${label(n === 1 ? one : many)}`
   let updatingCount = 0
   let availableCount = 0
   let hasOnlineAvailable = false
@@ -52,19 +55,22 @@ export function DaemonUpdatePanel({
       .find((value): value is string => Boolean(value))
     : undefined
   const offlineSuffix = allFailedOffline
-    ? retryCount === 1 ? "Machine is offline." : "Machines are offline."
+    ? retryCount === 1 ? t("Machine is offline.") : t("Machines are offline.")
     : undefined
-  const baseRetryCopy = retryReason ?? `${plural(retryCount, "update", "updates")} didn’t start.`
+  const baseRetryCopy = retryReason ?? t("{count} didn’t start.", { count: plural(retryCount, "update", "updates") })
   const retryCopy = offlineSuffix ? `${baseRetryCopy} ${offlineSuffix}` : baseRetryCopy
   const description = retry
     ? updatingCount > 0
-      ? `${plural(updatingCount, "machine is", "machines are")} updating. ${retryCopy}`
+      ? t("{count} updating. {detail}", { count: plural(updatingCount, "machine is", "machines are"), detail: retryCopy })
       : retryCopy
     : updating
       ? availableCount > 0
-        ? `${plural(updatingCount, "machine is", "machines are")} updating. ${plural(availableCount, "machine is", "machines are")} ready to update.`
-        : `${plural(updatingCount || initialCount, "machine is", "machines are")} updating. This notice will disappear once finished.`
-      : `Update Alook on your ${initialCount === 1 ? "machine" : "machines"} to get the latest improvements.`
+        ? t("{updating} updating. {ready} ready to update.", {
+          updating: plural(updatingCount, "machine is", "machines are"),
+          ready: plural(availableCount, "machine is", "machines are"),
+        })
+        : t("{count} updating. This notice will disappear once finished.", { count: plural(updatingCount || initialCount, "machine is", "machines are") })
+      : t("Update Alook on your {device} to get the latest improvements.", { device: initialCount === 1 ? t("machine") : t("machines") })
 
   return (
     <div data-testid={tid.daemonUpdateNotice} className="flex flex-col gap-4 p-4">
@@ -74,7 +80,7 @@ export function DaemonUpdatePanel({
         </div>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold leading-snug text-foreground">
-            {retry ? "Machine update needs attention" : updating ? "Updating machines" : "Machine update available"}
+            {retry ? t("Machine update needs attention") : updating ? t("Updating machines") : t("Machine update available")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
           {eligibleMachines.length > 0 && (
@@ -93,7 +99,7 @@ export function DaemonUpdatePanel({
           disabled={allFailedOffline && !hasOnlineAvailable}
           onClick={onRequestUpdate}
         >
-          {retry && !(allFailedOffline && hasOnlineAvailable) ? "Retry" : "Update"}
+          {retry && !(allFailedOffline && hasOnlineAvailable) ? t("Retry") : t("Update")}
         </Button>
       )}
     </div>
@@ -109,15 +115,16 @@ export function DaemonUpdateRailAlert({
   onOpenChange: (open: boolean) => void
   onRequestUpdate: () => void
 }) {
+  const { t } = useLocale()
   const isMobile = useIsMobile()
   if (!update) return null
 
   const { retry, updating, Icon } = updateDisplay(update)
   const label = retry
-    ? "Retry machine update"
+    ? t("Retry machine update")
     : updating
-      ? "Machine update in progress"
-      : "Open machine update"
+      ? t("Machine update in progress")
+      : t("Open machine update")
 
   return (
     <Popover open={open} onOpenChange={onOpenChange} modal={false} dismissOutside={isMobile}>

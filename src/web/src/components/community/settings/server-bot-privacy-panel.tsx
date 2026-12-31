@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useId, useMemo } from "react"
 import type { AlookServerBotPreference } from "@alook/sdk"
@@ -30,10 +32,10 @@ const BOT_SERVER_PERMISSIONS = [
     description:
       "Show your bots as normal members to others here. Toggling updates all bots here and the default for new ones.",
     shortLabel: "Hide",
-    mixedNoun: "hidden",
+    mixedLabel: "{count} of {total} hidden",
     serverTestId: tid.serverHideMyBotsSwitch,
     botTestId: tid.serverBotHideSwitch,
-    botAriaLabel: (name: string) => `Hide ${name}`,
+    botAriaLabel: "Hide {name}",
     serverTelemetry: "hide_my_bots",
     botTelemetry: "bot_hide_my_bots",
   },
@@ -43,10 +45,10 @@ const BOT_SERVER_PERMISSIONS = [
     description:
       "Allow teammates to add your bots to private channels you aren't in. Toggling updates all bots here and the default for new ones.",
     shortLabel: "Private invites",
-    mixedNoun: "allowed",
+    mixedLabel: "{count} of {total} allowed",
     serverTestId: tid.serverBotPrivacySwitch,
     botTestId: tid.serverBotPrivateSwitch,
-    botAriaLabel: (name: string) => `Allow private invites for ${name}`,
+    botAriaLabel: "Allow private invites for {name}",
     serverTelemetry: "allow_private_without_owner",
     botTelemetry: "bot_allow_private_without_owner",
   },
@@ -163,6 +165,7 @@ export function ServerBotPrivacyView({
   pendingBotIds?: ReadonlySet<string>
   onToggle: (toggle: BotServerPreferenceToggle) => void
 }) {
+  const { t } = useLocale()
   const totalBots = ownedBotCount ?? bots.length
   const hasResolvedBots = bots.length > 0
   const serverControlsDisabled = disabled || Boolean(pendingBotIds && pendingBotIds.size > 0)
@@ -181,9 +184,9 @@ export function ServerBotPrivacyView({
           return (
             <PreferenceSwitchRow
               key={perm.key}
-              label={perm.label}
-              description={perm.description}
-              mixedBadge={isMixed ? `${activeCount} of ${bots.length} ${perm.mixedNoun}` : null}
+              label={t(perm.label)}
+              description={t(perm.description)}
+              mixedBadge={isMixed ? t(perm.mixedLabel, { count: activeCount, total: bots.length }) : null}
               testId={perm.serverTestId}
               checked={checked}
               disabled={serverControlsDisabled}
@@ -195,20 +198,20 @@ export function ServerBotPrivacyView({
 
       <div className="@container flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Your bots in this server</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{t("Your bots in this server")}</h3>
           {totalBots > 0 ? (
             <span className="text-2xs text-muted-foreground/80 tabular-nums">
-              {totalBots} {totalBots === 1 ? "bot" : "bots"}
+              {t(totalBots === 1 ? "{count} bot" : "{count} bots", { count: totalBots })}
             </span>
           ) : null}
         </div>
 
         {totalBots === 0 ? (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            None of your bots are in this server yet. These settings apply automatically once one joins.
+            {t("None of your bots are in this server yet. These settings apply automatically once one joins.")}
           </p>
         ) : botsLoading && bots.length === 0 ? (
-          <div role="status" aria-label="Loading bots" className="flex flex-col gap-2">
+          <div role="status" aria-label={t("Loading bots")} className="flex flex-col gap-2">
             {Array.from({ length: totalBots }, (_, index) => (
               <Skeleton key={index} className="h-11 w-full rounded-xl" />
             ))}
@@ -217,12 +220,12 @@ export function ServerBotPrivacyView({
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="tabular-nums">
               {totalBots === 1
-                ? "1 of your bots is in this server — couldn't load its details."
-                : `${totalBots} of your bots are in this server — couldn't load their details.`}
+                ? t("1 of your bots is in this server — couldn't load its details.")
+                : t("{count} of your bots are in this server — couldn't load their details.", { count: totalBots })}
             </span>
             {botsError && onRetryBots ? (
               <Button type="button" variant="outline" size="xs" onClick={onRetryBots}>
-                Retry
+                {t("Retry")}
               </Button>
             ) : null}
           </div>
@@ -261,11 +264,11 @@ export function ServerBotPrivacyView({
                           "text-muted-foreground select-none has-disabled:cursor-not-allowed",
                         ].join(" ")}
                       >
-                        <span>{perm.shortLabel}</span>
+                        <span>{t(perm.shortLabel)}</span>
                         <Switch
                           size="sm"
                           data-testid={perm.botTestId(bot.id)}
-                          aria-label={perm.botAriaLabel(bot.name)}
+                          aria-label={t(perm.botAriaLabel, { name: bot.name })}
                           checked={bot[perm.key]}
                           disabled={rowDisabled}
                           onCheckedChange={(next) =>
@@ -286,6 +289,7 @@ export function ServerBotPrivacyView({
 }
 
 export function ServerBotPrivacyPanel({ serverId }: { serverId: string }) {
+  const { t } = useLocale()
   const prefsQuery = useServerMyPreferences(serverId, true)
   const botsQuery = useBots()
   const { updatePrivacy, isServerPending, getPendingBotIds } = useServerPrivacyMutation()
@@ -313,7 +317,7 @@ export function ServerBotPrivacyPanel({ serverId }: { serverId: string }) {
     return (
       <ConversationResolutionErrorFrame
         as="div"
-        title="Could not load bot privacy settings."
+        title={t("Could not load bot privacy settings.")}
         source="server_bot_privacy"
         error={prefsQuery.error}
         retrying={prefsQuery.isFetching}

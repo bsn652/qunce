@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo, type CSSProperties } from "react"
 import { IconButton } from "@/components/ui/icon-button"
@@ -377,6 +379,7 @@ export const ShipmasSidebarBackdrop = memo(function ShipmasSidebarBackdrop() {
  * the scrollable channel list so they never overlap or intercept channel clicks.
  */
 export function ShipmasSidebarControls() {
+  const { t } = useLocale()
   const { lightMode } = useShipmasInteractiveState()
   return (
     <div
@@ -388,7 +391,7 @@ export function ShipmasSidebarControls() {
         size="icon-xs"
         tooltip="❄"
         onClick={triggerShipmasSnowBurst}
-        aria-label="Winter snow"
+        aria-label={t("Winter snow")}
         className={shipmas.easterEggIconBtn}
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -400,7 +403,7 @@ export function ShipmasSidebarControls() {
         size="icon-xs"
         tooltip="✦"
         onClick={cycleShipmasLightMode}
-        aria-label="Fairy lights"
+        aria-label={t("Fairy lights")}
         data-light-mode={lightMode}
         className={shipmas.easterEggIconBtn}
       >

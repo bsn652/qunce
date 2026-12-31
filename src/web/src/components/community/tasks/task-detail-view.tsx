@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo, useCallback, useMemo, useRef, useState } from "react"
 import { messagePreviewText, type CommunityChannelResource, type MentionType } from "@alook/shared"
@@ -218,6 +220,7 @@ export function TaskDetailView({
   onOpenProfile,
   className,
 }: TaskDetailViewProps) {
+  const { t } = useLocale()
   const serversById = useCanonicalServersById()
   const registry = useOptionalCommunityDbRegistry()
   const serverName =
@@ -460,7 +463,7 @@ export function TaskDetailView({
           {task.status === "hold" && (
             <TaskWaitingOn
               blockers={task.holdBy}
-              prefix="Held by"
+              prefix={t("Held by")}
               dataSlot="task-detail-held-by"
               avatarSize={16}
               className="text-xs text-muted-foreground"
@@ -493,7 +496,7 @@ export function TaskDetailView({
         <ScrollAreaViewport
           ref={viewportRef}
           onScroll={handleViewportScroll}
-          aria-label="Task conversation and progress"
+          aria-label={t("Task conversation and progress")}
           className="h-full w-full overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4"
         >
           <MessageOverlayHostProvider>
@@ -515,7 +518,7 @@ export function TaskDetailView({
                     {isLoadingOlder && (
                       <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
                     )}
-                    <span>{isLoadingOlder ? "Loading older…" : "Load older"}</span>
+                    <span>{isLoadingOlder ? t("Loading older…") : t("Load older")}</span>
                   </Button>
                 </div>
               )}
@@ -583,7 +586,7 @@ export function TaskDetailView({
                             <TaskWaitingOn
                               blockers={item.event.blockedBy}
                               dataSlot="task-event-waiting-on"
-                              prefix="waiting on"
+                              prefix={t("waiting on")}
                               avatarSize={14}
                               className="gap-1"
                               nameClassName="text-foreground/85"
@@ -596,7 +599,7 @@ export function TaskDetailView({
                             <TaskWaitingOn
                               blockers={item.event.holdBy}
                               dataSlot="task-event-held-by"
-                              prefix="held by"
+                              prefix={t("held by")}
                               avatarSize={14}
                               className="gap-1"
                               nameClassName="text-foreground/85"
@@ -660,7 +663,7 @@ export function TaskDetailView({
               onAcceptSend={handleAcceptSend}
               autoFocus={false}
               preserveFocusOnSend={false}
-              placeholder={`Reply to ${task.participants[0]?.botName ?? "bot"}…`}
+              placeholder={t("Reply to {name}…", { name: task.participants[0]?.botName ?? t("bot") })}
               outerClassName="relative px-3 pb-3 pt-2"
             />
           </div>

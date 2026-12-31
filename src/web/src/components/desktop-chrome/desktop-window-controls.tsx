@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual controls.
 "use client"
+
+import { useLocale } from "@/i18n/locale"
 
 import { useRef } from "react"
 import { Copy, MinusIcon, Square, X } from "@/components/icons/lucide"
@@ -25,6 +28,7 @@ export function DesktopWindowControls({
   windowActions,
   className,
 }: DesktopWindowControlsProps) {
+  const { t } = useLocale()
   const maximizeRef = useRef<HTMLButtonElement | null>(null)
 
   useDesktopMaximizeRectSync({
@@ -41,7 +45,7 @@ export function DesktopWindowControls({
       <IconButton
         type="button"
         variant="ghost"
-        tooltip="Minimize"
+        tooltip={t("Minimize")}
         tooltipSide="bottom"
         data-testid="desktop-window-minimize"
         data-desktop-window-control="minimize"
@@ -54,7 +58,7 @@ export function DesktopWindowControls({
         ref={maximizeRef}
         type="button"
         variant="ghost"
-        tooltip={isMaximized ? "Restore" : "Maximize"}
+        tooltip={t(isMaximized ? "Restore" : "Maximize")}
         tooltipSide="bottom"
         data-testid="desktop-window-maximize"
         data-desktop-window-control="maximize"
@@ -71,7 +75,7 @@ export function DesktopWindowControls({
       <IconButton
         type="button"
         variant="ghost"
-        tooltip="Close"
+        tooltip={t("Close")}
         tooltipSide="bottom"
         data-testid="desktop-window-close"
         data-desktop-window-control="close"

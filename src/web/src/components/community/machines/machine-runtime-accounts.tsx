@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useId, useRef, useState } from "react"
 import { isReactiveOnlyAccountPool, resolveMachineAccountPoolId, type MachineAccountLoginFlow, type MachineAccountPoolId, type MachineAccountPoolState, type MachineAccountSummary } from "@alook/shared"
@@ -67,14 +69,15 @@ function codeInputPrompt(poolId: MachineAccountPoolId) {
 function AccountStatusLine({ account, isActive, autoSwitchEnabled, canAutoSwitch, thresholdPercent, reactiveOnly }: {
   account: MachineAccountSummary; isActive: boolean; autoSwitchEnabled: boolean; canAutoSwitch: boolean; thresholdPercent: number; reactiveOnly: boolean
 }) {
+  const { t } = useLocale()
   const { status } = account
   if (status === "auth_required") {
     return (
       <span className="flex min-w-0 items-center gap-1.5 text-xs">
         <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
-        <span className="truncate text-warning">Signed out</span>
+        <span className="truncate text-warning">{t("Signed out")}</span>
         <span aria-hidden="true" className="text-muted-foreground/55">·</span>
-        <span className="shrink-0 font-medium text-foreground">Sign in again</span>
+        <span className="shrink-0 font-medium text-foreground">{t("Sign in again")}</span>
       </span>
     )
   }
@@ -83,7 +86,7 @@ function AccountStatusLine({ account, isActive, autoSwitchEnabled, canAutoSwitch
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 text-xs", isErr ? "text-warning" : "text-muted-foreground")}>
         {isErr ? <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" /> : <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-primary motion-reduce:animate-none" />}
-        <span className="truncate">{isErr ? "Needs attention" : "Signing in…"}</span>
+        <span className="truncate">{isErr ? t("Needs attention") : t("Signing in…")}</span>
       </span>
     )
   }
@@ -93,15 +96,15 @@ function AccountStatusLine({ account, isActive, autoSwitchEnabled, canAutoSwitch
       return (
         <span className="flex min-w-0 items-center gap-1.5 text-xs">
           <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
-          <span className="shrink-0 font-medium text-warning">Limit reached</span>
+          <span className="shrink-0 font-medium text-warning">{t("Limit reached")}</span>
           {countdown ? <><span aria-hidden="true" className="text-muted-foreground/55">·</span><span className="truncate text-muted-foreground">{countdown}</span></> : null}
         </span>
       )
     }
-    return <span className="truncate text-xs text-muted-foreground">Ready</span>
+    return <span className="truncate text-xs text-muted-foreground">{t("Ready")}</span>
   }
   const limit = accountPrimaryLimit(account)
-  if (!limit) return <span className="truncate text-xs text-muted-foreground">Quota unavailable</span>
+  if (!limit) return <span className="truncate text-xs text-muted-foreground">{t("Quota unavailable")}</span>
   const pct = remainingPercent(limit)
   const switchingSoon = isAccountInCooldown(account) || (canAutoSwitch && autoSwitchEnabled && pct <= thresholdPercent && (isActive || pct <= Math.max(thresholdPercent, 5)))
   const rawReset = resetLabel(limit)
@@ -110,10 +113,10 @@ function AccountStatusLine({ account, isActive, autoSwitchEnabled, canAutoSwitch
     <span className="flex min-w-0 items-center gap-1.5 text-xs">
       <QuotaRing remainingPct={pct} className="size-3.5 shrink-0" />
       <span className={cn("shrink-0 font-medium tabular-nums", quotaTextTone(pct, thresholdPercent))}>
-        <span className="font-mono">{pct}%</span> left
+        <span className="font-mono">{pct}%</span> {t("left")}
       </span>
       {switchingSoon ? (
-        <><span aria-hidden="true" className="text-muted-foreground/55">·</span><span className="truncate font-medium text-warning">Switching soon</span></>
+        <><span aria-hidden="true" className="text-muted-foreground/55">·</span><span className="truncate font-medium text-warning">{t("Switching soon")}</span></>
       ) : countdown ? (
         <><span aria-hidden="true" className="text-muted-foreground/55">·</span><span className="truncate text-muted-foreground">{countdown}</span></>
       ) : null}
@@ -126,6 +129,7 @@ function InlineSignInCard({ poolId, flow, disabled, cancelDisabled, onSubmitCode
   onSubmitCode?: (flowId: string, code: string) => unknown | Promise<unknown>
   onCancel?: (flowId?: string) => unknown | Promise<unknown>
 }) {
+  const { t, label } = useLocale()
   const [copiedKey, setCopiedKey] = useState<"code" | "link" | null>(null)
   const [codeDraft, setCodeDraft] = useState("")
   const [submittingRequest, setSubmittingRequest] = useState(false)
@@ -143,7 +147,7 @@ function InlineSignInCard({ poolId, flow, disabled, cancelDisabled, onSubmitCode
       setCopiedKey(kind)
       toast.success(message)
     } catch {
-      toast.error("Copy failed")
+      toast.error(t("Copy failed"))
     }
   }
   const codeSubmitBusy = Boolean(disabled) || submittingCode
@@ -166,19 +170,19 @@ function InlineSignInCard({ poolId, flow, disabled, cancelDisabled, onSubmitCode
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-foreground">
           <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-primary motion-reduce:animate-none" />
-          <span className="truncate">{submittingCode ? "Verifying sign-in…" : "Waiting for sign-in…"}</span>
+          <span className="truncate">{submittingCode ? t("Verifying sign-in…") : t("Waiting for sign-in…")}</span>
         </span>
         <Button type="button" variant="ghost" size="sm" disabled={cancelDisabled} className="-my-1.5 -mr-1.5 h-11 shrink-0 px-2.5 text-xs text-muted-foreground hover:text-foreground sm:my-0 sm:mr-0 sm:h-7 sm:px-2" onClick={() => void onCancel?.(flow.flowId)}>
-          Cancel
+          {t("Cancel")}
         </Button>
       </div>
       {flow.userCode ? (
         <div data-slot="invite-link-well" className="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5">
           <div className="flex min-w-0 items-baseline gap-2.5">
-            <span className="shrink-0 text-xs text-muted-foreground">Code</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{t("Code")}</span>
             <code className="truncate font-mono text-sm font-semibold tracking-widest text-foreground select-all">{flow.userCode}</code>
           </div>
-          <IconButton type="button" variant="ghost" size="icon-xs" tooltip={copiedKey === "code" ? "Copied" : "Copy sign-in code"} aria-label="Copy sign-in code" className="-mr-1 size-11 shrink-0 sm:mr-0 sm:size-7" onClick={() => void copyValue("code", flow.userCode, "Sign-in code copied")}>
+          <IconButton type="button" variant="ghost" size="icon-xs" tooltip={copiedKey === "code" ? t("Copied") : t("Copy sign-in code")} aria-label={t("Copy sign-in code")} className="-mr-1 size-11 shrink-0 sm:mr-0 sm:size-7" onClick={() => void copyValue("code", flow.userCode, "Sign-in code copied")}>
             {copiedKey === "code" ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
           </IconButton>
         </div>
@@ -189,10 +193,10 @@ function InlineSignInCard({ poolId, flow, disabled, cancelDisabled, onSubmitCode
             variant="default" size="sm" nativeButton={false} className="min-h-11 flex-1 gap-1.5 sm:min-h-8"
             render={<a href={flow.verificationUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => void handleMessageExternalLinkClick(e, flow.verificationUrl)} />}
           >
-            Open sign-in page
+            {t("Open sign-in page")}
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </Button>
-          <IconButton type="button" variant="secondary" size="icon-sm" tooltip={copiedKey === "link" ? "Copied" : "Copy sign-in link"} aria-label="Copy sign-in link" className="size-11 shrink-0 sm:size-8" onClick={() => void copyValue("link", flow.verificationUrl, "Sign-in link copied")}>
+          <IconButton type="button" variant="secondary" size="icon-sm" tooltip={copiedKey === "link" ? t("Copied") : t("Copy sign-in link")} aria-label={t("Copy sign-in link")} className="size-11 shrink-0 sm:size-8" onClick={() => void copyValue("link", flow.verificationUrl, "Sign-in link copied")}>
             {copiedKey === "link" ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
           </IconButton>
         </div>
@@ -206,20 +210,20 @@ function InlineSignInCard({ poolId, flow, disabled, cancelDisabled, onSubmitCode
             void handleCodeSubmit()
           }}
         >
-          <Input value={codeDraft} maxLength={4096} disabled={codeSubmitBusy} placeholder={prompt.placeholder} aria-label={prompt.placeholder} className="h-11 min-w-0 flex-1 font-mono text-xs sm:h-8" onChange={(event) => setCodeDraft(event.target.value)} />
+          <Input value={codeDraft} maxLength={4096} disabled={codeSubmitBusy} placeholder={label(prompt.placeholder)} aria-label={label(prompt.placeholder)} className="h-11 min-w-0 flex-1 font-mono text-xs sm:h-8" onChange={(event) => setCodeDraft(event.target.value)} />
           <Button type="submit" variant={flow.verificationUrl ? "secondary" : "default"} size="sm" disabled={codeSubmitBusy || !codeDraft.trim()} className="min-h-11 shrink-0 gap-1.5 px-3.5 sm:min-h-8">
             {submittingCode ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-            <span>{submittingCode ? "Verifying…" : "Submit"}</span>
+            <span>{submittingCode ? t("Verifying…") : t("Submit")}</span>
           </Button>
         </form>
       ) : null}
       {safeError ? <p className="text-xs text-destructive">{safeError}</p> : null}
       <p className="text-xs leading-relaxed text-muted-foreground">
         {submittingCode
-          ? "Completing sign-in on this machine — this usually takes a few seconds."
+          ? t("Completing sign-in on this machine — this usually takes a few seconds.")
           : needsCodeInput
-            ? prompt.hint
-            : "Finish signing in your browser — this list updates automatically."}
+            ? label(prompt.hint)
+            : t("Finish signing in your browser — this list updates automatically.")}
       </p>
     </div>
   )
@@ -232,6 +236,7 @@ export function MachineRuntimeAccountsSection({
   machineOnline?: boolean; isMobile?: boolean; busy?: boolean; error?: string; unavailableNotice?: string
   onRefresh?: () => unknown | Promise<unknown>
 }) {
+  const { t } = useLocale()
   const autoSwitchId = useId()
   const sectionRef = useRef<HTMLDivElement>(null)
   const hoverCapable = useHoverCapable()
@@ -272,16 +277,16 @@ export function MachineRuntimeAccountsSection({
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex min-h-7 items-center justify-between gap-2 px-0.5">
           <div className="flex min-w-0 items-baseline gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Accounts</span>
-            {canAutoSwitch && pool.autoSwitchEnabled ? <span className="truncate text-xs text-muted-foreground">· Priority order</span> : null}
+            <span className="text-xs font-medium text-muted-foreground">{t("Accounts")}</span>
+            {canAutoSwitch && pool.autoSwitchEnabled ? <span className="truncate text-xs text-muted-foreground">{t("· Priority order")}</span> : null}
           </div>
           {onRefresh && machineOnline && !reactiveOnly ? (
-            <IconButton type="button" variant="ghost" size="icon-xs" disabled={disabled} tooltip="Refresh quotas" aria-label="Refresh quotas" className="-my-2 -mr-2 size-11 shrink-0 text-muted-foreground hover:text-foreground sm:my-0 sm:mr-0 sm:size-7" onClick={() => void onRefresh()}>
+            <IconButton type="button" variant="ghost" size="icon-xs" disabled={disabled} tooltip={t("Refresh quotas")} aria-label={t("Refresh quotas")} className="-my-2 -mr-2 size-11 shrink-0 text-muted-foreground hover:text-foreground sm:my-0 sm:mr-0 sm:size-7" onClick={() => void onRefresh()}>
               <RefreshCw aria-hidden="true" className={cn("size-3.5", busy && "animate-spin motion-reduce:animate-none")} />
             </IconButton>
           ) : null}
         </div>
-        <div role="radiogroup" aria-label="Accounts" data-slot="invite-link-well" className="flex min-w-0 flex-col gap-1 rounded-2xl p-1.5">
+        <div role="radiogroup" aria-label={t("Accounts")} data-slot="invite-link-well" className="flex min-w-0 flex-col gap-1 rounded-2xl p-1.5">
           {sortedAccounts.map((account, index) => {
             const isActive = account.id === activeId
             const canMove = sortedAccounts.length > 1
@@ -290,7 +295,7 @@ export function MachineRuntimeAccountsSection({
             const menuButton = (
               <Button
                 type="button" variant="ghost" size="icon-xs" disabled={disabled}
-                aria-label={`More actions for ${account.label}`}
+                aria-label={t("More actions for {name}", { name: account.label })}
                 data-testid={machineId ? tid.machineRuntimeAccountMenu(machineId, runtimeId, account.id) : undefined}
                 className={cn("size-11 shrink-0 rounded-xl text-muted-foreground hover:text-foreground sm:size-7 sm:rounded-lg", isRenaming && "hidden")}
               >
@@ -319,7 +324,7 @@ export function MachineRuntimeAccountsSection({
                     }}
                   >
                     <Input
-                      autoFocus value={renameDraft} maxLength={64} aria-label="Account name" className="h-11 min-w-0 flex-1 text-sm sm:h-8"
+                      autoFocus value={renameDraft} maxLength={64} aria-label={t("Account name")} className="h-11 min-w-0 flex-1 text-sm sm:h-8"
                       onChange={(e) => setRenameDraft(e.target.value)}
                       onKeyDown={(event) => {
                         if (event.key !== "Escape") return
@@ -328,8 +333,8 @@ export function MachineRuntimeAccountsSection({
                         exitRename()
                       }}
                     />
-                    <IconButton type="submit" variant="ghost" size="icon-xs" tooltip="Save name" aria-label="Save name" className="size-11 shrink-0 text-primary sm:size-7"><Check className="size-3.5" aria-hidden="true" /></IconButton>
-                    <IconButton type="button" variant="ghost" size="icon-xs" tooltip="Cancel" aria-label="Cancel rename" className="size-11 shrink-0 text-muted-foreground sm:size-7" onClick={exitRename}><X className="size-3.5" aria-hidden="true" /></IconButton>
+                    <IconButton type="submit" variant="ghost" size="icon-xs" tooltip={t("Save name")} aria-label={t("Save name")} className="size-11 shrink-0 text-primary sm:size-7"><Check className="size-3.5" aria-hidden="true" /></IconButton>
+                    <IconButton type="button" variant="ghost" size="icon-xs" tooltip={t("Cancel")} aria-label={t("Cancel rename")} className="size-11 shrink-0 text-muted-foreground sm:size-7" onClick={exitRename}><X className="size-3.5" aria-hidden="true" /></IconButton>
                   </form>
                 ) : (
                   <button
@@ -351,9 +356,9 @@ export function MachineRuntimeAccountsSection({
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-sm font-medium text-foreground">{account.label}</span>
+                        <span className="truncate text-sm font-medium text-foreground">{account.isDefault && account.label === "Default" ? t("Default") : account.label}</span>
                         {canAutoSwitch && pool.autoSwitchEnabled ? <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">#{index + 1}</span> : null}
-                        {isActive && canMove ? <span className="shrink-0 rounded-full bg-primary/12 px-1.5 py-0.5 text-xs leading-none font-medium text-primary dark:bg-primary/25 dark:text-foreground">Active</span> : null}
+                        {isActive && canMove ? <span className="shrink-0 rounded-full bg-primary/12 px-1.5 py-0.5 text-xs leading-none font-medium text-primary dark:bg-primary/25 dark:text-foreground">{t("Active")}</span> : null}
                       </span>
                       <AccountStatusLine account={account} isActive={isActive} autoSwitchEnabled={pool.autoSwitchEnabled} canAutoSwitch={canAutoSwitch} thresholdPercent={pool.switchThresholdPercent} reactiveOnly={reactiveOnly} />
                     </span>
@@ -365,7 +370,7 @@ export function MachineRuntimeAccountsSection({
                     {hoverCapable ? (
                       <Tooltip>
                         <DropdownMenuTrigger render={<TooltipTrigger render={menuButton} />} />
-                        <TooltipContent>Account actions</TooltipContent>
+                        <TooltipContent>{t("Account actions")}</TooltipContent>
                       </Tooltip>
                     ) : (
                       <DropdownMenuTrigger render={menuButton} />
@@ -375,11 +380,11 @@ export function MachineRuntimeAccountsSection({
                         <>
                           <DropdownMenuItem disabled={index === 0} onClick={() => void actions?.onReorderAccount?.(account.id, "up")}>
                             <ArrowUp className="size-3.5" aria-hidden="true" />
-                            Move up
+                            {t("Move up")}
                           </DropdownMenuItem>
                           <DropdownMenuItem disabled={index === sortedAccounts.length - 1} onClick={() => void actions?.onReorderAccount?.(account.id, "down")}>
                             <ArrowDown className="size-3.5" aria-hidden="true" />
-                            Move down
+                            {t("Move down")}
                           </DropdownMenuItem>
                         </>
                       ) : null}
@@ -393,11 +398,11 @@ export function MachineRuntimeAccountsSection({
                             }}
                           >
                             <Pencil className="size-3.5" aria-hidden="true" />
-                            Rename
+                            {t("Rename")}
                           </DropdownMenuItem>
                           <DropdownMenuItem variant="destructive" onClick={() => void actions?.onRemoveAccount?.(account.id)}>
                             <Trash2 className="size-3.5" aria-hidden="true" />
-                            Remove
+                            {t("Remove")}
                           </DropdownMenuItem>
                         </>
                       ) : null}
@@ -414,12 +419,12 @@ export function MachineRuntimeAccountsSection({
         <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <label htmlFor={autoSwitchId} className="cursor-pointer text-sm font-medium text-foreground select-none">
-              {reactiveOnly ? "Auto-switch at limit" : "Auto-switch"}
+              {reactiveOnly ? t("Auto-switch at limit") : t("Auto-switch")}
             </label>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {reactiveOnly
-                ? "Switches to your next account automatically when this one hits its usage limit."
-                : "Switches to your next available account on the next reply when usage runs low."}
+                ? t("Switches to your next account automatically when this one hits its usage limit.")
+                : t("Switches to your next available account on the next reply when usage runs low.")}
             </p>
           </div>
           <Switch
@@ -433,7 +438,7 @@ export function MachineRuntimeAccountsSection({
         </div>
         {!reactiveOnly && pool.autoSwitchEnabled ? (
           <div className="flex min-w-0 items-center justify-between gap-3">
-            <span className="truncate text-xs font-medium text-muted-foreground">Switch threshold</span>
+            <span className="truncate text-xs font-medium text-muted-foreground">{t("Switch threshold")}</span>
             <Select
               value={String(pool.switchThresholdPercent)}
               disabled={disabled}
@@ -443,13 +448,13 @@ export function MachineRuntimeAccountsSection({
                 if (Number.isFinite(pct) && pct > 0) void actions?.onSetAutoSwitch?.(true, pct)
               }}
             >
-              <SelectTrigger size="sm" aria-label={`Auto-switch threshold: Below ${pool.switchThresholdPercent}%`} className="min-w-28 shrink-0 text-xs font-medium tabular-nums data-[size=sm]:h-8">
-                <SelectValue>{`Below ${pool.switchThresholdPercent}%`}</SelectValue>
+              <SelectTrigger size="sm" aria-label={t("Auto-switch threshold: Below {percent}%", { percent: pool.switchThresholdPercent })} className="min-w-28 shrink-0 text-xs font-medium tabular-nums data-[size=sm]:h-8">
+                <SelectValue>{t("Below {percent}%", { percent: pool.switchThresholdPercent })}</SelectValue>
               </SelectTrigger>
               <SelectContent align="end" sideOffset={4} alignItemWithTrigger={false} className="min-w-36">
                 {AUTO_SWITCH_THRESHOLD_OPTIONS.map((pct) => (
                   <SelectItem key={pct} value={String(pct)} className="text-xs tabular-nums sm:min-h-8">
-                    Below {pct}%
+                    {t("Below")} {pct}%
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -467,12 +472,12 @@ export function MachineRuntimeAccountsSection({
         ) : (
           <Button type="button" variant="default" size="sm" disabled={disabled} data-testid={machineId ? tid.machineRuntimeAddAccount(machineId, runtimeId) : undefined} className="min-h-11 w-full gap-1.5 sm:min-h-9" onClick={() => void actions?.onStartLogin?.()}>
             <Plus className="size-4" aria-hidden="true" />
-            Add account
+            {t("Add account")}
           </Button>
         )}
         <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <Lock className="size-3 shrink-0" aria-hidden="true" />
-          <span>Stored only on this computer</span>
+          <span>{t("Stored only on this computer")}</span>
         </p>
       </div>
     </div>
@@ -490,6 +495,7 @@ function MachineAccountsDialogBody({
   getPoolActions?: (runtimeId: string) => MachineAccountPoolActions | undefined
   busy: boolean; error?: string; onRefresh?: () => unknown | Promise<unknown>
 }) {
+  const { t } = useLocale()
   const providerRailKey = supportedRuntimeIds.map((id) => `${id}:${getPool?.(id)?.accounts.length ?? 1}`).join("\0")
   const { onKeyDown: onProviderRailKeyDown, scrollerRef: providerScrollerRef, selectedRef: selectedProviderRef } =
     useHorizontalOverflowRail<HTMLDivElement, HTMLButtonElement>({
@@ -510,7 +516,7 @@ function MachineAccountsDialogBody({
               className="max-w-full overflow-x-auto overscroll-x-contain snap-x snap-proximity scroll-fade-x scroll-fade-4 scroll-px-3 scrollbar-none py-2 -my-2"
             >
               <TabsList
-                aria-label="AI agents"
+                aria-label={t("AI agents")}
                 onKeyDown={onProviderRailKeyDown}
                 className="w-max max-w-none flex-nowrap"
               >
@@ -576,6 +582,7 @@ export function MachineAccountsDialog({
   getPoolUnavailableNotice?: (runtimeId: string) => string | undefined
   onRefresh?: () => unknown | Promise<unknown>
 }) {
+  const { t } = useLocale()
   const isMobile = useIsMobile()
   const activeRuntimeId = selectedRuntimeId && supportedRuntimeIds.includes(selectedRuntimeId) ? selectedRuntimeId : (supportedRuntimeIds[0] ?? "claude")
   const activePool = getPool?.(activeRuntimeId) ?? createFallbackPool(resolveMachineAccountPoolId(activeRuntimeId) ?? "claude")
@@ -598,10 +605,10 @@ export function MachineAccountsDialog({
           <div aria-hidden="true" className="mx-auto mt-2.5 mb-1 h-1 w-9 shrink-0 rounded-full bg-muted-foreground/30" />
           <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-1 pb-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <SheetTitle className="truncate">Manage accounts</SheetTitle>
+              <SheetTitle className="truncate">{t("Manage accounts")}</SheetTitle>
               <SheetDescription className="truncate text-xs text-muted-foreground">{machineName}</SheetDescription>
             </div>
-            <IconButton type="button" variant="ghost" size="icon-sm" tooltip="Close" aria-label="Close" className="-mr-2 size-11 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => onOpenChange(false)}>
+            <IconButton type="button" variant="ghost" size="icon-sm" tooltip={t("Close")} aria-label={t("Close")} className="-mr-2 size-11 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => onOpenChange(false)}>
               <XIcon className="size-4" aria-hidden="true" />
             </IconButton>
           </div>
@@ -619,9 +626,9 @@ export function MachineAccountsDialog({
         className="flex max-h-[min(46rem,calc(var(--app-overlay-safe-height)-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
       >
         <DialogHeader className="shrink-0 px-5 pt-4 pb-2.5 pr-12">
-          <DialogTitle>Manage accounts</DialogTitle>
+          <DialogTitle>{t("Manage accounts")}</DialogTitle>
           <DialogDescription className="text-xs leading-relaxed">
-            {machineName} · {activeReactive ? "Switch automatically when a usage limit is reached." : "Switch automatically when usage runs low."}
+            {machineName} · {activeReactive ? t("Switch automatically when a usage limit is reached.") : t("Switch automatically when usage runs low.")}
           </DialogDescription>
         </DialogHeader>
         <MachineAccountsDialogBody {...bodyProps} />

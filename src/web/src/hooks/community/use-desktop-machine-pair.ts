@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useCallback, useRef, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -59,6 +61,7 @@ export function useDesktopMachinePair({
   blockedByAutoPairGuard = false,
   onLimitReached,
 }: UseDesktopMachinePairOptions) {
+  const { t } = useLocale()
   const capability = useQuery({
     queryKey: ["community", "daemon-runtime-capability"],
     enabled: enabled && source.online,
@@ -83,7 +86,7 @@ export function useDesktopMachinePair({
 
   const runtimeCapability = capability.data ?? (capability.error ? {
     available: false,
-    reason: nativeErrorMessage(capability.error, "Alook couldn't check automatic setup on this computer."),
+    reason: nativeErrorMessage(capability.error, t("Alook couldn't check automatic setup on this computer.")),
     nodeVersion: null,
   } : null)
   const checkingRuntime = enabled && capability.isPending

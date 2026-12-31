@@ -1,4 +1,6 @@
+// Modified by Qunce for localized shared images.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { memo, useRef } from "react"
 import { Film } from "lucide-react"
@@ -61,6 +63,7 @@ export const ShareCard = memo(function ShareCard({
   resolvedAssets = null,
   cardRef,
 }: ShareCardProps) {
+  const { t, label } = useLocale()
   const internalRef = useRef<HTMLDivElement | null>(null)
   const setRefs = (node: HTMLDivElement | null) => {
     internalRef.current = node
@@ -127,9 +130,9 @@ export const ShareCard = memo(function ShareCard({
                       >
                         <div className="h-2 w-4 shrink-0 rounded-tl-md border-t-2 border-l-2 border-border" />
                         {msg.replyTo.deleted ? (
-                          <span className="italic">Original message was deleted</span>
+                          <span className="italic">{t("Original message was deleted")}</span>
                         ) : msg.replyTo.loading || (!replyAuthorName && !msg.replyTo.text) ? (
-                          <span className="italic">Replying to an earlier message</span>
+                          <span className="italic">{t("Replying to an earlier message")}</span>
                         ) : (
                           <>
                             <span className="shrink-0 font-medium text-foreground/80">
@@ -146,7 +149,7 @@ export const ShareCard = memo(function ShareCard({
                         : (
                             <div data-share-identity-id={msg.authorId} className="size-10 shrink-0">
                               <Avatar
-                                label={author?.name ?? msg.authorName ?? "Deleted user"}
+                                label={author?.name ?? msg.authorName ?? t("Deleted user")}
                                 src={author?.avatar}
                                 seed={msg.authorId}
                                 size={40}
@@ -264,7 +267,7 @@ export const ShareCard = memo(function ShareCard({
                                   <div className="min-w-0 flex-1">
                                     <div className="truncate font-medium">{attachment.name}</div>
                                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                      <span>{attachment.size ? `${meta.label} · ${attachment.size}` : meta.label}</span>
+                                      <span>{attachment.size ? `${label(meta.label)} · ${attachment.size}` : label(meta.label)}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -285,7 +288,7 @@ export const ShareCard = memo(function ShareCard({
                                 <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate font-medium">{page.title}</div>
-                                  <div className="text-xs text-muted-foreground">Alook Page</div>
+                                  <div className="text-xs text-muted-foreground">{t("Qunce Page")}</div>
                                 </div>
                               </div>
                             ))}
@@ -369,7 +372,7 @@ export const ShareCard = memo(function ShareCard({
             className="text-sm font-bold tracking-tight text-muted-foreground"
             style={{ fontFamily: "var(--font-brand)" }}
           >
-            Alook
+            {t("Qunce")}
           </span>
         </div>
       </div>

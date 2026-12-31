@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useRef, useState } from "react"
 import { BUILTIN_MEMES, type BuiltinMemeResource, type CommunityMemeResource } from "@alook/shared"
@@ -24,6 +26,7 @@ export type MemesPopoverContentProps = {
 const EAGER_TILE_COUNT = 20
 
 export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: MemesPopoverContentProps) {
+  const { t } = useLocale()
   const hoverCapable = useHoverCapable()
   const reducedMotion = useReducedMotion()
   const { query: memesQuery, upload, remove, markUsedLocally } = useMemesPanel(true)
@@ -81,10 +84,10 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
       />
 
       <div className="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-2 pb-1.5">
-        <span className="px-0.5 text-xs font-medium text-muted-foreground">Memes</span>
+        <span className="px-0.5 text-xs font-medium text-muted-foreground">{t("Memes")}</span>
         <IconButton
           variant="outline" size="icon" type="button" data-testid={tid.memesUploadButton}
-          tooltip="Upload meme" aria-label="Upload meme" disabled={upload.isPending}
+          tooltip={t("Upload meme")} aria-label={t("Upload meme")} disabled={upload.isPending}
           onClick={() => fileInputRef.current?.click()} className="size-8 shrink-0 rounded-lg"
         >
           {upload.isPending ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Plus className="size-4" />}
@@ -95,9 +98,9 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
         <div className="space-y-2 px-2.5 pb-2.5">
           {memesQuery.isError && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2.5 py-2">
-              <p className="text-xs text-muted-foreground">Couldn’t load saved memes.</p>
+              <p className="text-xs text-muted-foreground">{t("Couldn’t load saved memes.")}</p>
               <Button variant="outline" size="sm" type="button" className="h-7 px-2 text-xs" onClick={() => void memesQuery.refetch()}>
-                Retry
+                {t("Retry")}
               </Button>
             </div>
           )}
@@ -115,7 +118,7 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
                   onPointerLeave={hoverCapable ? () => setHover(false) : undefined}
                 >
                   <button
-                    type="button" data-testid={tid.memeTile(meme.id)} aria-label="Send meme"
+                    type="button" data-testid={tid.memeTile(meme.id)} aria-label={t("Send meme")}
                     onFocus={hoverCapable ? () => setHover(true) : undefined}
                     onBlur={hoverCapable ? () => setHover(false) : undefined}
                     onPointerDown={(e) => {
@@ -134,18 +137,18 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
                   >
                     <img
                       src={playAnimated ? meme.url : resolveMemePreviewUrl(meme)}
-                      alt="Meme" width={meme.width ?? undefined} height={meme.height ?? undefined}
+                      alt={t("Meme")} width={meme.width ?? undefined} height={meme.height ?? undefined}
                       loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} draggable={false} className="max-h-full max-w-full object-contain select-none"
                     />
                   </button>
                   {animated && (
                     <span aria-hidden="true" data-slot="meme-gif-badge" className="pointer-events-none absolute bottom-1 left-1 origin-bottom-left scale-75 rounded bg-foreground/75 px-1.5 py-0.5 text-xs leading-none font-semibold tracking-wide text-background uppercase">
-                      GIF
+                      {t("GIF")}
                     </span>
                   )}
                   {hoverCapable && (
                     <IconButton
-                      type="button" variant="ghost" size="icon" tooltip="Remove meme" aria-label="Remove meme"
+                      type="button" variant="ghost" size="icon" tooltip={t("Remove meme")} aria-label={t("Remove meme")}
                       onClick={(e) => { e.stopPropagation(); handleDelete(meme) }}
                       className="pointer-events-none absolute top-1 right-1 grid size-5 cursor-pointer place-items-center rounded-md border border-border/70 bg-background/90 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover/tile:pointer-events-auto group-hover/tile:opacity-100 group-focus-within/tile:pointer-events-auto group-focus-within/tile:opacity-100 hover:bg-destructive/15 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                     >
@@ -160,7 +163,7 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
               return (
                 <button
                   key={meme.slug} type="button" data-testid={tid.memeTile(meme.slug)}
-                  aria-label={`Send ${meme.label} meme`} title={meme.label}
+                  aria-label={t("Send {name} meme", { name: meme.label })} title={meme.label}
                   onClick={() => pickMeme(meme)}
                   className="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-lg p-0.5 transition-colors hover:bg-accent/70 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 >
@@ -192,7 +195,7 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
                   className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => { if (touchSelected) handleDelete(touchSelected.meme) }}
                 >
-                  <Trash2 className="size-3.5" />Remove
+                  <Trash2 className="size-3.5" />{t("Remove")}
                 </Button>
               </div>
             </PopoverPopup>
@@ -202,7 +205,7 @@ export function MemesPopoverContent({ open = true, onSelectMeme, onClose }: Meme
 
       {dragging && (
         <div data-slot="memes-drop-overlay" className="pointer-events-none absolute inset-1.5 z-10 grid place-items-center rounded-xl border-2 border-dashed border-ring bg-background/85">
-          <p className="text-sm font-medium text-foreground">Drop image or GIF to save</p>
+          <p className="text-sm font-medium text-foreground">{t("Drop image or GIF to save")}</p>
         </div>
       )}
     </div>

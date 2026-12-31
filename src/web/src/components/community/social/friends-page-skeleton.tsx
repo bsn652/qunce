@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { useLocale } from "@/i18n/locale"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SkeletonGroup } from "@/components/ui/skeleton-group"
@@ -8,10 +10,11 @@ export function FriendsPageSkeleton({
 }: {
   reserveBackSlot?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <SkeletonGroup
       aria-busy="true"
-      aria-label="Loading friends"
+      aria-label={t("Loading friends")}
       className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 alook-rounded-inherit"
     >
       <div className="shrink-0 px-4 max-sm:border-b max-sm:border-border/40">
@@ -20,8 +23,8 @@ export function FriendsPageSkeleton({
             <Skeleton data-slot="loading-back-placeholder" aria-hidden className="size-7 shrink-0 rounded-md sm:hidden" />
           )}
           <div aria-hidden className="inline-flex h-9 items-center gap-1 text-muted-foreground">
-            <span className="inline-flex h-full items-center px-3.5 text-sm font-medium">All</span>
-            <span className="inline-flex h-full items-center px-3.5 text-sm font-medium">New</span>
+            <span className="inline-flex h-full items-center px-3.5 text-sm font-medium">{t("All")}</span>
+            <span className="inline-flex h-full items-center px-3.5 text-sm font-medium">{t("New")}</span>
           </div>
         </header>
       </div>
@@ -29,16 +32,16 @@ export function FriendsPageSkeleton({
         <div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col`}>
           <Skeleton className="mb-4 h-11 w-full rounded-md" />
           <div className="flex min-h-0 flex-col">
-            <div className="mb-2 text-xs font-semibold text-muted-foreground">All friends — …</div>
+            <div className="mb-2 text-xs font-semibold text-muted-foreground">{t("All friends — …")}</div>
             <FriendRowsSkeleton />
           </div>
           <div className="mt-8 flex min-h-0 flex-col">
-            <div className="mb-2 text-xs font-semibold text-muted-foreground">Blocked — …</div>
+            <div className="mb-2 text-xs font-semibold text-muted-foreground">{t("Blocked — …")}</div>
             <FriendRowsSkeleton withActions />
           </div>
         </div>
       </ScrollArea>
-      <span className="sr-only">Loading friends</span>
+      <span className="sr-only">{t("Loading friends")}</span>
     </SkeletonGroup>
   )
 }

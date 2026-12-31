@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 import { observeVisibilitySentinel } from "@/lib/observe-visibility-sentinel"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useCallback, useEffect, useMemo, useRef } from "react"
@@ -85,6 +87,7 @@ export function ServerSettings({
   onOpenProfile,
   onKickMember, onBanMember, onUnbanMember, onSetRole, onRevokeInvite, onCopyInvite, onDeleteServer, onUploadIcon, editor, captureSaveFeedback,
 }: ServerSettingsProps) {
+  const { t } = useLocale()
   const [confirmDelete, setConfirmDelete] = useAtom(useCreateAtom(false))
   const standaloneCloseGuard = useUnsavedCloseGuard({
     dirty: isAdmin && editor.dirty,
@@ -112,16 +115,16 @@ export function ServerSettings({
   const nav: SettingsShellTab<SettingsSection>[] = [
     ...(isAdmin
       ? [
-          { value: "overview" as const, label: "Overview", icon: Settings, groupLabel: "Admin" },
-          { value: "trust" as const, label: "Trust", icon: Shield },
-          { value: "members" as const, label: "Members", icon: Users },
-          { value: "channels" as const, label: "Channels", icon: Hash },
-          { value: "invites" as const, label: "Invites", icon: Link2 },
+          { value: "overview" as const, label: t("Overview"), icon: Settings, groupLabel: t("Admin") },
+          { value: "trust" as const, label: t("Trust"), icon: Shield },
+          { value: "members" as const, label: t("Members"), icon: Users },
+          { value: "channels" as const, label: t("Channels"), icon: Hash },
+          { value: "invites" as const, label: t("Invites"), icon: Link2 },
         ]
       : []),
-    { value: "notifications", label: "Notifications", icon: Bell, groupLabel: "Personal" },
-    { value: "bot-privacy", label: "Bot privacy", icon: Bot },
-    { value: "appearance", label: "Appearance", icon: Eye },
+    { value: "notifications", label: t("Notifications"), icon: Bell, groupLabel: t("Personal") },
+    { value: "bot-privacy", label: t("Bot privacy"), icon: Bot },
+    { value: "appearance", label: t("Appearance"), icon: Eye },
   ]
   const visibleTitle = nav.find((tab) => tab.value === visibleSection)?.label ?? visibleSection
   return (
@@ -130,9 +133,9 @@ export function ServerSettings({
         <ConfirmDialog
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
-          title={`Delete "${serverName}"?`}
-          description="This cannot be undone. All channels, messages, and members will be permanently removed."
-          confirmLabel="Delete Server"
+          title={t("Delete \"{name}\"?", { name: serverName })}
+          description={t("This cannot be undone. All channels, messages, and members will be permanently removed.")}
+          confirmLabel={t("Delete Server")}
           confirmVariant="destructive"
           onConfirm={() => { setConfirmDelete(false); onDeleteServer?.() }}
         />
@@ -214,8 +217,8 @@ export function ServerSettings({
           </SettingsShellPanel>
         )}
         {isAdmin && (
-          <SettingsShellPanel value="invites" fill>{invitesFailed && invites.length === 0 ? <ConversationResolutionErrorFrame as="div" title="Could not load invites." source="server_invites" error={invitesQuery.error} retrying={invitesFetching} onRetry={() => { void retryInvites() }} /> : <>
-            {(invitesQuery.refreshFailed || invitesFailed) && <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground"><span>Could not {invitesKnown ? "refresh" : "load"} invites.</span><Button variant="ghost" size="sm" disabled={invitesFetching} onClick={() => { void retryInvites() }}>Retry</Button></div>}
+          <SettingsShellPanel value="invites" fill>{invitesFailed && invites.length === 0 ? <ConversationResolutionErrorFrame as="div" title={t("Could not load invites.")} source="server_invites" error={invitesQuery.error} retrying={invitesFetching} onRetry={() => { void retryInvites() }} /> : <>
+            {(invitesQuery.refreshFailed || invitesFailed) && <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground"><span>{t("Could not")} {invitesKnown ? t("refresh") : t("load")} {t("invites.")}</span><Button variant="ghost" size="sm" disabled={invitesFetching} onClick={() => { void retryInvites() }}>{t("Retry")}</Button></div>}
             <SettingsInvites invites={invites} loading={invitesLoading} onRevokeInvite={invitesQuery.observed && onRevokeInvite ? code => { if (invitesQuery.isCurrentRead()) onRevokeInvite(code) } : undefined} onCopyInvite={invitesQuery.observed && onCopyInvite ? code => { if (invitesQuery.isCurrentRead()) onCopyInvite(code) } : undefined} />
           </>}</SettingsShellPanel>
         )}
@@ -282,6 +285,7 @@ function SettingsOverview({
   captureSaveFeedback: () => () => void
   onRequestDelete?: () => void
 }) {
+  const { t } = useLocale()
   const [overviewTab, setOverviewTab] = useAtom(useCreateAtom<"general" | "theme">("general"))
   const { name, desc, setName, setDesc, dirty, cancel } = editor
   const namePreview = previewSlug(name)
@@ -290,8 +294,8 @@ function SettingsOverview({
     const assert = captureSaveFeedback()
     void editor.save().then((accepted) => {
       if (!accepted) return
-      try { assert(); toast("Server updated") } catch {}
-    }, (error) => toastApiError(error, "Failed to update server", assert))
+      try { assert(); toast(t("Server updated")) } catch {}
+    }, (error) => toastApiError(error, t("Failed to update server"), assert))
   }
   return (
     <div className="w-full space-y-6">
@@ -303,11 +307,11 @@ function SettingsOverview({
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="general" className="min-w-0 gap-1.5 text-xs sm:text-sm">
             <Settings className="size-3.5 shrink-0" />
-            <span className="truncate">General</span>
+            <span className="truncate">{t("General")}</span>
           </TabsTrigger>
           <TabsTrigger value="theme" className="min-w-0 gap-1.5 text-xs sm:text-sm">
             <Palette className="size-3.5 shrink-0" />
-            <span className="truncate">Theme</span>
+            <span className="truncate">{t("Theme")}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -323,7 +327,7 @@ function SettingsOverview({
                 onClick={onUploadIcon}
                 className="flex min-h-8 items-center gap-2 rounded-full border border-border/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <Camera className="size-3.5" /> Change icon
+                <Camera className="size-3.5" /> {t("Change icon")}
               </Button>
             </div>
             {/* Server name — borderless inline title. */}
@@ -331,38 +335,38 @@ function SettingsOverview({
               <Input variant="frameless"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Server name"
-                aria-label="Server name"
+                placeholder={t("Server name")}
+                aria-label={t("Server name")}
                 data-testid={tid.serverSettingsName}
                 className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-xl font-medium leading-tight tracking-tight shadow-none outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-2xl"
               />
-              <SlugHint {...namePreview} />
+              <SlugHint t={t} {...namePreview} />
             </div>
             {/* Description — borderless auto-resizing textarea. */}
             <div className="space-y-2">
-              <div className="text-xs text-muted-foreground">Description</div>
+              <div className="text-xs text-muted-foreground">{t("Description")}</div>
               <AutoResizeTextarea
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
-                placeholder="What's this server about?"
+                placeholder={t("What's this server about?")}
                 className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-sm leading-6 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={cancel} disabled={!dirty}>Cancel</Button>
-              <Button onClick={save} disabled={!dirty || namePreview.invalid || editor.pending}>Save changes</Button>
+              <Button variant="ghost" onClick={cancel} disabled={!dirty}>{t("Cancel")}</Button>
+              <Button onClick={save} disabled={!dirty || namePreview.invalid || editor.pending}>{t("Save changes")}</Button>
             </div>
           </section>
 
           {onRequestDelete && (
             <section className="space-y-3 pt-2">
-              <h2 className="text-base font-medium tracking-tight text-destructive">Danger Zone</h2>
+              <h2 className="text-base font-medium tracking-tight text-destructive">{t("Danger Zone")}</h2>
               {/* Unframed — the red heading + destructive button carry the signal;
                   the extra border/box just added weight. */}
               <p className="text-sm leading-6 text-muted-foreground">
-                Deleting this server is permanent and cannot be undone. All channels, messages, and members will be permanently removed.
+                {t("Deleting this server is permanent and cannot be undone. All channels, messages, and members will be permanently removed.")}
               </p>
-              <Button variant="destructive" onClick={onRequestDelete}><Trash2 className="size-4" /> Delete Server</Button>
+              <Button variant="destructive" onClick={onRequestDelete}><Trash2 className="size-4" /> {t("Delete Server")}</Button>
             </section>
           )}
         </TabsContent>
@@ -433,6 +437,7 @@ export function SettingsMembers({
   onRetryBans?: () => void
   onSetRole?: (memberId: string, role: Role) => void
 }) {
+  const { t } = useLocale()
   const [tab, setTab] = useAtom(useCreateAtom<"members" | "banned">("members"))
   const [query, setQuery] = useAtom(useCreateAtom(""))
   const [removingMember, setRemovingMember] = useAtom(useCreateAtom<Member | null>(null))
@@ -474,20 +479,20 @@ export function SettingsMembers({
     <SettingsMembersSkeleton showSearch={Boolean(onSearch)} />
   ) : (
     <div className="flex min-h-0 flex-1 flex-col">
-      {failed && <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground"><span>Could not {known ? "refresh" : "load"} members.</span><Button variant="ghost" size="sm" disabled={!onRetry || retrying} onClick={onRetry}>{retrying ? "Retrying…" : "Retry"}</Button></div>}
+      {failed && <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground"><span>{t("Could not")} {known ? t("refresh") : t("load")} {t("members.")}</span><Button variant="ghost" size="sm" disabled={!onRetry || retrying} onClick={onRetry}>{retrying ? t("Retrying…") : t("Retry")}</Button></div>}
       {onSearch && (
         <div className="relative mb-4 shrink-0">
           <Search className="absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="h-11 pl-8 sm:h-9"
-            placeholder="Search members"
+            placeholder={t("Search members")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
       )}
       <div className="mb-4 shrink-0 text-sm tabular-nums text-muted-foreground">
-        {known ? query ? `${members.length} matches` : `${shownCount} members` : "Members unavailable"}
+        {known ? query ? `${members.length} matches` : `${shownCount} members` : t("Members unavailable")}
       </div>
       <ScrollArea className="min-h-0 flex-1" viewportRef={scrollRef}>
         <VirtualRows
@@ -530,8 +535,8 @@ export function SettingsMembers({
                           <span className="font-medium">{capitalize(r)}</span>
                           <span className="text-xs text-muted-foreground">
                             {r === "admin"
-                              ? "Manage settings, channels, and members"
-                              : "Chat in public and invited channels"}
+                              ? t("Manage settings, channels, and members")
+                              : t("Chat in public and invited channels")}
                           </span>
                         </DropdownMenuItem>
                       ))}
@@ -546,7 +551,7 @@ export function SettingsMembers({
                           <TooltipTrigger render={
                             <Button
                               disabled={!onKickMember && !onBanMember}
-                              variant="ghost" size="icon-sm" aria-label="Member actions"
+                              variant="ghost" size="icon-sm" aria-label={t("Member actions")}
                               data-testid={tid.serverMemberActions(m.userId)}
                               className="text-muted-foreground hover:text-foreground"
                             />
@@ -554,7 +559,7 @@ export function SettingsMembers({
                         }>
                           <MoreHorizontal className="size-4" />
                         </DropdownMenuTrigger>
-                        <TooltipContent>Member actions</TooltipContent>
+                        <TooltipContent>{t("Member actions")}</TooltipContent>
                       </Tooltip>
                       <DropdownMenuContent align="end" className="w-48">
                         {onKickMember && (
@@ -562,7 +567,7 @@ export function SettingsMembers({
                             data-testid={tid.serverMemberKick(m.userId)}
                             onClick={() => setRemovingMember(m)}
                           >
-                            <UserMinus className="size-4" /> Remove from server
+                            <UserMinus className="size-4" /> {t("Remove from server")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
@@ -573,12 +578,12 @@ export function SettingsMembers({
                             setBanningMember(m)
                           }}
                         >
-                          <Ban className="size-4" /> Ban from server
+                          <Ban className="size-4" /> {t("Ban from server")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
-                    <IconButton disabled={!onKickMember} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" tooltip="Remove member" onClick={() => setRemovingMember(m)}><Trash2 className="size-4" /></IconButton>
+                    <IconButton disabled={!onKickMember} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" tooltip={t("Remove member")} onClick={() => setRemovingMember(m)}><Trash2 className="size-4" /></IconButton>
                   )
                 )}
               </div>
@@ -589,8 +594,8 @@ export function SettingsMembers({
         {hasMore && (
           <div ref={sentinelRef} className="py-2">
             {loadingMore && (
-              <div role="status" aria-label="Loading more members" aria-busy="true" className="space-y-2">
-                <span className="sr-only">Loading…</span>
+              <div role="status" aria-label={t("Loading more members")} aria-busy="true" className="space-y-2">
+                <span className="sr-only">{t("Loading…")}</span>
                 {[0, 1].map((i) => (
                   <div key={i} aria-hidden="true" className="flex items-center gap-3 rounded-md px-2 py-2">
                     <Skeleton className="size-11 shrink-0 rounded-full sm:size-8" />
@@ -614,7 +619,7 @@ export function SettingsMembers({
   ) : bansFailed && banRows.length === 0 ? (
     <ConversationResolutionErrorFrame
       as="div" source="server_bans" error={bansError}
-      title="Could not load banned users."
+      title={t("Could not load banned users.")}
       retrying={Boolean(bansRetrying)}
       onRetry={() => onRetryBans?.()}
     />
@@ -622,8 +627,8 @@ export function SettingsMembers({
     <div className="flex flex-1 flex-col">
       <EmptyState
         icon={Shield}
-        label="No banned users"
-        description="Banned members cannot rejoin this server until you unban them."
+        label={t("No banned users")}
+        description={t("Banned members cannot rejoin this server until you unban them.")}
       />
     </div>
   ) : (
@@ -640,13 +645,13 @@ export function SettingsMembers({
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-base font-medium">{row.name}</span>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">#{row.discriminator}</span>
-                {row.isBot && <Badge variant="outline" className="text-xs">Bot</Badge>}
+                {row.isBot && <Badge variant="outline" className="text-xs">{t("Bot")}</Badge>}
               </div>
               {row.reason && (
                 <div className="truncate text-xs text-foreground/80">{row.reason}</div>
               )}
               <div className="text-xs text-muted-foreground" suppressHydrationWarning>
-                Banned by {row.bannedByName} · {formatRelativeTime(row.createdAt)}
+                {t("Banned by")} {row.bannedByName} · {formatRelativeTime(row.createdAt)}
               </div>
             </div>
             <Button
@@ -656,7 +661,7 @@ export function SettingsMembers({
               disabled={!onUnbanMember}
               onClick={() => setUnbanningUser(row)}
             >
-              Unban
+              {t("Unban")}
             </Button>
           </div>
         ))}
@@ -674,10 +679,10 @@ export function SettingsMembers({
         >
           <TabsList className="grid w-full shrink-0 grid-cols-2">
             <TabsTrigger value="members" data-testid={tid.serverMembersTab} className="min-w-0 justify-center! gap-1.5 text-xs sm:text-sm">
-              Active
+              {t("Active")}
             </TabsTrigger>
             <TabsTrigger value="banned" data-testid={tid.serverBansTab} className="min-w-0 justify-center! gap-1.5 text-xs sm:text-sm">
-              <span>Banned</span>
+              <span>{t("Banned")}</span>
               {banRows.length > 0 && <TabsCount>{banRows.length}</TabsCount>}
             </TabsTrigger>
           </TabsList>
@@ -695,9 +700,9 @@ export function SettingsMembers({
       <ConfirmDialog
         open={removingMember !== null}
         onOpenChange={(o) => { if (!o) setRemovingMember(null) }}
-        title={`Remove ${removingMember?.name ?? "this member"} from this server?`}
-        description="They will be removed from this server but can rejoin later with an invite link."
-        confirmLabel="Remove"
+        title={t("Remove {name} from this server?", { name: removingMember?.name ?? t("this member") })}
+        description={t("They will be removed from this server but can rejoin later with an invite link.")}
+        confirmLabel={t("Remove")}
         confirmVariant="destructive"
         onConfirm={() => {
           if (removingMember) onKickMember?.(removingMember.id)
@@ -713,9 +718,9 @@ export function SettingsMembers({
             setBanReason("")
           }
         }}
-        title={`Ban ${banningMember?.name ?? "this member"} from this server?`}
-        description="They and their bots will be removed immediately and blocked from rejoining with any invite link until unbanned."
-        confirmLabel="Ban member"
+        title={t("Ban {name} from this server?", { name: banningMember?.name ?? t("this member") })}
+        description={t("They and their bots will be removed immediately and blocked from rejoining with any invite link until unbanned.")}
+        confirmLabel={t("Ban member")}
         confirmVariant="destructive"
         confirmTestId={tid.serverBanConfirm}
         onConfirm={() => {
@@ -728,7 +733,7 @@ export function SettingsMembers({
       >
         <div className="space-y-1.5">
           <label htmlFor="server-ban-reason" className="text-xs font-medium text-muted-foreground">
-            Reason (optional)
+            {t("Reason (optional)")}
           </label>
           <Input
             id="server-ban-reason"
@@ -736,7 +741,7 @@ export function SettingsMembers({
             value={banReason}
             maxLength={MAX_SERVER_BAN_REASON_LENGTH}
             onChange={(e) => setBanReason(e.target.value)}
-            placeholder="Spam, harassment, etc."
+            placeholder={t("Spam, harassment, etc.")}
           />
         </div>
       </ConfirmDialog>
@@ -744,9 +749,9 @@ export function SettingsMembers({
       <ConfirmDialog
         open={unbanningUser !== null}
         onOpenChange={(o) => { if (!o) setUnbanningUser(null) }}
-        title={`Unban ${unbanningUser?.name ?? "this user"}?`}
-        description="They will be allowed to rejoin this server with a valid invite link."
-        confirmLabel="Unban"
+        title={t("Unban {name}?", { name: unbanningUser?.name ?? t("this user") })}
+        description={t("They will be allowed to rejoin this server with a valid invite link.")}
+        confirmLabel={t("Unban")}
         onConfirm={() => {
           if (unbanningUser) onUnbanMember?.(unbanningUser.userId)
           setUnbanningUser(null)
@@ -767,6 +772,7 @@ function SettingsInvites({
   onRevokeInvite?: (code: string) => void
   onCopyInvite?: (code: string) => void
 }) {
+  const { t } = useLocale()
   const [revokingCode, setRevokingCode] = useAtom(useCreateAtom<string | null>(null))
   if (loading && invites.length === 0) return <SettingsInvitesSkeleton />
   return (
@@ -774,8 +780,8 @@ function SettingsInvites({
       {invites.length === 0 && (
         <EmptyState
           icon={Link2}
-          label="No active invites"
-          description="Click the invite button at the top of the channel list to share this server."
+          label={t("No active invites")}
+          description={t("Click the invite button at the top of the channel list to share this server.")}
         />
       )}
       {invites.map((iv) => (
@@ -784,19 +790,24 @@ function SettingsInvites({
           <div className="min-w-0 flex-1">
             <div data-testid={tid.inviteToken} className="truncate font-mono text-sm">{iv.code}</div>
             <div className="text-xs tabular-nums text-muted-foreground" suppressHydrationWarning>
-              {`by ${iv.by} · ${iv.uses}${iv.maxUses ? ` / ${iv.maxUses}` : ""} uses · ${formatInviteExpiry(iv.expiresAt)}`}
+              {t("by {name} · {uses}{limit} uses · {expiry}", {
+                name: iv.by,
+                uses: iv.uses,
+                limit: iv.maxUses ? ` / ${iv.maxUses}` : "",
+                expiry: formatInviteExpiry(iv.expiresAt),
+              })}
             </div>
           </div>
-          <Button disabled={!onCopyInvite} variant="secondary" size="sm" data-testid={tid.inviteCopy} onClick={() => onCopyInvite?.(iv.code)}>Copy</Button>
-          <IconButton disabled={!onRevokeInvite} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" tooltip="Disable invite" onClick={() => setRevokingCode(iv.code)}><X className="size-4" /></IconButton>
+          <Button disabled={!onCopyInvite} variant="secondary" size="sm" data-testid={tid.inviteCopy} onClick={() => onCopyInvite?.(iv.code)}>{t("Copy")}</Button>
+          <IconButton disabled={!onRevokeInvite} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" tooltip={t("Disable invite")} onClick={() => setRevokingCode(iv.code)}><X className="size-4" /></IconButton>
         </div>
       ))}
       <ConfirmDialog
         open={revokingCode !== null}
         onOpenChange={(o) => { if (!o) setRevokingCode(null) }}
-        title="Disable this invite?"
-        description="Anyone who hasn't used it yet won't be able to join with this link. Existing members stay in the server."
-        confirmLabel="Disable invite"
+        title={t("Disable this invite?")}
+        description={t("Anyone who hasn't used it yet won't be able to join with this link. Existing members stay in the server.")}
+        confirmLabel={t("Disable invite")}
         onConfirm={() => { if (revokingCode) onRevokeInvite?.(revokingCode); setRevokingCode(null) }}
       />
     </div>
@@ -820,6 +831,7 @@ export function SettingsNotifications({
   onSetLevel?: (l: string) => void
   showDescription?: boolean
 }) {
+  const { t } = useLocale()
   const { bots } = useBots()
   const prefsQuery = useServerMyPreferences(serverId, bots.length > 0)
   const memberOwnedBotIds = prefsQuery.data?.memberOwnedBotIds
@@ -847,9 +859,9 @@ export function SettingsNotifications({
   const botDisplayName = selectedBot?.name ?? "This bot"
   const serverDefaultLabel = serverDefaultNotificationLevel === "mentions" ? "Only @mentions" : "All messages"
   const botCopy = {
-    all: { label: "Respond to all messages", hint: `${botDisplayName} wakes up for every new message in this server` },
-    mentions: { label: "Only when @mentioned (Recommended)", hint: `${botDisplayName} only wakes up when someone mentions @${botDisplayName} or replies` },
-    nothing: { label: "Off", hint: `${botDisplayName} won't wake up for messages in this server` },
+    all: { label: t("Respond to all messages"), hint: t("{name} wakes up for every new message in this server", { name: botDisplayName }) },
+    mentions: { label: t("Only when @mentioned (Recommended)"), hint: t("{name} only wakes up when someone mentions @{handle} or replies", { name: botDisplayName, handle: botDisplayName }) },
+    nothing: { label: t("Off"), hint: t("{name} won't wake up for messages in this server", { name: botDisplayName }) },
   } as const
   const humanHint: Partial<Record<"all" | "mentions" | "nothing", string>> = {
     all: "Alert for every new message on this server",
@@ -860,10 +872,10 @@ export function SettingsNotifications({
       ? [{
           value: USE_SERVER_DEFAULT,
           raw: null,
-          label: `Use server default (${serverDefaultLabel})`,
+          label: t("Use server default ({mode})", { mode: serverDefaultLabel }),
           hint: botId
-            ? `Follow this server's default notification setting automatically for ${botDisplayName}`
-            : "Follow this server's default notification setting automatically",
+            ? t("Follow this server's default notification setting automatically for {name}", { name: botDisplayName })
+            : t("Follow this server's default notification setting automatically"),
         }]
       : []),
     ...NOTIF_LEVELS.map((l) => ({
@@ -877,7 +889,7 @@ export function SettingsNotifications({
     if (!botId) return onSetLevel?.(display)
     if (!botSetting.confirmed) return
     setBotSetting.mutate({ botId, scope: { kind: "server", id: serverId }, level: raw, assertActive: notificationView.capture() }, {
-      onError: (error) => toastApiError(error, "Failed to update bot notifications"),
+      onError: (error) => toastApiError(error, t("Failed to update bot notifications")),
     })
   }
 
@@ -890,26 +902,26 @@ export function SettingsNotifications({
       )}
       {bots.length > 0 && prefsQuery.isError && !prefsQuery.data && (
         <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Could not load your bots for this server.</span>
+          <span>{t("Could not load your bots for this server.")}</span>
           <Button variant="ghost" size="sm" disabled={prefsQuery.isFetching} onClick={() => { void prefsQuery.refetch() }}>
-            {prefsQuery.isFetching ? "Retrying…" : "Retry"}
+            {prefsQuery.isFetching ? t("Retrying…") : t("Retry")}
           </Button>
         </div>
       )}
       {serverBots.length > 0 && (
         <Tabs value={botId ?? "__self__"} onValueChange={(v) => setSelectedBotId(v === "__self__" ? null : v)} className="mb-4 max-w-full">
           <div className="max-w-full overflow-x-auto scrollbar-none py-2 -my-2">
-            <TabsList size="sm" aria-label="Notification actor" className="w-max max-w-none flex-nowrap">
-              <TabsTrigger value="__self__">You</TabsTrigger>
+            <TabsList size="sm" aria-label={t("Notification actor")} className="w-max max-w-none flex-nowrap">
+              <TabsTrigger value="__self__">{t("You")}</TabsTrigger>
               {serverBots.map((bot) => <TabsTrigger key={bot.id} value={bot.id}>{bot.name}</TabsTrigger>)}
             </TabsList>
           </div>
         </Tabs>
       )}
       {botId && botSetting.isError && (
-        <ConversationResolutionErrorFrame as="div" title={botSetting.forbidden ? "This bot cannot access this server." : "Could not refresh bot notifications."} source="server_bot_notifications" error={botSetting.error} retrying={botSetting.isFetching} onRetry={() => { void botSetting.refetch() }} />
+        <ConversationResolutionErrorFrame as="div" title={botSetting.forbidden ? t("This bot cannot access this server.") : t("Could not refresh bot notifications.")} source="server_bot_notifications" error={botSetting.error} retrying={botSetting.isFetching} onRetry={() => { void botSetting.refetch() }} />
       )}
-      <RadioGroup value={selectedLevel} aria-label={botId ? `Notifications for ${botDisplayName}` : "Your server notifications"} onValueChange={(value) => {
+      <RadioGroup value={selectedLevel} aria-label={botId ? t("Notifications for {name}", { name: botDisplayName }) : t("Your server notifications")} onValueChange={(value) => {
         const choice = levels.find((item) => item.value === value)
         if (choice) update(choice.value, choice.raw)
       }}>

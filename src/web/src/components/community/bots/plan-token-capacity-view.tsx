@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText, documentLocale } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { useId, useMemo, useState } from "react"
 import { calendarDayKeyDaysAgo, formatEstimatedUsd } from "@alook/shared"
@@ -69,6 +72,15 @@ function assignSeriesTones(estimates: readonly PlanTokenCapacityEstimate[]): Map
 }
 
 export function formatCycleUnit(windowLabel: string): string {
+  const unit = cycleUnit(windowLabel)
+  if (documentLocale() !== "zh-CN") return unit
+  const names: Record<string, string> = {
+    wk: "周", w: "周", mo: "月", day: "天", d: "天", h: "小时", hr: "小时",
+  }
+  return unit.replace(/[a-z]+$/, suffix => names[suffix] ?? suffix)
+}
+
+function cycleUnit(windowLabel: string): string {
   const s = windowLabel.replace(/[_-]+/g, " ")
   const days = /\b(\d+)\s*(?:days?|d)\b/i.exec(s)
   if (days) {
@@ -114,7 +126,7 @@ function formatBadgeMetric(est: PlanTokenCapacityEstimate): { text: string; isUs
     const partial = est.costCoverage === "partial" ? "+" : ""
     return { text: `~${formatEstimatedUsd(est.estimatedUsdPerFullPlan)}${partial}${formatCycleUnit(est.windowLabel)}`, isUsd: true }
   }
-  return { text: est.status === "collecting" ? "Collecting" : "No pricing", isUsd: false }
+  return { text: est.status === "collecting" ? currentText("Collecting") : currentText("No pricing"), isUsd: false }
 }
 
 function computeChartDomain(values: readonly number[]): { min: number; mid: number; max: number } {
@@ -216,9 +228,9 @@ function formatDayAriaLabel(entry: DayEntry, isMulti: boolean): string {
   }
   if (!isMulti) {
     const f = fmt(entry.items[0]!.series, entry.items[0]!.plotted)
-    return `${dayLabel}: ${f.usd} (${f.spent} for ${f.pct} of limit)`
+    return currentText("{day}: {amount} ({spent} for {percent} of limit)", { day: dayLabel, amount: f.usd, spent: f.spent, percent: f.pct })
   }
-  return `${dayLabel}: ${entry.items.map(({ series, plotted }) => { const f = fmt(series, plotted); return `${agentDisplayName(series.estimate)} ${f.usd} (${f.pct} of limit)` }).join(", ")}`
+  return `${dayLabel}: ${entry.items.map(({ series, plotted }) => { const f = fmt(series, plotted); return currentText("{agent} {amount} ({percent} of limit)", { agent: agentDisplayName(series.estimate), amount: f.usd, percent: f.pct }) }).join(", ")}`
 }
 
 function DashedLegend({ label, mono = false }: { label: string; mono?: boolean }) {
@@ -233,6 +245,7 @@ function DashedLegend({ label, mono = false }: { label: string; mono?: boolean }
 }
 
 function PlanCapacityNonReadyPanel({ estimates, tones }: { estimates: readonly PlanTokenCapacityEstimate[]; tones: ReadonlyMap<string, SeriesTone> }) {
+  const { t } = useLocale()
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {estimates.map((est) => {
@@ -244,7 +257,7 @@ function PlanCapacityNonReadyPanel({ estimates, tones }: { estimates: readonly P
               <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
                 <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", tone.dotBg)} />
                 <span className="font-medium text-foreground">{agentDisplayName(est)}</span>
-                <Badge variant="outline" className="font-normal text-muted-foreground">{est.status === "collecting" ? "Collecting" : "No pricing"}</Badge>
+                <Badge variant="outline" className="font-normal text-muted-foreground">{est.status === "collecting" ? t("Collecting") : t("No pricing")}</Badge>
               </div>
             )}
             {est.status === "collecting" ? (
@@ -253,11 +266,11 @@ function PlanCapacityNonReadyPanel({ estimates, tones }: { estimates: readonly P
                   {progressPct > 0 && <div className={cn("h-full rounded-full opacity-65", tone.dotBg)} style={{ width: `${progressPct}%` }} />}
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  Collecting data · {formatCollectingPct(est.totalQuotaDeltaPct)} of {MIN_QUOTA_DELTA_PCT}% usage needed
+                  {t("Collecting data ·")} {formatCollectingPct(est.totalQuotaDeltaPct)} {t("of")} {MIN_QUOTA_DELTA_PCT}{t("% usage needed")}
                 </span>
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground">Pricing unavailable for the recorded models in this window.</span>
+              <span className="text-xs text-muted-foreground">{t("Pricing unavailable for the recorded models in this window.")}</span>
             )}
           </div>
         )
@@ -267,6 +280,7 @@ function PlanCapacityNonReadyPanel({ estimates, tones }: { estimates: readonly P
 }
 
 function PlanCapacityReadout({ readyEstimates, activeEntry }: { readyEstimates: readonly PlanTokenCapacityEstimate[]; activeEntry: DayEntry | null }) {
+  const { t } = useLocale()
   const isMulti = readyEstimates.length >= 2
   const single = readyEstimates[0]!
   const singleAvgLabel = single.estimatedUsdPerFullPlan !== null ? formatBadgeMetric(single).text : null
@@ -291,30 +305,30 @@ function PlanCapacityReadout({ readyEstimates, activeEntry }: { readyEstimates: 
               <span key={series.estimate.key} className="contents">
                 <span aria-hidden="true">·</span>
                 <span className="font-mono font-medium tabular-nums text-foreground">{usdLabel}</span>
-                <span className="tabular-nums">({formatEstimatedUsd(plotted.point.spentUsd!)}{partial} for {pctLabel} of limit)</span>
+                <span className="tabular-nums">({formatEstimatedUsd(plotted.point.spentUsd!)}{partial} {t("for")} {pctLabel} {t("of limit)")}</span>
               </span>
             )
           })}
         </div>
       ) : isMulti ? (
         <>
-          <span className="tabular-nums">Comparing {readyEstimates.length} agents · Hover or tap a day</span>
-          <DashedLegend label="30d avg" />
+          <span className="tabular-nums">{t("Comparing")} {readyEstimates.length} {t("agents · Hover or tap a day")}</span>
+          <DashedLegend label={t("30d avg")} />
         </>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="tabular-nums">
-              Based on {single.matchedDays}d · {Math.round(single.totalQuotaDeltaPct)}% of plan limit
+              {t("Based on")} {single.matchedDays}{t("d ·")} {Math.round(single.totalQuotaDeltaPct)}{t("% of plan limit")}
             </span>
             {single.costCoverage === "partial" && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>Some models have no price data</span>
+                <span>{t("Some models have no price data")}</span>
               </>
             )}
           </div>
-          {singleAvgLabel && <DashedLegend label={`Avg ${singleAvgLabel}`} mono />}
+          {singleAvgLabel && <DashedLegend label={t("Avg {amount}", { amount: singleAvgLabel })} mono />}
         </>
       )}
     </div>
@@ -330,13 +344,14 @@ function PlanCapacityComparisonPanel({
   nonReadyEstimates: readonly PlanTokenCapacityEstimate[]
   tones: ReadonlyMap<string, SeriesTone>
 }) {
+  const { t } = useLocale()
   const gradientId = useId()
   const hoverCapable = useHoverCapable()
   const [hoveredDay, setHoveredDay] = useState<string | null>(null)
   const [focusedDay, setFocusedDay] = useState<string | null>(null)
   const [lockedDay, setLockedDay] = useState<string | null>(null)
 
-  const chart = useMemo(() => buildChartModel(readyEstimates, tones), [readyEstimates, tones])
+  const chart = buildChartModel(readyEstimates, tones)
   const isMulti = readyEstimates.length >= 2
   const single = readyEstimates[0]!
   const singleSeries = chart && chart.seriesList.length === 1 ? chart.seriesList[0]! : null
@@ -347,8 +362,8 @@ function PlanCapacityComparisonPanel({
   const firstDay = chart?.timelineDays[0] ?? null
   const lastDay = chart?.timelineDays.at(-1) ?? null
   const chartAriaLabel = isMulti
-    ? `Daily API value comparison across ${readyEstimates.map(agentDisplayName).join(", ")}`
-    : `${single.label} daily API value trend, 30d average ${formatBadgeMetric(single).text}`
+    ? t("Daily API value comparison across {agents}", { agents: readyEstimates.map(agentDisplayName).join(", ") })
+    : t("{agent} daily API value trend, 30d average {average}", { agent: single.label, average: formatBadgeMetric(single).text })
 
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
@@ -458,7 +473,7 @@ function PlanCapacityComparisonPanel({
 
           <div className="flex items-center justify-between gap-2 pl-14 text-xs leading-tight text-muted-foreground">
             <span>{firstDay ? formatUsageDayLabel(firstDay) : ""}</span>
-            <span>{lastDay ? (chart.latestIsToday ? "Today" : formatUsageDayLabel(lastDay)) : ""}</span>
+            <span>{lastDay ? (chart.latestIsToday ? t("Today") : formatUsageDayLabel(lastDay)) : ""}</span>
           </div>
         </div>
       )}
@@ -472,9 +487,9 @@ function PlanCapacityComparisonPanel({
               <span aria-hidden="true">·</span>
               <span>
                 {est.status === "collecting"
-                  ? `Collecting data · ${formatCollectingPct(est.totalQuotaDeltaPct)} `
-                    + `of ${MIN_QUOTA_DELTA_PCT}% usage needed`
-                  : "Pricing unavailable for the recorded models in this window"}
+                  ? t("Collecting data · {percent} ", { percent: formatCollectingPct(est.totalQuotaDeltaPct) })
+                    + t("of {percent}% usage needed", { percent: MIN_QUOTA_DELTA_PCT })
+                  : t("Pricing unavailable for the recorded models in this window")}
               </span>
             </div>
           ))}
@@ -493,6 +508,7 @@ export function PlanTokenCapacityCard({
   machineName?: (machineId: string) => string
   estimates?: readonly PlanTokenCapacityEstimate[]
 }) {
+  const { t } = useLocale()
   const computed = useMemo(
     () => (providedEstimates ? providedEstimates : groups && machineName ? estimatePlanTokenCapacities(groups, machineName) : []),
     [providedEstimates, groups, machineName],
@@ -537,25 +553,24 @@ export function PlanTokenCapacityCard({
     <Card data-shell="cassette" data-testid={tid.botPlanCapacity} className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">Plan capacity</h2>
+          <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">{t("Plan capacity")}</h2>
           <span className="text-xs text-muted-foreground">
-            What a full plan cycle would cost at pay-as-you-go rates (30-day avg)
+            {t("What a full plan cycle would cost at pay-as-you-go rates (30-day avg)")}
           </span>
         </div>
         <TooltipProvider delay={120}>
           <Tooltip>
-            <TooltipTrigger delay={80} render={<button type="button" aria-label="How plan capacity is estimated" className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-7" />}>
+            <TooltipTrigger delay={80} render={<button type="button" aria-label={t("How plan capacity is estimated")} className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-7" />}>
               <InfoIcon aria-hidden="true" className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={6} className="max-w-72 text-xs">
-              Compares your plan&apos;s full usage limit to pay-as-you-go AI prices using your last 30 days — not
-              what you actually pay.
+              {t("Compares your plan's full usage limit to pay-as-you-go AI prices using your last 30 days — not what you actually pay.")}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </div>
 
-      <div role="group" aria-label="Compare agents" data-testid={tid.botPlanCapacitySwitcher} className="flex min-w-0 flex-wrap items-center gap-2">
+      <div role="group" aria-label={t("Compare agents")} data-testid={tid.botPlanCapacitySwitcher} className="flex min-w-0 flex-wrap items-center gap-2">
         {computed.map((est) => {
           const isSelected = selectedSet.has(est.key)
           const tone = tones.get(est.key) ?? SERIES_TONES[0]!

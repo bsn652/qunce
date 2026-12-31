@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Images } from "lucide-react"
 import { useRef, useState } from "react"
@@ -101,6 +103,7 @@ function StackCard({
   onOpen?: () => void
   onReady?: () => void
 }) {
+  const { t } = useLocale()
   const download = useFileDownload(item.attachment)
   const transfer = useMediaTransfer({
     url: item.attachment.url,
@@ -187,7 +190,7 @@ function StackCard({
             : "border-border shadow-sm hover:border-primary/40",
         )}
         imageClassName="block rounded-lg object-cover select-none"
-        errorLabel={<ImageOff role="img" aria-label="Image unavailable" className="size-7" />}
+        errorLabel={<ImageOff role="img" aria-label={t("Image unavailable")} className="size-7" />}
         onReady={onReady}
         renderFrame={(frame) => (
           <AttachmentContextMenu
@@ -196,11 +199,11 @@ function StackCard({
             onOpen={onOpen}
             onDownload={() => {
               void download.start((receipt) => {
-                if (receipt.status === "error") toast.error("Couldn’t save")
+                if (receipt.status === "error") toast.error(t("Couldn’t save"))
               })
             }}
             downloading={download.state.status === "downloading"}
-            downloadLabel={transfer.preferSaveToFilesLabel ? "Save file" : "Download"}
+            downloadLabel={transfer.preferSaveToFilesLabel ? t("Save file") : t("Download")}
             onCopyImage={transfer.canCopyImage ? () => { void transfer.copyImage() } : undefined}
             copyingImage={transfer.busyAction === "copy"}
             onSaveToPhotos={transfer.canSaveToPhotos ? () => { void transfer.saveToPhotos() } : undefined}
@@ -217,7 +220,7 @@ function StackCard({
       {overflowCount > 0 && (
         <span
           data-stack-overflow-badge
-          aria-label={`${overflowCount} more images`}
+          aria-label={t("{count} more images", { count: overflowCount })}
           className={cn(
             "pointer-events-none absolute inset-0 z-2 flex items-center justify-center rounded-lg bg-black/55 text-base font-semibold tracking-tight text-white tabular-nums transition-opacity duration-150 motion-reduce:transition-none",
             expanded ? "opacity-100" : "opacity-0",
@@ -247,6 +250,7 @@ export function MessageImageStack({
   onPreviewImage?: (image: ImagePreview) => void
   onImageLoad?: () => void
 }) {
+  const { t } = useLocale()
   const overlayHost = useMessageOverlayHost()
   const hoverCapable = useHoverCapable()
   const preloadMediaOverlays = useOptionalMediaOverlaysPreload()
@@ -302,7 +306,7 @@ export function MessageImageStack({
     ? `${normalizedActiveIndex + 1} / ${items.length}`
     : String(items.length)
   const countPillAriaLabel = showingCycleCount
-    ? `Image ${normalizedActiveIndex + 1} of ${items.length}`
+    ? t("Image {index} of {count}", { index: normalizedActiveIndex + 1, count: items.length })
     : `${items.length} images`
 
   const thrownExtraItem =
@@ -606,7 +610,7 @@ export function MessageImageStack({
     >
       <div
         role="group"
-        aria-label={`${items.length} attached images`}
+        aria-label={t("{count} attached images", { count: items.length })}
         data-base-ui-swipe-ignore={selectMode ? undefined : ""}
         data-testid={tid.messageImageStack(message.id, firstItem.index)}
         data-stack-state={expanded ? "expanded" : "stacked"}

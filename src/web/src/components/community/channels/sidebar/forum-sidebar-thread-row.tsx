@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { memo, useCallback, useState, type MouseEvent, type ReactNode } from "react"
 import { PinOff } from "lucide-react"
 import { LogOut, Pin, X } from "@/components/icons/lucide"
@@ -81,6 +83,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
   onTogglePinThread?: (thread: ForumSidebarThread) => void
   onLeaveThread?: (thread: ForumSidebarThread) => void
 }) {
+  const { t } = useLocale()
   const dragActive = useChannelDragActive()
   const hoverCapable = useHoverCapable()
   const openInTab = useOptionalDesktopTabActions()?.openInTab
@@ -151,7 +154,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
           >
             <Pin
               data-testid={tid.threadPinnedBadge(thread.id)}
-              aria-label="Pinned"
+              aria-label={t("Pinned")}
               isAnimated={false}
               className="size-3 shrink-0 text-primary"
             />
@@ -182,8 +185,8 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
             type="button"
             variant="ghost"
             size="icon-xs"
-            tooltip="Leave"
-            aria-label={`Leave ${thread.title}`}
+            tooltip={t("Leave")}
+            aria-label={t("Leave {name}", { name: thread.title })}
             data-slot="forum-sidebar-thread-leave"
             data-testid={tid.forumSidebarThreadLeave(thread.id)}
             onClick={handleLeaveClick}
@@ -220,7 +223,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
           {onTogglePinThread && (
             <ContextMenuItem onClick={handleTogglePin}>
               {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-              <span>{isPinned ? "Unpin from top" : "Pin to top"}</span>
+              <span>{isPinned ? t("Unpin from top") : t("Pin to top")}</span>
             </ContextMenuItem>
           )}
           {(canOpenInTab || onTogglePinThread) && onLeaveThread && <ContextMenuSeparator />}
@@ -231,7 +234,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
               onClick={handleLeave}
             >
               <LogOut className="size-4" />
-              Leave
+              {t("Leave")}
             </ContextMenuItem>
           )}
         </ContextMenuContent>

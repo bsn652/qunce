@@ -91,6 +91,7 @@ interface AgentSpawnOptions {
    */
   stdin?: "pipe" | "ignore";
   traceDirectory?: string;
+  windowsCache?: "Qunce";
 }
 
 /**
@@ -141,7 +142,7 @@ export function spawnAgentProcess(command: string, args: string[], opts: AgentSp
       [WINDOWS_JOB_PAYLOAD_ENV]: payload,
       [WINDOWS_JOB_RUNNER_ENV]: WINDOWS_JOB_RUNNER,
       [WINDOWS_JOB_TRACE_ENV]: opts.traceDirectory,
-      [WINDOWS_JOB_ASSEMBLY_ENV]: resolveWindowsJobAssemblyPath(process.env),
+      [WINDOWS_JOB_ASSEMBLY_ENV]: resolveWindowsJobAssemblyPath(process.env, process.arch, opts.windowsCache),
       [WINDOWS_JOB_STDIN_PIPE_ENV]: stdinPipe,
       [WINDOWS_JOB_ENV_COUNT_ENV]: String(chunks),
     };

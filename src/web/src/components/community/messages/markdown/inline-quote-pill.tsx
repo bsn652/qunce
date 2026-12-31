@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import type React from "react"
 import { useIsShareImage } from "@/components/remote-image/share-image-context"
 import { useChannelRefTarget } from "@/hooks/community/use-channel-ref-target"
@@ -23,6 +25,7 @@ function ChannelRefInlineQuotePill({
   canonicalText?: string
   children?: React.ReactNode
 }) {
+  const { t } = useLocale()
   const currentChannelId = useCommunityStore((s) => s.currentChannelId)
   const ui = useUiHandlers()
   const paneNav = useMessagePaneNavigation()
@@ -46,7 +49,7 @@ function ChannelRefInlineQuotePill({
     <InlineQuotePill
       sourceRef={sourceRef}
       canonicalText={canonicalText}
-      jumpLabel={canJump ? `Jump to ${target.channel.name} #${messageSeq}` : undefined}
+      jumpLabel={canJump ? t("Jump to {name} #{seq}", { name: target.channel.name, seq: messageSeq }) : undefined}
       onClick={onClick}
     >
       {children}
@@ -58,6 +61,7 @@ export function InlineQuoteRefPill({
   children,
   ...rest
 }: Record<string, unknown> & { children?: React.ReactNode }) {
+  const { t } = useLocale()
   const shareMode = useIsShareImage()
   const paneNav = useMessagePaneNavigation()
   const hasCommunityDb = useOptionalCommunityDbRegistry() !== null
@@ -93,7 +97,7 @@ export function InlineQuoteRefPill({
     <InlineQuotePill
       sourceRef={sourceRef}
       canonicalText={canonicalText}
-      jumpLabel={dmJump && validDmSeq !== null ? `Jump to message #${validDmSeq}` : undefined}
+      jumpLabel={dmJump && validDmSeq !== null ? t("Jump to message #{seq}", { seq: validDmSeq }) : undefined}
       onClick={dmJump}
       disableTooltip={shareMode}
     >

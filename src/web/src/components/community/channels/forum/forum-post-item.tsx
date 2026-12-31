@@ -1,5 +1,7 @@
+// Modified by Qunce for dynamic user interface messages.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { memo, useCallback, useState, type ReactNode } from "react"
 import { PinOff } from "lucide-react"
 import { Archive, MessagesSquare, Pin } from "@/components/icons/lucide"
@@ -30,6 +32,7 @@ export function shouldActivateForumRow(event: {
 }
 
 function ForumTagSummary({ tags }: { tags: string[] }) {
+  const { t } = useLocale()
   const ordinaryTags = tags.filter((tag) => tag !== FORUM_ARCHIVE_TAG)
   const shown = ordinaryTags.slice(0, MAX_VISIBLE_TAGS)
   const hidden = ordinaryTags.slice(MAX_VISIBLE_TAGS)
@@ -49,7 +52,7 @@ function ForumTagSummary({ tags }: { tags: string[] }) {
               <Button variant="ghost" size="sm"
                 type="button"
                 className="h-auto shrink-0 px-1 py-0.5 text-xs"
-                aria-label={`Show ${hidden.length} more tags`}
+                aria-label={t("Show {count} more tags", { count: hidden.length })}
                 onClick={(event) => event.stopPropagation()}
               >
                 +{hidden.length}
@@ -85,10 +88,11 @@ const ForumPostTitle = memo(function ForumPostTitle({
   pinned?: boolean
   archived?: boolean
 }) {
+  const { t } = useLocale()
   return (
     <h3
       data-testid={tid.forumThreadTitle(postId)}
-      aria-label={`${name}${seq === undefined ? "" : ` #${seq}`}${archived ? " (Archived)" : ""}`}
+      aria-label={`${name}${seq === undefined ? "" : ` #${seq}`}${archived ? t(" (Archived)") : ""}`}
       title={name}
       className="w-full min-w-0 max-w-full self-center text-base font-semibold leading-snug"
     >
@@ -96,7 +100,7 @@ const ForumPostTitle = memo(function ForumPostTitle({
         {pinned && (
           <Pin
             data-testid={tid.forumPostPinnedBadge(postId)}
-            aria-label="Pinned"
+            aria-label={t("Pinned")}
             className="mr-1.5 size-3.5 shrink-0 self-center text-primary"
           />
         )}
@@ -121,7 +125,7 @@ const ForumPostTitle = memo(function ForumPostTitle({
             className="ml-2 inline-flex h-5 shrink-0 items-center gap-1 self-center rounded-md border border-border/70 bg-muted/80 px-1.5 text-xs font-medium text-muted-foreground"
           >
             <Archive aria-hidden="true" className="size-3 shrink-0" />
-            Archived
+            {t("Archived")}
           </span>
         )}
       </span>
@@ -137,6 +141,7 @@ export const ForumPostItem = memo(function ForumPostItem({ post: p, profilesByUs
   actions?: ReactNode
   showArchivedBadge?: boolean
 }) {
+  const { t } = useLocale()
   const [menuActivated, setMenuActivated] = useState(false)
   const activateMenu = useCallback(() => {
     if (!menuActivated) setMenuActivated(true)
@@ -192,7 +197,7 @@ export const ForumPostItem = memo(function ForumPostItem({ post: p, profilesByUs
         <Avatar label={author.avatar} seed={p.authorId} size={20} />
         <span data-slot="community-forum-post-author" title={author.name} className="min-w-0 max-w-[min(12rem,40%)] shrink-0 truncate py-0.5 -my-0.5 font-medium text-foreground" suppressHydrationWarning>{author.name}</span>
         <span className="shrink-0" aria-hidden>·</span>
-        <span className="shrink-0 tabular-nums" suppressHydrationWarning>Active {formatRelativeTime(p.lastMessageAt)}</span>
+        <span className="shrink-0 tabular-nums" suppressHydrationWarning>{t("Active ")} {formatRelativeTime(p.lastMessageAt)}</span>
         {hasOrdinaryTags && <span className="shrink-0 max-sm:hidden" aria-hidden>·</span>}
         <ForumTagSummary tags={p.tags} />
         <span className="ml-auto flex shrink-0 items-center gap-2">
@@ -242,7 +247,7 @@ export const ForumPostItem = memo(function ForumPostItem({ post: p, profilesByUs
             }}
           >
             {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-            <span>{isPinned ? "Unpin from top" : "Pin to top"}</span>
+            <span>{isPinned ? t("Unpin from top") : t("Pin to top")}</span>
           </ContextMenuItem>
         </ContextMenuContent>
       )}

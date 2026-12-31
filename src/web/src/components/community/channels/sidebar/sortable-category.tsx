@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { IconButton } from "@/components/ui/icon-button"
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
@@ -58,6 +60,7 @@ export const SortableCategory = memo(function SortableCategory({
   className?: string
   children?: React.ReactNode
 }) {
+  const { t } = useLocale()
   const [confirmingDelete, setConfirmingDelete] = useAtom(useCreateAtom(false))
   const [menuActivated, setMenuActivated] = useAtom(useCreateAtom(false))
   const {
@@ -125,7 +128,7 @@ export const SortableCategory = memo(function SortableCategory({
         <span className="pointer-events-none flex-1 truncate text-left">{name}</span>
       </button>
       <span id={descriptionId} className="sr-only">
-        {isPrivate ? "Private category" : "Public category"}
+        {isPrivate ? t("Private category") : t("Public category")}
       </span>
       {onSettings && (
       <IconButton variant="ghost" size="icon"
@@ -134,8 +137,8 @@ export const SortableCategory = memo(function SortableCategory({
         onDragStart={(e) => { e.preventDefault(); e.stopPropagation() }}
         onClick={(e) => { e.stopPropagation(); onSettings(catDndId) }}
         className="hidden size-4 place-items-center rounded hover:bg-accent sm:grid sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        tooltip="Category settings"
-        aria-label={`Category settings for ${name}`}
+        tooltip={t("Category settings")}
+        aria-label={t("Category settings for {name}", { name })}
       >
         <Settings className="size-3" />
       </IconButton>
@@ -147,8 +150,8 @@ export const SortableCategory = memo(function SortableCategory({
         onDragStart={(e) => { e.preventDefault(); e.stopPropagation() }}
         onClick={(e) => { e.stopPropagation(); onAddChannel(catDndId) }}
         className="hidden size-4 place-items-center rounded hover:bg-accent sm:grid sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        tooltip="Create channel"
-        aria-label={`Create channel in ${name}`}
+        tooltip={t("Create channel")}
+        aria-label={t("Create channel in {name}", { name })}
       >
         <Plus className="size-3" />
       </IconButton>
@@ -170,15 +173,15 @@ export const SortableCategory = memo(function SortableCategory({
         </ContextMenuTrigger>
         {hasMenu && menuActivated && <ContextMenuContent className="w-48">
           <div className="truncate px-2 py-2 text-xs font-semibold text-muted-foreground">{name}</div>
-          {onAddChannel && <ContextMenuItem onClick={() => onAddChannel(catDndId)}><Plus className="size-4" /> Create channel</ContextMenuItem>}
-          {onSettings && <ContextMenuItem onClick={() => onSettings(catDndId)}><Settings className="size-4" /> Category settings</ContextMenuItem>}
+          {onAddChannel && <ContextMenuItem onClick={() => onAddChannel(catDndId)}><Plus className="size-4" /> {t("Create channel")}</ContextMenuItem>}
+          {onSettings && <ContextMenuItem onClick={() => onSettings(catDndId)}><Settings className="size-4" /> {t("Category settings")}</ContextMenuItem>}
           {canDelete && (
             <>
               <ContextMenuSeparator />
               <ContextMenuItem
                 onClick={triggerDelete}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
-              ><Trash2 className="size-4" /> Delete category</ContextMenuItem>
+              ><Trash2 className="size-4" /> {t("Delete category")}</ContextMenuItem>
             </>
           )}
         </ContextMenuContent>}
@@ -202,9 +205,9 @@ export const SortableCategory = memo(function SortableCategory({
         <ConfirmDialog
           open={confirmingDelete}
           onOpenChange={setConfirmingDelete}
-          title={`Delete ${name}?`}
-          description="Channels inside this category will also be removed. This can't be undone."
-          confirmLabel="Delete category"
+          title={t("Delete {name}?", { name })}
+          description={t("Channels inside this category will also be removed. This can't be undone.")}
+          confirmLabel={t("Delete category")}
           onConfirm={() => { setConfirmingDelete(false); onDelete(catDndId) }}
         />
       )}

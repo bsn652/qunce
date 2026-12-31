@@ -1,12 +1,15 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { AlookLoading } from "@/components/brand/alook-loading/alook-loading"
 
 export function CommunityConnectingIndicator({ titleId }: { titleId?: string }) {
+  const { t } = useLocale()
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={t("Loading")}
       aria-live="polite"
       aria-atomic="true"
       className="community-ws-connecting-loader"

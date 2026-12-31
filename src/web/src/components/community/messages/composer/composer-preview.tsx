@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useRef, type ReactNode } from "react"
 import { ComposerView } from "./composer-view"
@@ -8,6 +10,7 @@ import { EMPTY_CHANNEL_REF_STATE } from "@/lib/community/messages/channel-ref-ex
 const ignore = () => {}
 
 export function ComposerPreview({ children, hasText = false }: { children?: ReactNode; hasText?: boolean }) {
+  const { t } = useLocale()
   const fileInput = useRef<HTMLInputElement>(null)
   return (
     <ComposerView
@@ -30,7 +33,7 @@ export function ComposerPreview({ children, hasText = false }: { children?: Reac
       sendDisabled={!hasText}
       onSend={ignore}
       onUploadFile={ignore}
-      editorContent={children ?? <div className="min-h-6 text-base chat-input-line-height"><span className="text-muted-foreground">Message /general</span></div>}
+      editorContent={children ?? <div className="min-h-6 text-base chat-input-line-height"><span className="text-muted-foreground">{t("Message /general")}</span></div>}
     />
   )
 }

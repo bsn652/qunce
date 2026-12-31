@@ -128,6 +128,19 @@ describe("PairMachineSheet desktop daemon integration", () => {
     })
   })
 
+  it.each(["pair", "reconnect"] as const)("never requests a %s token in a local browser", async kind => {
+    vi.stubEnv("NEXT_PUBLIC_QUNCE_LOCAL", "1")
+    try {
+      const view = renderSheet({ mode: kind === "pair" ? { kind } : { kind, machineId: "test", hostname: "test" } })
+      expect(await view.findByText(/Use the Windows launcher/)).toBeInTheDocument()
+      expect(view.queryByTestId(tid.machinePairCommand)).toBeNull()
+      expect(mocks.apiFetch).not.toHaveBeenCalled()
+      expect(mocks.invoke).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it.each(["pair", "reconnect"] as const)("keeps automatic %s unconsumed until confirmation and rejects its late cross-account result", async kind => {
     let registry!: CommunityDbRegistry
     let finish!: (value: { tokenId: string; expiresAt: string }) => void

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 
@@ -17,6 +19,7 @@ export function CreateCategoryDialog({ onClose, onCreate, canTogglePrivate = tru
   onCreate: (name: string, opts: { private: boolean }) => void
   canTogglePrivate?: boolean
 }) {
+  const { t } = useLocale()
   const [name, setName] = useAtom(useCreateAtom(""))
   const [isPrivate, setIsPrivate] = useAtom(useCreateAtom(false))
   const dirty = name.length > 0 || isPrivate
@@ -30,11 +33,11 @@ export function CreateCategoryDialog({ onClose, onCreate, canTogglePrivate = tru
     <CreateDialogShell
       dirty={dirty}
       onClose={onClose}
-      title="New category"
+      title={t("New category")}
       footer={(requestClose) => (
         <>
-          <Button variant="ghost" size="sm" onClick={requestClose}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!name.trim()}>Create category</Button>
+          <Button variant="ghost" size="sm" onClick={requestClose}>{t("Cancel")}</Button>
+          <Button size="sm" onClick={submit} disabled={!name.trim()}>{t("Create category")}</Button>
         </>
       )}
     >
@@ -44,9 +47,9 @@ export function CreateCategoryDialog({ onClose, onCreate, canTogglePrivate = tru
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={onEnterSubmit(submit)}
-          placeholder="e.g. Text channels"
+          placeholder={t("e.g. Text channels")}
           autoFocus
-          aria-label="Category name"
+          aria-label={t("Category name")}
           className={[
             "w-full rounded-none border-0 border-b border-transparent bg-transparent p-0",
             "text-3xl font-medium leading-tight tracking-tight shadow-none outline-none",

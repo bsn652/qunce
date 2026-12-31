@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useId } from "react"
 import { Switch } from "@/components/ui/switch"
@@ -26,6 +28,7 @@ export function WebNotificationSettings({
   userId: string | null
   initialSnapshot?: WebNotificationSettingsSnapshot
 }) {
+  const { t, label } = useLocale()
   const labelId = useId()
   const descriptionId = useId()
   const { snapshot, pending, setEnabled } = useWebNotificationSettings(userId, initialSnapshot)
@@ -44,14 +47,14 @@ export function WebNotificationSettings({
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <div id={labelId} className="text-sm font-medium">
-            Browser notifications
+            {t("Browser notifications")}
           </div>
           <p
             id={descriptionId}
             data-testid={tid.settingsWebNotificationsStatus}
             className="text-xs text-muted-foreground"
           >
-            <span>{description}</span>
+            <span>{label(description)}</span>
           </p>
         </div>
         <Switch

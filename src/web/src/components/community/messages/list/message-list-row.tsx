@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { Localized } from "@/i18n/locale"
 import { Button } from "@/components/ui/button"
 import { DateDivider, NewDivider } from "../../dividers"
 import { EntityIcon } from "../../entity-icon"
@@ -21,7 +23,7 @@ export function renderMessageListHero(props: ResolvedMessageListProps) {
       </div>
       <h2 className="text-2xl font-semibold leading-tight">{props.channel}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Beginning of the channel. Say hello, share what you&apos;re working on, or drop a link.
+        <Localized message="Beginning of the channel. Say hello, share what you're working on, or drop a link." />
       </p>
     </>
   )
@@ -39,10 +41,10 @@ export function renderMessageListRow(
         <div className="flex flex-col gap-2 py-4">
           {!props.historyStartKnown ? (
             <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-              {props.isFetchingOlder ? <span role="status">Loading older messages…</span> : props.olderLoadError ? (
+              {props.isFetchingOlder ? <span role="status"><Localized message="Loading older messages…" /></span> : props.olderLoadError ? (
                 <div role="alert" className="flex items-center gap-2">
-                  <span>Could not load older messages.</span>
-                  <Button variant="outline" size="sm" onClick={controller.retryOlder}>Retry</Button>
+                  <span><Localized message="Could not load older messages." /></span>
+                  <Button variant="outline" size="sm" onClick={controller.retryOlder}><Localized message="Retry" /></Button>
                 </div>
               ) : null}
             </div>
@@ -55,10 +57,10 @@ export function renderMessageListRow(
     return (
       <div className="flow-root py-4" data-message-row-key={item.key}>
         <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-          {props.isFetchingNewer ? <span role="status">Loading newer messages…</span> : props.newerLoadError ? (
+          {props.isFetchingNewer ? <span role="status"><Localized message="Loading newer messages…" /></span> : props.newerLoadError ? (
             <div role="alert" className="flex items-center gap-2">
-              <span>Could not load newer messages.</span>
-              <Button variant="outline" size="sm" onClick={controller.retryNewer}>Retry</Button>
+              <span><Localized message="Could not load newer messages." /></span>
+              <Button variant="outline" size="sm" onClick={controller.retryNewer}><Localized message="Retry" /></Button>
             </div>
           ) : null}
         </div>

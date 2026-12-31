@@ -119,18 +119,26 @@ const run = (stdin) => {
     cwd: p.cwd,
     env: targetEnv,
     shell: p.shell,
-    stdio: [stdin, 'inherit', 'inherit'],
+    // A connected Node socket can prefetch later frames. Passing its raw handle to
+    // the CLI leaves two readers on one pipe. Relay bytes from a single reader.
+    stdio: [stdin === 'ignore' ? 'ignore' : 'pipe', 'inherit', 'inherit'],
     windowsHide: true,
   });
   c.once('spawn', () => {
     mark('target-spawn', c.pid);
-    if (stdin !== 'ignore') stdin.unref();
+    if (stdin !== 'ignore') {
+      c.stdin.once('error', () => stdin.destroy());
+      stdin.once('error', () => c.stdin.destroy());
+      stdin.pipe(c.stdin);
+    }
   });
   c.once('error', (e) => {
+    if (stdin !== 'ignore') stdin.destroy();
     console.error(e);
     process.exitCode = 1;
   });
   c.once('exit', (code, signal) => {
+    if (stdin !== 'ignore') stdin.destroy();
     process.exitCode = signal ? 1 : (code ?? 1);
   });
 };
@@ -737,13 +745,14 @@ function windowsJobAssemblyHash(safeArch: string): string {
 export function resolveWindowsJobAssemblyPath(
   parentEnv: NodeJS.ProcessEnv = process.env,
   arch: string = process.arch,
+  cacheOwner: "alook" | "Qunce" = "alook",
 ): string | undefined {
   const localAppData = readEnvValueCaseInsensitive(parentEnv, "LOCALAPPDATA");
   const userProfile = readEnvValueCaseInsensitive(parentEnv, "USERPROFILE");
   const baseDir = isSafeWindowsCacheBase(localAppData)
-    ? win32.join(localAppData, "alook", "cache", "win-job")
+    ? win32.join(localAppData, cacheOwner, "cache", "win-job")
     : isSafeWindowsCacheBase(userProfile)
-      ? win32.join(userProfile, "AppData", "Local", "alook", "cache", "win-job")
+      ? win32.join(userProfile, "AppData", "Local", cacheOwner, "cache", "win-job")
       : undefined;
   if (!baseDir) return undefined;
   const safeArch = arch.replace(/[^A-Za-z0-9_-]/g, "") || "unknown";

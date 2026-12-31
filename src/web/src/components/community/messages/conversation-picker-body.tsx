@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Fragment, useMemo } from "react"
 import {
@@ -128,6 +130,7 @@ export function ConversationPickerBody({
   emptyDmsText: string
   emptyChannelsText: string
 }) {
+  const { t } = useLocale()
   const activeTabKey = activeScope === "dms" ? "home" : activeScope
   const orderedDms = useMemo(() => {
     const pinned = picker.dmTargets.filter((dm) => Boolean(dm.pinnedAt))
@@ -157,7 +160,7 @@ export function ConversationPickerBody({
               type="button"
               variant="ghost"
               size="icon-xs"
-              tooltip="Clear search"
+              tooltip={t("Clear search")}
               disabled={disabled}
               onClick={() => onQueryChange("")}
               className="absolute right-2 size-6 rounded-md text-muted-foreground hover:text-foreground"
@@ -170,7 +173,7 @@ export function ConversationPickerBody({
         {!picker.isSearching && picker.quickPickTargets.length > 0 && (
           <div data-slot={`${slotPrefix}-quick-pick`} className="flex flex-col gap-1.5">
             <div className="text-xs font-medium text-muted-foreground">
-              Recent
+              {t("Recent")}
             </div>
             <div
               data-slot={`${slotPrefix}-quick-pick-rail`}
@@ -196,7 +199,7 @@ export function ConversationPickerBody({
         activeKey={activeTabKey}
         onSelectServer={onActiveScopeChange}
         railHidden={picker.isSearching}
-        railLabel="Destination servers"
+        railLabel={t("Destination servers")}
         railSlot={`${slotPrefix}-server-rail`}
         serverSlot={`${slotPrefix}-rail-server`}
         serverTestId={railServerTestId}
@@ -214,7 +217,7 @@ export function ConversationPickerBody({
                     <RailIndicator active={activeScope === "dms"} />
                     <button
                       type="button"
-                      aria-label="Direct Messages"
+                      aria-label={t("Direct Messages")}
                       aria-pressed={activeScope === "dms"}
                       data-testid={railDmsTestId}
                       onClick={() => onActiveScopeChange("dms")}
@@ -233,7 +236,7 @@ export function ConversationPickerBody({
                   </div>
                 )}
               />
-              <TooltipContent side="right" sideOffset={8}>Home · Direct Messages</TooltipContent>
+              <TooltipContent side="right" sideOffset={8}>{t("Home · Direct Messages")}</TooltipContent>
             </Tooltip>
 
             {picker.servers.length > 0 && (
@@ -255,7 +258,7 @@ export function ConversationPickerBody({
               />
             )}
             <span className="truncate text-sm font-semibold text-foreground">
-              {picker.activeServer?.name ?? "Channels"}
+              {picker.activeServer?.name ?? t("Channels")}
             </span>
           </div>
         )}
@@ -294,7 +297,7 @@ export function ConversationPickerBody({
                   data-slot={`${slotPrefix}-category-header`}
                   className="flex items-center px-2 py-1 text-xs font-semibold text-muted-foreground select-none"
                 >
-                  Direct Messages
+                  {t("Direct Messages")}
                 </div>
                 {orderedDms.map((target) => (
                   <DmPickerRow
@@ -312,7 +315,7 @@ export function ConversationPickerBody({
           ) : picker.loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              <span>Loading channels…</span>
+              <span>{t("Loading channels…")}</span>
             </div>
           ) : picker.activeChannelGroups.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">

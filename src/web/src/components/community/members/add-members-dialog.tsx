@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useAtom, useCreateAtom } from "@tanstack/react-store";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
@@ -59,6 +61,7 @@ export const AddMemberRow = memo(function AddMemberRow({
   hiddenBotScope?: HiddenBotScope
   onAdd: (userId: string) => void
 }) {
+  const { t } = useLocale()
   const restricted = Boolean(candidate.disabledReason)
   return (
     <div
@@ -90,7 +93,7 @@ export const AddMemberRow = memo(function AddMemberRow({
         )}
       </div>
       <Button size="sm" disabled={adding || disabled || restricted} onClick={() => onAdd(candidate.userId)}>
-        {adding ? <Loader2 className="size-4 animate-spin" /> : <span>Add</span>}
+        {adding ? <Loader2 className="size-4 animate-spin" /> : <span>{t("Add")}</span>}
       </Button>
     </div>
   )
@@ -111,7 +114,7 @@ export function AddMembersDialog({
   subtitle,
   candidates,
   queryState,
-  emptyMessage = "Everyone is already here.",
+  emptyMessage,
   emptyDescription,
   emptyAction,
   hasMore = false,
@@ -140,6 +143,7 @@ export function AddMembersDialog({
   onAdd: (userId: string, assert?: ActiveViewGuard) => Promise<unknown> | void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const client = useQueryClient()
   const source = useCommunityViewSource("add-members:" + scopeId)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -149,7 +153,7 @@ export function AddMembersDialog({
     mutationKey: key,
     gcTime: 0,
     mutationFn: async ({ userId, assert }: Intent) => { assert(); await onAdd(userId, assert); assert() },
-    onError: (error, intent) => toastApiError(error, "Couldn't add member", intent.assert),
+    onError: (error, intent) => toastApiError(error, t("Couldn't add member"), intent.assert),
   })
   const [query, setQuery] = useAtom(useCreateAtom(""))
   // In-flight adds, keyed by userId — each row spins independently, so adding
@@ -228,7 +232,7 @@ export function AddMembersDialog({
                 setQuery(next)
                 onSearch?.(next)
               }}
-              placeholder="Search members"
+              placeholder={t("Search members")}
               className="h-10 rounded-xl pl-9.5 text-sm"
             />
           </label>
@@ -243,8 +247,8 @@ export function AddMembersDialog({
           <PeoplePickerBody
             state={pickerState}
             loading={<PeoplePickerRowsSkeleton actionClassName="w-14" />}
-            errorMessage="Couldn't load people."
-            emptyMessage={emptyMessage}
+            errorMessage={t("Couldn't load people.")}
+            emptyMessage={emptyMessage ?? t("Everyone is already here.")}
             emptyDescription={emptyDescription}
             emptyAction={emptyAction}
             retrying={queryState.retrying}
@@ -284,7 +288,7 @@ export function AddMembersDialog({
                   disabled={loadingMore}
                   onClick={() => { source.capture()(); onLoadMore() }}
                 >
-                  {loadingMore ? "Loading…" : "Load more"}
+                  {loadingMore ? t("Loading…") : t("Load more")}
                 </Button>
               </div>
             )}

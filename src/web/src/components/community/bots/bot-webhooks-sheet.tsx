@@ -1,15 +1,15 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo, type ComponentProps } from "react"
 import type { z } from "zod"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import {
-  BOT_WEBHOOK_MAX_PER_BOT,
-  BOT_WEBHOOK_NAME_MAX_LENGTH,
-  BOT_WEBHOOK_PROVIDER_META,
-  BOT_WEBHOOK_SECRET_MAX_LENGTH,
-  BotWebhookCreateSchema,
-  BotWebhookUpdateSchema,
+  BOT_WEBHOOK_MAX_PER_BOT, BOT_WEBHOOK_NAME_MAX_LENGTH,
+  BOT_WEBHOOK_PROVIDER_META, BOT_WEBHOOK_SECRET_MAX_LENGTH,
+  BotWebhookCreateSchema, BotWebhookUpdateSchema,
   defaultBotImAccessPolicy,
   isFeishuFamilyProvider,
   type BotImAccessPolicy,
@@ -21,8 +21,7 @@ import {
   type EmailConnectRequest,
 } from "@alook/shared"
 import {
-  ChevronLeft,
-  Play,
+  ChevronLeft, Play,
 } from "@/components/icons/lucide"
 import { toast } from "sonner"
 import { AgentAvatar } from "@/components/avatar"
@@ -37,8 +36,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  useBotWebhookDeliveries,
-  useBotWebhooks,
+  useBotWebhookDeliveries, useBotWebhooks,
 } from "@/hooks/community/use-bot-webhooks"
 import { useSyncUnsavedDirty, useUnsavedCloseGuard } from "@/hooks/use-unsaved-close-guard"
 import { getErrorMessage } from "@/lib/api/client"
@@ -48,8 +46,7 @@ import { cn } from "@/lib/utils"
 import { ConversationResolutionErrorFrame } from "../channels/conversation-resolution-error-frame"
 import { CommunitySheet } from "../shell/community-sheet"
 import {
-  CopyableWellField,
-  DisclosureToggle,
+  CopyableWellField, DisclosureToggle,
   ExternalSecretSaveForm,
   ImProviderCredentialFields,
   MonoInputField,
@@ -119,30 +116,33 @@ type ConfirmWebhookActionState = {
 type ImCredsState = ComponentProps<typeof ImProviderCredentialFields>["values"]
 
 function describeOneTimeSecrets(hasUrl: boolean, hasSecret: boolean) {
-  const copyTarget = hasUrl && hasSecret ? "link and key" : hasUrl ? "link" : "security key"
-  const titleTarget = hasUrl && hasSecret ? "link and key" : hasUrl ? "link" : "key"
+  const copyTarget = hasUrl && hasSecret ? currentText("link and key") : hasUrl ? currentText("link") : currentText("security key")
+  const titleTarget = hasUrl && hasSecret ? currentText("link and key") : hasUrl ? currentText("link") : currentText("key")
   const viewTarget = hasUrl && hasSecret
-    ? "the full link or security key"
+    ? currentText("the full link or security key")
     : hasUrl
-      ? "the full link"
-      : "this security key"
-  const pronoun = hasUrl && hasSecret ? "them" : "it"
+      ? currentText("the full link")
+      : currentText("this security key")
+  const pronoun = hasUrl && hasSecret ? currentText("them") : currentText("it")
   return {
-    banner: `Copy this ${copyTarget} now. You cannot view ${pronoun} again after leaving this screen.`,
-    title: `Have you saved this ${titleTarget}?`,
-    description: `You cannot view ${viewTarget} again after leaving this screen.`,
-    confirmLabel: `I've saved ${pronoun}`,
+    banner: currentText("Copy this {target} now. You cannot view {reference} again after leaving this screen.", {
+      target: copyTarget,
+      reference: pronoun,
+    }),
+    title: currentText("Have you saved this {target}?", { target: titleTarget }),
+    description: currentText("You cannot view {target} again after leaving this screen.", { target: viewTarget }),
+    confirmLabel: currentText("I've saved {target}", { target: pronoun }),
   }
 }
 
 function validateNewImCreds(provider: BotWebhookProvider, creds: ImCredsState): string | null {
-  if (provider === "telegram" && !creds.botToken) return "Bot Token is required."
+  if (provider === "telegram" && !creds.botToken) return currentText("Bot Token is required.")
   if (isFeishuFamilyProvider(provider) && (!creds.feishuAppId || !creds.feishuAppSecret)) {
-    return "App ID and App Secret are required."
+    return currentText("App ID and App Secret are required.")
   }
   if (provider === "slack") {
-    if (!creds.signingSecret) return "Slack Signing Secret is required."
-    if (!creds.botToken) return "Slack Bot User OAuth Token (xoxb-...) is required."
+    if (!creds.signingSecret) return currentText("Slack Signing Secret is required.")
+    if (!creds.botToken) return currentText("Slack Bot User OAuth Token (xoxb-...) is required.")
   }
   return null
 }
@@ -153,22 +153,22 @@ function describeWebhookConfirmAction(
   botName: string,
 ): string {
   if (kind === "delete") {
-    if (target?.category === "im") return `Messages from this app will stop reaching ${botName} right away.`
-    if (target?.category === "email") return `Emails from this account will stop reaching ${botName} right away.`
-    return "This trigger link will stop working right away and its history will be removed."
+    if (target?.category === "im") return currentText("Messages from this app will stop reaching {name} right away.", { name: botName })
+    if (target?.category === "email") return currentText("Emails from this account will stop reaching {name} right away.", { name: botName })
+    return currentText("This trigger link will stop working right away and its history will be removed.")
   }
   if (!target) return ""
   if (target.provider === "telegram") {
-    return "Alook will create a new private link and reconnect Telegram automatically."
+    return currentText("Alook will create a new private link and reconnect Telegram automatically.")
   }
   const meta = BOT_WEBHOOK_PROVIDER_META[target.provider]
   if (meta.secretMode === "generated" || (meta.secretMode === "optional" && target.hasSigningSecret)) {
-    return "The current link and security key will stop working right away. Update the other app with the new details."
+    return currentText("The current link and security key will stop working right away. Update the other app with the new details.")
   }
   if ((meta.secretMode === "external" || target.category === "im") && target.hasSigningSecret) {
-    return "The current link will stop working right away. Your saved credentials stay unchanged."
+    return currentText("The current link will stop working right away. Your saved credentials stay unchanged.")
   }
-  return "The current link will stop working right away. Update the other app with the new link."
+  return currentText("The current link will stop working right away. Update the other app with the new link.")
 }
 
 function CredentialsReveal({
@@ -194,6 +194,7 @@ function CredentialsReveal({
   onSendTest: (webhook: BotWebhookSummary) => Promise<void>
   onRequestDone: (needsConfirm: boolean) => void
 }) {
+  const { t } = useLocale()
   const [externalSecret, setExternalSecret] = useAtom(useCreateAtom(""))
   const meta = BOT_WEBHOOK_PROVIDER_META[effectiveWebhookProvider(liveWebhook)]
   const isIm = liveWebhook.category === "im"
@@ -240,7 +241,7 @@ function CredentialsReveal({
         {revealed.signingSecret ? (
           <CopyableWellField
             id="bot-webhook-secret"
-            label="Security key"
+            label={t("Security key")}
             value={revealed.signingSecret}
             testId={tid.botWebhookSecretValue}
           />
@@ -284,7 +285,7 @@ function CredentialsReveal({
             onClick={() => { void onSendTest(revealed.webhook) }}
           >
             <Play className="size-3.5" aria-hidden />
-            {testing ? "Sending test…" : "Send test"}
+            {testing ? t("Sending test…") : t("Send test")}
           </Button>
         ) : null}
         <Button
@@ -292,7 +293,7 @@ function CredentialsReveal({
           className={control}
           onClick={() => onRequestDone(hasOneTimeSecret)}
         >
-          Done
+          {t("Done")}
         </Button>
       </div>
     </section>
@@ -312,8 +313,9 @@ function WeChatQrPanel({
   onStartQr: (triggerId: string) => Promise<void>
   onBack: () => void
 }) {
+  const { t } = useLocale()
   const [startError, setStartError] = useAtom(useCreateAtom<string | null>(null))
-  const machineLabel = webhook.machineName ?? "your machine"
+  const machineLabel = webhook.machineName ?? t("your machine")
 
   const triggerGenerate = async () => {
     setStartError(null)
@@ -340,7 +342,7 @@ function WeChatQrPanel({
             type="button"
             variant="ghost"
             size="icon-sm"
-            tooltip="Back to Triggers"
+            tooltip={t("Back to Triggers")}
             className="-ml-1.5 size-11 text-muted-foreground hover:text-foreground sm:size-7"
             onClick={onBack}
           >
@@ -350,7 +352,7 @@ function WeChatQrPanel({
           <h3 className="text-base font-medium">{webhook.name}</h3>
         </div>
         <p className="text-xs leading-5 text-muted-foreground">
-          Runs while {machineLabel} is online. Works in 1:1 WeChat direct chats.
+          {t("Runs while")} {machineLabel} {t("is online. Works in 1:1 WeChat direct chats.")}
         </p>
       </div>
 
@@ -371,7 +373,7 @@ function WeChatQrPanel({
         statusTestId={tid.botImQrStatus}
         generateTestId={tid.botImQrGenerate}
         backAction={renderCloseButton("Back", "ghost")}
-        laterAction={renderCloseButton("Later", "ghost")}
+        laterAction={renderCloseButton(t("Later"), "ghost")}
         doneAction={renderCloseButton("Done")}
       />
     </section>
@@ -400,6 +402,7 @@ function TriggerForm({
   onChangeProvider?: () => void
   onCancel: () => void
 } & TriggerFormSubmitProps) {
+  const { t } = useLocale()
   const { webhook } = submitProps
   const effectiveProvider = webhook ? effectiveWebhookProvider(webhook) : provider
   const meta = BOT_WEBHOOK_PROVIDER_META[effectiveProvider]
@@ -547,7 +550,7 @@ function TriggerForm({
           ) {
             const parsed = schema.safeParse(payload)
             if (!parsed.success) {
-              setError(parsed.error.issues[0]?.message ?? "Check the fields and try again.")
+              setError(parsed.error.issues[0]?.message ?? t("Check the fields and try again."))
               return
             }
             try {
@@ -605,7 +608,7 @@ function TriggerForm({
               variant="ghost"
               size="icon-sm"
               data-testid={tid.botWebhookChangeProvider}
-              tooltip="Choose another source"
+              tooltip={t("Choose another source")}
               className="-ml-1.5 size-11 text-muted-foreground hover:text-foreground sm:size-7"
               onClick={() => requestLeave("change-provider")}
               disabled={pending}
@@ -615,20 +618,20 @@ function TriggerForm({
           ) : null}
           <WebhookProviderIcon provider={provider} className="size-5 shrink-0" />
           <h3 className="text-base font-medium">
-            {webhook ? `Edit ${meta.label}` : isIm || isEmail ? `Connect ${meta.label}` : `New ${meta.label} trigger`}
+            {webhook ? t("Edit {name}", { name: meta.label }) : isIm || isEmail ? t("Connect {name}", { name: meta.label }) : t("New {name} trigger", { name: meta.label })}
           </h3>
         </div>
         <p className="text-xs leading-5 text-muted-foreground">
           {provider === "wechat"
-            ? "Runs while your bot's machine is online. Works in 1:1 WeChat direct chats."
+            ? t("Runs while your bot's machine is online. Works in 1:1 WeChat direct chats.")
             : isEmail
-              ? "Connects from your computer so your bot can read selected emails and save drafts."
+              ? t("Connects from your computer so your bot can read selected emails and save drafts.")
               : meta.shortDescription}
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="bot-webhook-name">Name</Label>
+        <Label htmlFor="bot-webhook-name">{t("Name")}</Label>
         <Input
           id="bot-webhook-name"
           data-testid={tid.botWebhookNameInput}
@@ -677,7 +680,7 @@ function TriggerForm({
       ) : meta.secretMode === "optional" ? (
         <div className="space-y-2">
           <Label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 sm:min-h-8">
-            <span>Protect with a key</span>
+            <span>{t("Protect with a key")}</span>
             <Switch
               data-testid={tid.botWebhookRequireSecret}
               checked={requireSecret}
@@ -687,23 +690,23 @@ function TriggerForm({
           </Label>
           <p className="text-xs leading-5 text-muted-foreground">
             {requireSecret
-              ? "Other apps must include the security key shown once after saving."
+              ? t("Other apps must include the security key shown once after saving.")
               : webhook
-                ? "Anyone with the private trigger link can wake this bot."
-                : "Next: Alook creates a private link. Anyone with this link can wake this bot."}
+                ? t("Anyone with the private trigger link can wake this bot.")
+                : t("Next: Alook creates a private link. Anyone with this link can wake this bot.")}
           </p>
         </div>
       ) : meta.secretMode === "external" && webhook ? (
         <div className="space-y-4">
           <MonoInputField
             id="bot-webhook-edit-secret"
-            label={webhook.hasSigningSecret ? "Replace security key (optional)" : "Security key"}
+            label={webhook.hasSigningSecret ? t("Replace security key (optional)") : t("Security key")}
             testId={tid.botWebhookExternalSecretInput}
             value={imCreds.signingSecret}
             onChange={(value) => updateImCred("signingSecret", value)}
             maxLength={BOT_WEBHOOK_SECRET_MAX_LENGTH}
             placeholder={
-              webhook.hasSigningSecret ? "Leave blank to keep current key" : meta.secretPlaceholder
+              webhook.hasSigningSecret ? t("Leave blank to keep current key") : meta.secretPlaceholder
             }
             disabled={pending}
           />
@@ -712,8 +715,11 @@ function TriggerForm({
       ) : !webhook ? (
         <p className="text-xs leading-5 text-muted-foreground">
           {meta.secretMode === "generated"
-            ? `Next: Alook creates a private link and key for you to paste into ${meta.label}.`
-            : `Next: Alook creates a private link to paste into ${meta.label}, then you paste back the key ${meta.label} gives you.`}
+            ? t("Next: Alook creates a private link and key for you to paste into {provider}.", { provider: meta.label })
+            : t("Next: Alook creates a private link to paste into {provider}, then you paste back the key {source} gives you.", {
+              provider: meta.label,
+              source: meta.label,
+            })}
         </p>
       ) : null}
 
@@ -722,7 +728,7 @@ function TriggerForm({
           <DisclosureToggle
             open={eventFilterOpen}
             onToggle={() => setEventFilterOpen((open) => !open)}
-            label="Filters & duplicate limits (optional)"
+            label={t("Filters & duplicate limits (optional)")}
             testId={tid.botWebhookEventFilterToggle}
           />
           {eventFilterOpen ? (
@@ -741,11 +747,11 @@ function TriggerForm({
       {isIm ? (
         <div className="space-y-4 pt-2">
           <div className="space-y-2">
-            <Label>Who can reach {botName}</Label>
+            <Label>{t("Who can reach")} {botName}</Label>
             <RadioGroup
               value={accessPolicy}
               name="im-access-policy"
-              aria-label={`Who can reach ${botName}`}
+              aria-label={t("Who can reach {name}", { name: botName })}
               onValueChange={(value) => setAccessPolicy(value as BotImAccessPolicy)}
               className="flex flex-col gap-1.5"
             >
@@ -753,16 +759,16 @@ function TriggerForm({
                 [
                   {
                     value: "allowlist",
-                    label: "Allowed senders only",
-                    description: "Verify yourself with a 6-digit code or list allowed sender IDs.",
+                    label: t("Allowed senders only"),
+                    description: t("Verify yourself with a 6-digit code or list allowed sender IDs."),
                   },
                   {
                     value: "anyone",
-                    label: "Anyone",
+                    label: t("Anyone"),
                     description:
                       provider === "wechat"
-                        ? "Messages from the WeChat account that scans this QR code are accepted automatically."
-                        : "Anyone who finds this bot can wake it and run tasks on your machine.",
+                        ? t("Messages from the WeChat account that scans this QR code are accepted automatically.")
+                        : t("Anyone who finds this bot can wake it and run tasks on your machine."),
                   },
                 ] as const
               ).map((option) => {
@@ -801,12 +807,12 @@ function TriggerForm({
                 <DisclosureToggle
                   open={allowedSendersOpen}
                   onToggle={() => setAllowedSendersOpen((open) => !open)}
-                  label="Allow specific accounts now (optional)"
+                  label={t("Allow specific accounts now (optional)")}
                 />
                 {allowedSendersOpen ? (
                   <div className="space-y-1.5 pt-1">
                     <Label htmlFor="bot-im-allowed-senders" className="text-xs text-muted-foreground">
-                      Allowed sender IDs
+                      {t("Allowed sender IDs")}
                     </Label>
                     <Textarea
                       id="bot-im-allowed-senders"
@@ -814,12 +820,12 @@ function TriggerForm({
                       rows={2}
                       value={allowedSendersText}
                       onChange={(event) => setAllowedSendersText(event.target.value)}
-                      placeholder="One sender ID per line, or leave empty"
+                      placeholder={t("One sender ID per line, or leave empty")}
                       disabled={pending}
                       className="font-mono text-xs"
                     />
                     <p className="text-xs leading-5 text-muted-foreground">
-                      Enter account IDs you already know, or leave blank to verify with a 6-digit code next.
+                      {t("Enter account IDs you already know, or leave blank to verify with a 6-digit code next.")}
                     </p>
                   </div>
                 ) : null}
@@ -829,7 +835,7 @@ function TriggerForm({
 
           {meta.supportsGroups ? (
             <Label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 sm:min-h-8">
-              <span>Only respond when @mentioned in groups</span>
+              <span>{t("Only respond when @mentioned in groups")}</span>
               <Switch
                 data-testid={tid.botImRequireMention}
                 checked={requireMentionInGroups}
@@ -849,7 +855,7 @@ function TriggerForm({
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" className={control} onClick={() => requestLeave("cancel")} disabled={pending}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           type="submit"
@@ -858,14 +864,14 @@ function TriggerForm({
           disabled={pending || (Boolean(webhook) && !dirty)}
         >
           {pending
-            ? "Saving…"
+            ? t("Saving…")
             : webhook
-              ? "Save changes"
+              ? t("Save changes")
               : provider === "wechat"
-                ? "Continue to QR"
+                ? t("Continue to QR")
                 : isIm || isEmail
-                  ? `Connect ${meta.label}`
-                  : "Create trigger"}
+                  ? t("Connect {name}", { name: meta.label })
+                  : t("Create trigger")}
         </Button>
       </div>
       </form>
@@ -937,6 +943,7 @@ function BotWebhooksSheetContent({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const [selectedTab, setSelectedTab] = useAtom(useCreateAtom<BotTriggerCategory | null>(null))
   const [view, setView] = useAtom(useCreateAtom<SheetView>({ kind: "list" }))
   const [revealed, setRevealed] = useAtom(useCreateAtom<RevealedCredentials | null>(null))
@@ -1003,11 +1010,11 @@ function BotWebhooksSheetContent({
     runWebhookAction("Could not send a test notification. Try again.", async () => {
       const { delivery } = await webhooksApi.testWebhook(webhook.id)
       if (delivery.status === "dispatched") {
-        toast.success(`Test sent to ${bot.name}`)
+        toast.success(t("Test sent to {name}", { name: bot.name }))
       } else if (delivery.status === "pending") {
-        toast.success(`Test queued — ${bot.name}'s machine is offline`)
+        toast.success(t("Test queued — {name}'s machine is offline", { name: bot.name }))
       } else {
-        toast.error(formatDeliveryError(delivery.lastError) ?? "Could not wake this bot")
+        toast.error(formatDeliveryError(delivery.lastError) ?? t("Could not wake this bot"))
       }
       setExpandedDeliveriesId(webhook.id)
     })
@@ -1015,7 +1022,7 @@ function BotWebhooksSheetContent({
   const handleAllowSender = (webhook: BotWebhookSummary, senderId: string) =>
     runWebhookAction("Could not allow this sender. Try again.", async () => {
       await webhooksApi.allowSender(webhook.id, senderId)
-      toast.success("Sender allowed")
+      toast.success(t("Sender allowed"))
     })
 
   const findLiveWebhook = (id: string, fallback: BotWebhookSummary) =>
@@ -1045,7 +1052,7 @@ function BotWebhooksSheetContent({
           }
           onOpenChange(next)
         }}
-        title="Triggers"
+        title={t("Triggers")}
         description={
           <span className="flex min-w-0 items-center gap-2">
             <AgentAvatar name={bot.name} avatarUrl={bot.image} seed={bot.id} size={24} />
@@ -1069,7 +1076,7 @@ function BotWebhooksSheetContent({
             onSaveExternalSecret={async (webhookId, signingSecret) => {
               const updated = await webhooksApi.updateWebhook(webhookId, { signingSecret })
               updateRevealedWebhook(webhookId, updated.webhook)
-              toast.success("Security key saved")
+              toast.success(t("Security key saved"))
             }}
             onRefreshPairingCode={handleRefreshPairingCode}
             onSendTest={handleSendTest}
@@ -1170,11 +1177,11 @@ function BotWebhooksSheetContent({
                 const handle = created.webhook.botUsername
                   ? `@${created.webhook.botUsername.replace(/^@/, "")}`
                   : created.webhook.name
-                toast.success(`Connected as ${handle}`)
+                toast.success(t("Connected as {handle}", { handle }))
               } else if (created.webhookUrl || created.signingSecret) {
                 setView({ kind: "list" })
                 setRevealed({
-                  heading: `${created.webhook.name} is ready`,
+                  heading: t("{name} is ready", { name: created.webhook.name }),
                   webhook: created.webhook,
                   webhookUrl: created.webhookUrl,
                   signingSecret: created.signingSecret,
@@ -1212,13 +1219,13 @@ function BotWebhooksSheetContent({
               setView({ kind: "list" })
               if (updated.webhook.provider !== "telegram" && (updated.webhookUrl || updated.signingSecret)) {
                 setRevealed({
-                  heading: "Security key created",
+                  heading: t("Security key created"),
                   webhook: updated.webhook,
                   webhookUrl: updated.webhookUrl,
                   signingSecret: updated.signingSecret ?? null,
                 })
               } else {
-                toast.success("Trigger updated")
+                toast.success(t("Trigger updated"))
               }
             }}
           />
@@ -1229,14 +1236,14 @@ function BotWebhooksSheetContent({
                 as="div"
                 source={webhooksApi.data ? "bot_webhooks_refresh" : "bot_webhooks"}
                 error={webhooksApi.error}
-                title={webhooksApi.data ? "Could not refresh triggers." : "Could not load triggers."}
+                title={webhooksApi.data ? t("Could not refresh triggers.") : t("Could not load triggers.")}
                 retrying={webhooksApi.isFetching}
                 onRetry={() => { void webhooksApi.refetch() }}
               />
             ) : null}
 
             {webhooksApi.isPending && !webhooksApi.data ? (
-              <div className="space-y-4" aria-label="Loading triggers" role="status">
+              <div className="space-y-4" aria-label={t("Loading triggers")} role="status">
                 {[0, 1].map((index) => (
                   <div key={index} className="space-y-2 py-3">
                     <Skeleton className="h-5 w-40" />
@@ -1261,7 +1268,7 @@ function BotWebhooksSheetContent({
                     category={activeTab}
                     canGoBack={false}
                     disabled={atLimit}
-                    disabledReason={atLimit ? `Maximum of ${BOT_WEBHOOK_MAX_PER_BOT} triggers per bot reached.` : undefined}
+                    disabledReason={atLimit ? t("Maximum of {count} triggers per bot reached.", { count: BOT_WEBHOOK_MAX_PER_BOT }) : undefined}
                     onSelect={(provider) => openView({ kind: "create", provider })}
                     onCancel={() => setView({ kind: "list" })}
                   />
@@ -1329,12 +1336,12 @@ function BotWebhooksSheetContent({
         }}
         title={
           confirmAction.kind === "rotate"
-            ? `Reset link for “${confirmAction.webhook?.name ?? "trigger"}”?`
-            : `Delete “${confirmAction.webhook?.name ?? "trigger"}”?`
+            ? t("Reset link for “{name}”?", { name: confirmAction.webhook?.name ?? t("trigger") })
+            : t("Delete “{name}”?", { name: confirmAction.webhook?.name ?? t("trigger") })
         }
         description={describeWebhookConfirmAction(confirmAction.kind, confirmAction.webhook, bot.name)}
-        confirmLabel={confirmAction.kind === "rotate" ? "Reset link" : "Delete trigger"}
-        loadingLabel={confirmAction.kind === "rotate" ? "Resetting…" : "Deleting…"}
+        confirmLabel={confirmAction.kind === "rotate" ? t("Reset link") : t("Delete trigger")}
+        loadingLabel={confirmAction.kind === "rotate" ? t("Resetting…") : t("Deleting…")}
         confirmVariant="destructive"
         loading={confirmLoading}
         onConfirm={async () => {
@@ -1348,10 +1355,10 @@ function BotWebhooksSheetContent({
                 const rotated = await webhooksApi.updateWebhook(target.id, { rotateCredentials: true })
                 closeConfirmDialog()
                 if (rotated.webhook.provider === "telegram") {
-                  toast.success("Telegram link reset and re-registered")
+                  toast.success(t("Telegram link reset and re-registered"))
                 } else {
                   setRevealed({
-                    heading: "Link reset",
+                    heading: t("Link reset"),
                     webhook: rotated.webhook,
                     webhookUrl: rotated.webhookUrl,
                     signingSecret: rotated.signingSecret ?? null,
@@ -1362,7 +1369,7 @@ function BotWebhooksSheetContent({
               await webhooksApi.deleteWebhook(target.id)
               if (expandedDeliveriesId === target.id) setExpandedDeliveriesId(null)
               closeConfirmDialog()
-              toast.success(`Deleted ${target.name}`)
+              toast.success(t("Deleted {name}", { name: target.name }))
             },
             closeConfirmDialog,
           )

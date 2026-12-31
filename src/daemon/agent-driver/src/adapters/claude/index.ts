@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { createProcessLane } from "../../controller/process-host.js";
 import { prepareCliTransport } from "../../internal/cli-transport.js";
 import { buildClaudeProviderIsolationEnv } from "./provider-isolation.js";
+import { discussionPort } from "../../internal/discussion-profile.js";
 import { buildClaudeArgs } from "./launch.js";
 import { ClaudeEventNormalizer } from "./normalizer.js";
 import {
@@ -135,7 +136,9 @@ export class ClaudeDriver implements BackendAdapter {
     this.requestedSessionId = ctx.config.sessionId;
     // The core materializes AGENTS.md (+ CLAUDE.md symlink) before opening the
     // lane; Claude Code auto-reads CLAUDE.md from cwd, so no CLI flag is needed.
-    const { spawnEnv } = await prepareCliTransport(ctx, buildClaudeProviderIsolationEnv(ctx));
+    const port = discussionPort(ctx.config);
+    const { spawnEnv } = await prepareCliTransport(ctx, port ? {} : buildClaudeProviderIsolationEnv(ctx));
+    if (port) spawnEnv.ANTHROPIC_BASE_URL = `http://127.0.0.1:${port}`;
 
     // Let Claude detect it is NOT nested in another Claude Code session.
     delete spawnEnv.CLAUDECODE;
@@ -159,11 +162,13 @@ export class ClaudeDriver implements BackendAdapter {
     const appendPrompt = ctx.instructionDelivery === "append_only" ? ctx.standingPrompt.trim() : "";
     // Never pass raw multiline append prompts through cmd.exe (`shell: true` on Windows `.cmd` shims);
     // fall back to JSON stdin `<alook_context>` framing on fresh sessions instead.
+    if (port && probeSpec.shell) throw new Error("Discussion requires a native executable");
     const useArgvAppend = Boolean(appendPrompt && !probeSpec.shell);
     const args = [...probeSpec.args, ...buildClaudeArgs(ctx.config, useArgvAppend ? appendPrompt : undefined)];
     const proc = spawnAgentProcess(probeSpec.command, args, {
       cwd: ctx.workingDirectory,
       env: spawnEnv,
+      ...(port ? { windowsCache: "Qunce" as const } : {}),
       shell: probeSpec.shell,
     });
 

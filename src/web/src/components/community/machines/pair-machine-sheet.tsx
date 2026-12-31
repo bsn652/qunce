@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { ModelGuide } from "@/i18n/local-help"
+import { useLocale } from "@/i18n/locale"
 
 import { PresenceStatus } from "../presence-status"
 import { useCreateAtom } from "@tanstack/react-store";
@@ -94,7 +97,28 @@ export type PairMachineSheetMode =
   | { kind: "pair" }
   | { kind: "reconnect"; machineId: string; hostname: string }
 
-export function PairMachineSheet({
+export function PairMachineSheet(props: Parameters<typeof DaemonPairSheet>[0]) {
+  const { t } = useLocale()
+  // The local launcher owns credentials. Never mount the daemon token mutation in this build.
+  if (process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1") {
+    return (
+      <CommunitySheet
+        open={props.open}
+        onOpenChange={props.onOpenChange}
+        title={t("Local agent access")}
+        description={t("This local preview does not issue a pairing command in the browser.")}
+        bodyClassName="flex flex-col gap-4"
+        footer={close => <Button variant="secondary" onClick={close}>{t("Done")}</Button>}
+      >
+        <p className="text-sm">{t("Use the Windows launcher to configure a participant. Then open Model discussion in a group.")}</p>
+        <ModelGuide />
+      </CommunitySheet>
+    )
+  }
+  return <DaemonPairSheet {...props} />
+}
+
+function DaemonPairSheet({
   open,
   onOpenChange,
   pendingTokenId,
@@ -113,6 +137,7 @@ export function PairMachineSheet({
   daemonVersion?: string | null
   onLimitReached?: () => void
 }) {
+  const { t } = useLocale()
   const isReconnect = mode.kind === "reconnect"
   const origin = useCommunityMutationOrigin()
   const openKey = mode.kind === "reconnect" ? `reconnect:${mode.machineId}` : "pair"
@@ -167,9 +192,9 @@ export function PairMachineSheet({
     } catch (error) {
       try { assert() } catch { return }
       if (error instanceof Error && error.message === "MACHINE_LIMIT_REACHED" && onLimitReached) { onLimitReached(); return }
-      toastApiError(error, "Couldn't generate a key — try again.", assert)
+      toastApiError(error, t("Couldn't generate a key — try again."), assert)
     }
-  }, [mutateGeneration, source, origin, setPendingTokenId, onLimitReached])
+  }, [t, mutateGeneration, source, origin, setPendingTokenId, onLimitReached])
   const generatedForKey = useCreateAtom<{ key: string; signal: AbortSignal } | null>(null)
   useEffect(() => {
     if (!shouldGenerateToken) {
@@ -199,17 +224,17 @@ export function PairMachineSheet({
     machineId: mode.kind === "reconnect" ? mode.machineId : null,
     pendingTokenId,
     connectedHostname,
-    successMessage: isReconnect ? "Reconnecting machine…" : "This computer is connecting",
-    errorFallback: "Couldn't connect this computer automatically. Run the command below in a terminal instead.",
-    toastErrorFallback: "Couldn't connect this computer automatically. Run the command below in a terminal instead.",
+    successMessage: isReconnect ? t("Reconnecting machine…") : t("This computer is connecting"),
+    errorFallback: t("Couldn't connect this computer automatically. Run the command below in a terminal instead."),
+    toastErrorFallback: t("Couldn't connect this computer automatically. Run the command below in a terminal instead."),
   })
   const command = pendingTokenId ? buildPairCommand(pendingTokenId, mode.kind === "reconnect" ? mode.machineId : undefined, daemonVersion, pairMeta) : ""
   const copyCommand = async () => {
     if (!command) return
     const assert = source.capture()
     assert()
-    try { await copyTextToClipboard(command); assert(); toast.success("Command copied") }
-    catch (error) { try { assert() } catch { return }; if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Copy failed") }
+    try { await copyTextToClipboard(command); assert(); toast.success(t("Command copied")) }
+    catch (error) { try { assert() } catch { return }; if (!(error instanceof DOMException && error.name === "AbortError")) toast.error(t("Copy failed")) }
   }
 
 
@@ -227,10 +252,10 @@ export function PairMachineSheet({
       await copyTextToClipboard(agentPrompt)
       assert()
       setPromptCopied(true)
-      toast.success("Prompt copied")
+      toast.success(t("Prompt copied"))
     } catch {
       try { assert() } catch { return }
-      toast.error("Copy failed")
+      toast.error(t("Copy failed"))
     }
   }
 
@@ -242,13 +267,13 @@ export function PairMachineSheet({
     if (outcome === "shared") {
       trackMobilePairingAction("pair_sheet", "desktop_link_share")
       setShareFeedback("shared")
-      toast.success("Desktop link shared")
+      toast.success(t("Desktop link shared"))
     } else if (outcome === "copied") {
       trackMobilePairingAction("pair_sheet", "desktop_link_copy")
       setShareFeedback("copied")
-      toast.success("Desktop link copied")
+      toast.success(t("Desktop link copied"))
     } else if (outcome === "failed") {
-      toast.error("Couldn't copy link")
+      toast.error(t("Couldn't copy link"))
     }
   }
 
@@ -263,16 +288,16 @@ export function PairMachineSheet({
         }
         onOpenChange(nextOpen)
       }}
-      title={isReconnect ? `Reconnect ${mode.hostname || "machine"}` : "Connect a machine"}
+      title={isReconnect ? t("Reconnect {name}", { name: mode.hostname || t("machine") }) : t("Connect a machine")}
       description={isReconnect
-        ? "Safely reconnect Alook on this machine."
+        ? t("Safely reconnect Alook on this machine.")
         : isMobilePairGate && !mobileComputerOpen
-          ? "Run bots on your computer, chat here."
-          : "Link the computer where your bots run."}
+          ? t("Run bots on your computer, chat here.")
+          : t("Link the computer where your bots run.")}
       bodyClassName="flex flex-col gap-6"
       footer={(requestClose) => (
         <Button variant="secondary" onClick={requestClose}>
-          Done
+          {t("Done")}
         </Button>
       )}
     >
@@ -280,7 +305,7 @@ export function PairMachineSheet({
         <div data-testid={tid.machinePairMobileGuide} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2.5">
             <p className="text-sm text-muted-foreground">
-              Install Alook Desktop to run local coding agents.
+              {t("Install Alook Desktop to run local coding agents.")}
             </p>
             <Button
               type="button"
@@ -297,12 +322,12 @@ export function PairMachineSheet({
               )}
               <span>
                 {shareFeedback === "shared"
-                  ? "Link shared"
+                  ? t("Link shared")
                   : shareFeedback === "copied"
-                    ? "Link copied"
+                    ? t("Link copied")
                     : canShareDesktopLink
-                      ? "Share desktop link"
-                      : "Copy desktop link"}
+                      ? t("Share desktop link")
+                      : t("Copy desktop link")}
               </span>
             </Button>
             <p className="text-center text-xs text-muted-foreground">
@@ -322,7 +347,7 @@ export function PairMachineSheet({
           >
             <span className="inline-flex items-center gap-2">
               <TerminalIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-              <span>I have a computer nearby</span>
+              <span>{t("I have a computer nearby")}</span>
             </span>
             <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
           </Button>
@@ -335,9 +360,9 @@ export function PairMachineSheet({
           }}
           className="flex flex-col gap-6"
         >
-        <TabsList aria-label="Machine connection method" className="w-fit">
-          <TabsTrigger value="agent">With AI agent</TabsTrigger>
-          <TabsTrigger value="manual">Manual setup</TabsTrigger>
+        <TabsList aria-label={t("Machine connection method")} className="w-fit">
+          <TabsTrigger value="agent">{t("With AI agent")}</TabsTrigger>
+          <TabsTrigger value="manual">{t("Manual setup")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="agent" className="flex flex-col gap-6">
@@ -345,11 +370,11 @@ export function PairMachineSheet({
             <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <Marker n={1} done={!(generating || !command)} />
               <h3 className="font-heading text-sm font-medium leading-tight tracking-tight text-foreground">
-                Paste into your AI agent
+                {t("Paste into your AI agent")}
               </h3>
               <MachinePairHelpPopover
-                triggerLabel="Is this safe?"
-                popoverTitle="Is this safe? What will it do?"
+                triggerLabel={t("Is this safe?")}
+                popoverTitle={t("Is this safe? What will it do?")}
               />
             </header>
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
@@ -364,7 +389,7 @@ export function PairMachineSheet({
                   {label}
                 </Badge>
               ))}
-              <span className="text-xs text-muted-foreground">+ any local agent</span>
+              <span className="text-xs text-muted-foreground">{t("+ any local agent")}</span>
             </div>
             {generationError ? (
               <div className="flex flex-col items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/5 p-3">
@@ -379,18 +404,18 @@ export function PairMachineSheet({
                   onClick={() => void generate()}
                 >
                   <RefreshCw className="size-4" />
-                  Try again
+                  {t("Try again")}
                 </Button>
               </div>
             ) : generating || !command ? (
               <div className="flex items-center gap-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />
-                Preparing your setup prompt…
+                {t("Preparing your setup prompt…")}
               </div>
             ) : (
               <PromptCopyPreview
                 value={agentPrompt}
-                label="Prompt for your AI agent"
+                label={t("Prompt for your AI agent")}
                 copied={promptCopied}
                 onCopy={copyAgentPrompt}
                 onManualCopy={() => setPromptCopied(true)}
@@ -510,6 +535,7 @@ function MachinePairHelpPopover({
   triggerLabel?: string
   popoverTitle?: string
 }) {
+  const { t } = useLocale()
   const title = popoverTitle ?? triggerLabel
   return (
     <Popover>
@@ -536,12 +562,12 @@ function MachinePairHelpPopover({
         >
           <div className="flex flex-col gap-2">
             <PopoverTitle className="text-lg leading-tight tracking-tight">{title}</PopoverTitle>
-            <p className="text-sm leading-relaxed text-muted-foreground">Your AI agent runs on your computer. This command only lets your local agent send and receive Alook messages using your existing setup.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t("Your AI agent runs on your computer. This command only lets your local agent send and receive Alook messages using your existing setup.")}</p>
           </div>
           <MachinePairMessageDiagram />
           <div className="flex flex-col gap-2">
-            <h4 className="text-base font-semibold leading-tight">Your files stay on your computer</h4>
-            <p className="text-sm leading-relaxed text-muted-foreground">Only chat messages pass through Alook — your files stay on your computer.</p>
+            <h4 className="text-base font-semibold leading-tight">{t("Your files stay on your computer")}</h4>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t("Only chat messages pass through Alook — your files stay on your computer.")}</p>
           </div>
         </ScrollArea>
       </PopoverContent>
@@ -582,6 +608,7 @@ function Step1({
   onConnectDesktop?: () => void
   concise: boolean
 }) {
+  const { t } = useLocale()
   const [terminalHelpOpen, setTerminalHelpOpen] = useState(false)
   const showDesktopAutoConnect = desktopNative && Boolean(runtimeCapability?.available)
   return (
@@ -590,28 +617,28 @@ function Step1({
         <Marker n={1} done={!generating} />
         <Heading className="font-heading text-sm font-medium leading-tight tracking-tight text-foreground">
           {showDesktopAutoConnect
-            ? "Connect this computer"
+            ? t("Connect this computer")
             : concise
-              ? "Run one command"
-              : "Run in Terminal"}
+              ? t("Run one command")
+              : t("Run in Terminal")}
         </Heading>
         <MachinePairHelpPopover
-          triggerLabel={concise ? "Why do I need to run this command?" : "Why run this?"}
-          popoverTitle="Why do I need to run this command?"
+          triggerLabel={concise ? t("Why do I need to run this command?") : t("Why run this?")}
+          popoverTitle={t("Why do I need to run this command?")}
         />
       </header>
       {showDesktopAutoConnect ? (
         <p className="text-sm text-muted-foreground">
-          Click below to connect automatically — or use the terminal command below if that doesn&apos;t work.
+          {t("Click below to connect automatically — or use the terminal command below if that doesn't work.")}
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Paste it into{" "}
+          {t("Paste it into")}{" "}
           <span className="inline-flex items-center gap-1 align-middle text-foreground">
             <TerminalIcon aria-hidden className="size-3.5" />
-            Terminal.
+            {t("Terminal.")}
           </span>{" "}
-          Needs Node.js 22.12+ installed — or use the AI agent tab to set it up for you.
+          {t("Needs Node.js 22.12+ installed — or use the AI agent tab to set it up for you.")}
         </p>
       )}
       {generationError ? (
@@ -628,14 +655,14 @@ function Step1({
               onClick={onRetry}
             >
               <RefreshCw className="size-4" />
-              Try again
+              {t("Try again")}
             </Button>
           ) : null}
         </div>
       ) : generating ? (
         <div className="flex items-center gap-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
-          Preparing your command…
+          {t("Preparing your command…")}
         </div>
       ) : (
         <>
@@ -650,12 +677,12 @@ function Step1({
                 >
                   {connecting && <Loader2 className="size-4 animate-spin" />}
                   {connecting
-                    ? "Connecting…"
+                    ? t("Connecting…")
                     : connectTimedOut
-                      ? "Retry connection"
+                      ? t("Retry connection")
                       : started
-                        ? "Connecting…"
-                        : "Connect this computer"}
+                        ? t("Connecting…")
+                        : t("Connect this computer")}
                 </Button>
               )}
               {(checkingRuntime || !runtimeCapability?.available || launchError || connectTimedOut) && (
@@ -665,14 +692,14 @@ function Step1({
                   className="wrap-break-word text-sm text-muted-foreground"
                 >
                   {launchError
-                    ? `${launchError} The terminal command remains available below.`
+                    ? t("{issue} The terminal command remains available below.", { issue: launchError })
                     : connectTimedOut
-                      ? "Alook started on this computer, but hasn't connected yet. Retry or run the terminal command below."
+                      ? t("Alook started on this computer, but hasn't connected yet. Retry or run the terminal command below.")
                       : checkingRuntime
-                        ? "Checking if Alook can connect this computer automatically…"
+                        ? t("Checking if Alook can connect this computer automatically…")
                         : runtimeCapability?.reason
-                          ?? "Automatic setup isn't available on this computer. "
-                            + "Run the terminal command below instead."}
+                          ?? t("Automatic setup isn't available on this computer. ")
+                            + t("Run the terminal command below instead.")}
                 </p>
               )}
             </div>
@@ -688,7 +715,7 @@ function Step1({
               data-testid={tid.machinePairCopy}
               onClick={onCopy}
               className="shrink-0 text-muted-foreground hover:text-foreground"
-              tooltip="Copy command"
+              tooltip={t("Copy command")}
             >
               <Copy className="size-3.5" />
             </IconButton>
@@ -706,13 +733,13 @@ function Step1({
                 aria-hidden
                 className={`size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none ${terminalHelpOpen ? "rotate-0" : "-rotate-90"}`}
               />
-              How do I open Terminal?
+              {t("How do I open Terminal?")}
             </Button>
             {terminalHelpOpen ? (
               <ul className="space-y-1 pl-4 list-disc text-xs leading-relaxed text-muted-foreground">
-                <li><span className="font-medium text-foreground">macOS:</span> Press <kbd className="font-mono text-xs">⌘ + Space</kbd>, type <span className="font-mono text-xs">Terminal</span>, and press Return.</li>
-                <li><span className="font-medium text-foreground">Windows:</span> Press the <kbd className="font-mono text-xs">Win</kbd> key, type <span className="font-mono text-xs">Terminal</span> or <span className="font-mono text-xs">PowerShell</span>, and press Enter.</li>
-                <li><span className="font-medium text-foreground">Linux:</span> Press <kbd className="font-mono text-xs">Ctrl + Alt + T</kbd>.</li>
+                <li><span className="font-medium text-foreground">{t("macOS:")}</span> {t("Press")} <kbd className="font-mono text-xs">{t("⌘ + Space")}</kbd>{t(", type")} <span className="font-mono text-xs">{t("Terminal")}</span>{t(", and press Return.")}</li>
+                <li><span className="font-medium text-foreground">{t("Windows:")}</span> {t("Press the")} <kbd className="font-mono text-xs">Win</kbd> {t("key, type")} <span className="font-mono text-xs">{t("Terminal")}</span> {t("or")} <span className="font-mono text-xs">PowerShell</span>{t(", and press Enter.")}</li>
+                <li><span className="font-medium text-foreground">{t("Linux:")}</span> {t("Press")} <kbd className="font-mono text-xs">Ctrl + Alt + T</kbd>.</li>
               </ul>
             ) : null}
           </div>
@@ -731,21 +758,22 @@ function Step2({
   connectedHostname: string | null
   headingAs: "h3" | "div"
 }) {
+  const { t } = useLocale()
   if (connectedHostname) {
     return (
       <section data-testid={tid.machinePairStatus} className="flex flex-col gap-3">
         <header className="flex items-center gap-2">
           <Marker n={2} done />
           <Heading className="font-heading text-sm font-medium leading-tight tracking-tight text-foreground">
-            Connected
+            {t("Connected")}
           </Heading>
         </header>
         <div className="flex flex-col gap-1 text-sm">
           <span className="flex items-center gap-2">
             <span className="text-base font-medium text-foreground">{connectedHostname}</span>
-            <PresenceStatus online label="Online" />
+            <PresenceStatus online label={t("Online")} />
           </span>
-          <span className="text-muted-foreground">is ready for your bot friends.</span>
+          <span className="text-muted-foreground">{t("is ready for your bot friends.")}</span>
         </div>
       </section>
     )
@@ -760,7 +788,7 @@ function Step2({
             ready ? "text-foreground" : "text-muted-foreground",
           ].join(" ")}
         >
-          Waiting for your computer to connect…
+          {t("Waiting for your computer to connect…")}
         </Heading>
       </header>
     </section>

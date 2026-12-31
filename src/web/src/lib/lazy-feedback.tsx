@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual interface copy.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Component, type ErrorInfo, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -43,6 +45,7 @@ export function LazyFeedback({
   compact,
   label,
 }: FeedbackProps) {
+  const { t, locale, label: localize } = useLocale()
   const { dismiss, wrapStatus } = control
   const displayLabel = label ?? "this view"
   const failureState = {
@@ -65,8 +68,8 @@ export function LazyFeedback({
   }
   if (Recovery) return <Recovery compact={compact} chunk={phase === "failed"} retry={handleRetry} />
   const message = phase === "render"
-    ? "Couldn’t display this content."
-    : `Couldn't load ${displayLabel}.`
+    ? t("Couldn’t display this content.")
+    : t("Couldn't load {view}.", { view: locale === "zh-CN" && localize(displayLabel) === displayLabel ? t("this view") : localize(displayLabel) })
   if (control.reload) {
     const handleReload = () => {
       reportClientError(hasError ? error : `Lazy fallback reload: ${displayLabel}`, {
@@ -83,8 +86,8 @@ export function LazyFeedback({
       <div role="alert" data-slot="lazy-feedback-error" className="pointer-events-auto flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <p>{message}</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" variant="outline" onClick={handleRetry}>Try again</Button>
-          <Button type="button" variant="outline" onClick={handleReload}>Reload</Button>
+          <Button type="button" variant="outline" onClick={handleRetry}>{t("Try again")}</Button>
+          <Button type="button" variant="outline" onClick={handleReload}>{t("Reload")}</Button>
         </div>
       </div>
     )
@@ -94,8 +97,8 @@ export function LazyFeedback({
     <div className="pointer-events-auto flex flex-col items-center justify-center gap-2 p-3 text-center text-xs text-muted-foreground">
       <span role="alert" data-slot="community-chunk-load-error">{message}</span>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={handleRetry}>Try again</Button>
-        {dismiss && <Button type="button" size="sm" variant="ghost" onClick={dismiss}>Dismiss</Button>}
+        <Button type="button" size="sm" variant="outline" onClick={handleRetry}>{t("Try again")}</Button>
+        {dismiss && <Button type="button" size="sm" variant="ghost" onClick={dismiss}>{t("Dismiss")}</Button>}
       </div>
     </div>
   )

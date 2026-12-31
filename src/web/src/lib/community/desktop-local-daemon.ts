@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual feedback and controls.
+import { currentText } from "@/i18n/messages"
 import { isDesktop, isTauri, tauriInvoke } from "@alook/shared"
 import {
   sanitizeDaemonStartupBootTiming,
@@ -287,7 +289,7 @@ export async function startLocalDaemon(
   ownerContext?: DesktopDaemonOwnerContext,
 ): Promise<LocalDaemonStartResult> {
   if (!isDesktopLocalDaemonSupported()) {
-    return { status: "failed", success: false, alreadyRunning: false, busy: false, message: "Local reconnection is unavailable on this client." }
+    return { status: "failed", success: false, alreadyRunning: false, busy: false, message: currentText("Local reconnection is unavailable on this client.") }
   }
   try {
     const result = await tauriInvoke<RawDaemonCmdResult>("daemon_start_local", { machineId, ...resolveOwnerInvocationArgs(ownerContext) })
@@ -300,7 +302,7 @@ export async function startLocalDaemon(
     return { status, success: status === "started" || status === "already_running", alreadyRunning: status === "already_running", busy: status === "busy", ...parseDaemonCmdMeta(result) }
   } catch (error) {
     if (isOutdatedNativeError(error)) outdatedBinary = true
-    const message = error instanceof Error ? error.message : typeof error === "string" ? error : "Couldn't reconnect this computer."
+    const message = error instanceof Error ? error.message : typeof error === "string" ? error : currentText("Couldn't reconnect this computer.")
     return { status: "failed", success: false, alreadyRunning: false, busy: false, message }
   }
 }
@@ -377,11 +379,11 @@ export async function pairLocalDaemon(
   ownerContext?: DesktopDaemonOwnerContext,
 ): Promise<LocalDaemonPairResult> {
   if (!isDesktopLocalDaemonSupported()) {
-    return { status: "failed", success: false, busy: false, message: "Local pairing is unavailable on this client.", machineId: null }
+    return { status: "failed", success: false, busy: false, message: currentText("Local pairing is unavailable on this client."), machineId: null }
   }
   const trimmedKey = machineKey.trim()
   if (!trimmedKey.startsWith("cmt_") && !trimmedKey.startsWith("cmk_")) {
-    return { status: "failed", success: false, busy: false, message: "Invalid pairing token.", machineId: null }
+    return { status: "failed", success: false, busy: false, message: currentText("Invalid pairing token."), machineId: null }
   }
   try {
     const ownerArgs = resolveOwnerInvocationArgs(ownerContext)

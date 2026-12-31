@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import type { BotCloneSummary } from "@alook/shared"
 import { ChevronRight } from "@/components/icons/lucide"
@@ -45,6 +47,7 @@ export function BotWorkingBadgeView({
   align = "start",
   className,
 }: BotWorkingBadgeViewProps) {
+  const { t } = useLocale()
   if (!isWorking) return null
 
   const emoji = statusEmoji?.trim() || null
@@ -87,10 +90,19 @@ export function BotWorkingBadgeView({
         aria-label={
           compact
             ? showActiveCount
-              ? `${label} ${activeTaskCount} parallel ${activeTaskCount === 1 ? "task" : "tasks"}`
+              ? t("{status} {count} parallel {unit}", {
+                status: label,
+                count: activeTaskCount,
+                unit: activeTaskCount === 1 ? t("task") : t("tasks"),
+              })
               : label
             : showActiveCount
-              ? `${authorName}: ${label} ${activeTaskCount} parallel ${activeTaskCount === 1 ? "task" : "tasks"}`
+              ? t("{name}: {status} {count} parallel {unit}", {
+                name: authorName,
+                status: label,
+                count: activeTaskCount,
+                unit: activeTaskCount === 1 ? t("task") : t("tasks"),
+              })
               : `${authorName}: ${label}`
         }
         className={badgeClasses}
@@ -134,7 +146,12 @@ export function BotWorkingBadgeView({
             data-slot="bot-working-badge"
             data-interactive="true"
             data-testid={tid.botWorkingHeaderBadge(botId)}
-            aria-label={`${authorName}: ${label} ${activeTaskCount} parallel ${activeTaskCount === 1 ? "task" : "tasks"}`}
+            aria-label={t("{name}: {status} {count} parallel {unit}", {
+              name: authorName,
+              status: label,
+              count: activeTaskCount,
+              unit: activeTaskCount === 1 ? t("task") : t("tasks"),
+            })}
             className={badgeClasses}
             onPointerDown={(event) => { event.stopPropagation() }}
             onClick={(event) => { event.stopPropagation() }}
@@ -163,7 +180,7 @@ export function BotWorkingBadgeView({
         <header className="flex min-h-10 shrink-0 items-center gap-2 px-4 pt-2 pb-1">
           <FollowingBotsWorkingIndicator active={activeTaskCount > 0} size="sm" />
           <h2 className="truncate text-xs font-semibold leading-normal tracking-tight text-foreground">
-            Parallel tasks
+            {t("Parallel tasks")}
           </h2>
           <span className="shrink-0 text-xs leading-normal text-muted-foreground tabular-nums">
             {tasks.length}

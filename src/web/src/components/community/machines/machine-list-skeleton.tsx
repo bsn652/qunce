@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { Card } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -36,9 +38,10 @@ export function MachineListSkeleton({
   onBack?: () => void
   reserveBackSlot?: boolean
 } = {}) {
+  const { t } = useLocale()
   return (
     <SkeletonGroup className="flex min-h-0 flex-1 flex-col alook-rounded-inherit">
-      <HomeMobileHeader title="Machines" reserveBackSlot={reserveBackSlot || Boolean(onBack)} />
+      <HomeMobileHeader title={t("Machines")} reserveBackSlot={reserveBackSlot || Boolean(onBack)} />
       <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade-y scroll-fade-4" contentClassName="flex flex-col gap-6 p-6">
         <div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-col gap-6`}>
           <header data-slot="community-machines-heading" className={MACHINE_LIST_HEADING_CLASS}>

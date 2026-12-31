@@ -1,3 +1,5 @@
+// Modified by Qunce for bilingual local use.
+import { translate, type Locale } from "@/i18n/messages"
 import type { ScheduleEventItem, ScheduleOccurrenceItem } from "./schedule-types"
 
 const DEFAULT_WEEK_STARTS_ON = 1
@@ -124,10 +126,10 @@ export function findOutsideRangeScheduleJump(
   }
 }
 
-export function formatScheduleJumpTime(iso: string, now = new Date()): string {
+export function formatScheduleJumpTime(iso: string, now = new Date(), locale?: Locale): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ""
-  const time = new Intl.DateTimeFormat(undefined, {
+  const time = new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -135,17 +137,17 @@ export function formatScheduleJumpTime(iso: string, now = new Date()): string {
   const diffDays = Math.round(
     (startOfLocalDay(date).getTime() - startOfLocalDay(now).getTime()) / 86_400_000,
   )
-  if (diffDays === 0) return `Today, ${time}`
-  if (diffDays === 1) return `Tomorrow, ${time}`
-  if (diffDays === -1) return `Yesterday, ${time}`
+  if (diffDays === 0) return translate(locale ?? "en", "Today, {time}", { time })
+  if (diffDays === 1) return translate(locale ?? "en", "Tomorrow, {time}", { time })
+  if (diffDays === -1) return translate(locale ?? "en", "Yesterday, {time}", { time })
   const sameYear = date.getFullYear() === now.getFullYear()
   const dayLabel = new Intl.DateTimeFormat(
-    undefined,
+    locale,
     sameYear
       ? { month: "short", day: "numeric" }
       : { month: "short", day: "numeric", year: "numeric" },
   ).format(date)
-  return `${dayLabel}, ${time}`
+  return locale === "zh-CN" ? `${dayLabel} ${time}` : `${dayLabel}, ${time}`
 }
 
 export function localDayKey(date: Date): string {
@@ -183,7 +185,7 @@ export function formatWeekRangeLabel(days: readonly Date[]): string {
   return `${full.format(first)} – ${full.format(last)}`
 }
 
-export function formatMonthHeadingParts(days: readonly Date[], anchorDate: Date): {
+export function formatMonthHeadingParts(days: readonly Date[], anchorDate: Date, locale?: Locale): {
   month: string
   monthShort: string
   year: string
@@ -193,17 +195,19 @@ export function formatMonthHeadingParts(days: readonly Date[], anchorDate: Date)
   const last = days[days.length - 1] ?? anchorDate
   const sameYear = first.getFullYear() === last.getFullYear()
   const sameMonth = sameYear && first.getMonth() === last.getMonth()
-  const month = new Intl.DateTimeFormat(undefined, { month: "long" }).format(anchorDate)
-  const monthShort = new Intl.DateTimeFormat(undefined, { month: "short" }).format(anchorDate)
+  const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(anchorDate)
+  const monthShort = new Intl.DateTimeFormat(locale, { month: "short" }).format(anchorDate)
   const year = String(anchorDate.getFullYear())
-  const rangeShort = sameMonth
-    ? `${new Intl.DateTimeFormat(undefined, { month: "short" }).format(first)} ${first.getDate()} – ${last.getDate()}`
-    : `${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(first)} – ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(last)}`
+  const rangeShort = locale === "zh-CN" && sameMonth
+    ? `${first.getMonth() + 1}月${first.getDate()}日 – ${last.getDate()}日`
+    : sameMonth
+    ? `${new Intl.DateTimeFormat(locale, { month: "short" }).format(first)} ${first.getDate()} – ${last.getDate()}`
+    : `${new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(first)} – ${new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(last)}`
   return { month, monthShort, year, rangeShort }
 }
 
-export function formatWeekdayShort(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date)
+export function formatWeekdayShort(date: Date, locale?: Locale): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date)
 }
 
 export function formatLocalTimeZoneShort(date = new Date()): string {
@@ -221,8 +225,8 @@ export function formatLocalTimeZoneFull(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "Local"
 }
 
-export function formatMobileDayHeading(date: Date, now: Date): string {
-  const heading = formatAgendaDayLabel(date, now)
+export function formatMobileDayHeading(date: Date, now: Date, locale?: Locale): string {
+  const heading = formatAgendaDayLabel(date, now, locale)
   return `${heading.primary} · ${heading.secondary}`
 }
 
@@ -316,7 +320,7 @@ export function formatOccurrenceStartTime(occurrence: ScheduleOccurrenceItem): s
   return formatTimeShort(occurrence.startAt)
 }
 
-export function formatAgendaDayLabel(date: Date, now: Date): {
+export function formatAgendaDayLabel(date: Date, now: Date, locale?: Locale): {
   primary: string
   secondary: string
   isToday: boolean
@@ -324,22 +328,22 @@ export function formatAgendaDayLabel(date: Date, now: Date): {
   const today = startOfLocalDay(now)
   const target = startOfLocalDay(date)
   const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000)
-  const secondary = new Intl.DateTimeFormat(undefined, {
+  const secondary = new Intl.DateTimeFormat(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",
   }).format(target)
 
-  if (diffDays === 0) return { primary: "Today", secondary, isToday: true }
-  if (diffDays === 1) return { primary: "Tomorrow", secondary, isToday: false }
-  if (diffDays === -1) return { primary: "Yesterday", secondary, isToday: false }
+  if (diffDays === 0) return { primary: translate(locale ?? "en", "Today"), secondary, isToday: true }
+  if (diffDays === 1) return { primary: translate(locale ?? "en", "Tomorrow"), secondary, isToday: false }
+  if (diffDays === -1) return { primary: translate(locale ?? "en", "Yesterday"), secondary, isToday: false }
   return {
-    primary: new Intl.DateTimeFormat(undefined, {
+    primary: new Intl.DateTimeFormat(locale, {
       month: "short",
       day: "numeric",
       year: "numeric",
     }).format(target),
-    secondary: new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(target),
+    secondary: new Intl.DateTimeFormat(locale, { weekday: "long" }).format(target),
     isToday: false,
   }
 }

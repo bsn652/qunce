@@ -1,5 +1,7 @@
+// Modified by Qunce for bilingual feedback and controls.
 "use client"
 
+import { useLocale } from "@/i18n/locale"
 import { useEffect } from "react"
 import { toast } from "sonner"
 import { useCurrentUser } from "@/contexts/community/current-user"
@@ -19,10 +21,11 @@ export function useMeRouteMemory(pathname: string, active: boolean) {
 }
 
 export function useLegacyWorkRedirect(active: boolean) {
+  const { t } = useLocale()
   const router = useCommunityRouter()
   useEffect(() => {
     if (!active) return
-    toast.info("Workbench has moved to My Bots", { id: "legacy-work-redirect" })
+    toast.info(t("Workbench has moved to My Bots"), { id: "legacy-work-redirect" })
     router.replace("/c/me/bots")
-  }, [active, router])
+  }, [t, active, router])
 }

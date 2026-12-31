@@ -1,3 +1,7 @@
+// Modified by Qunce for bilingual local use.
+"use client"
+
+import { useLocale } from "@/i18n/locale"
 import type { CSSProperties, ReactNode } from "react"
 import { AppSurface } from "@/components/ui/app-surface"
 import { resolveCommunityModulePlan } from "@/lib/community/navigation/community-route"
@@ -14,13 +18,14 @@ export function CommunityAccountPendingFrame({
   children?: ReactNode
   startupSurface?: boolean
 }) {
+  const { t } = useLocale()
   return <Shell
     fullViewport={startupSurface}
     data-testid={tid.initialFrame}
     data-community-startup-frame={startupSurface ? "" : undefined}
     data-community-route-kind={resolveCommunityModulePlan(pathname).route}
     aria-busy="true"
-    aria-label="Loading community"
+    aria-label={t("Loading community")}
     style={{
       "--community-pending-background": "transparent",
       ...(startupSurface ? { "--app-frame": "var(--app-startup-background)" } : {}),
@@ -33,7 +38,7 @@ export function CommunityAccountPendingFrame({
         data-community-main-kind={children == null ? "route-resolution" : undefined}
         data-community-target-href={children == null ? "/c" : undefined}
         aria-busy={children == null ? true : undefined}
-        aria-label={children == null ? "Loading page" : undefined}
+        aria-label={children == null ? t("Loading page") : undefined}
       >
         {children ?? <UnresolvedMainSkeleton />}
       </AppSurface>

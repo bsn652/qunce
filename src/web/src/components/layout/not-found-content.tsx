@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client";
+import { useLocalMissingPage, useLocale } from "@/i18n/locale"
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,6 +18,8 @@ export function NotFoundContent({
 	hardHomeNavigation?: boolean;
 	homeHref?: string;
 }) {
+  const { t } = useLocale()
+  useLocalMissingPage()
 	const pathname = usePathname();
 	const hydrated = useHydratedClient();
 	const resolvedHomeHref = resolveErrorHomeHref(homeHref, pathname, hydrated && isTauri());
@@ -25,7 +29,7 @@ export function NotFoundContent({
 			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 				<path d="M19 12H5M12 19l-7-7 7-7" />
 			</svg>
-			Go home
+			{t("Go home")}
 		</>
 	);
 
@@ -48,18 +52,18 @@ export function NotFoundContent({
 									marginBottom: "12px",
 								}}
 							>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>From:</span>{" "}postmaster@alook.ai</div>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>To:</span>{" "}you</div>
-								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>Subject:</span>{" "}Undeliverable — page not found</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("From:")}</span>{" "}{t("Qunce")}</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("To:")}</span>{" "}{t("you")}</div>
+								<div className="tw-email-line"><span style={{ color: "var(--tn-ink, #1f1a15)" }}>{t("Subject:")}</span>{" "}{t("Undeliverable — page not found")}</div>
 							</div>
 							<div className="tw-email-body" style={{ fontFamily: "var(--font-sans)", color: "var(--tn-ink, #1f1a15)", fontSize: "17px", lineHeight: 1.6 }}>
-								The page you&#39;re looking for doesn&#39;t exist or has been moved. Check the address and try again.
+								{t("The page you're looking for doesn't exist or has been moved. Check the address and try again.")}
 							</div>
 						</>
 					}
 				/>
 			</div>
-			{hardHomeNavigation ? (
+			{hardHomeNavigation || process.env.NEXT_PUBLIC_QUNCE_LOCAL === "1" ? (
 				<a href={resolvedHomeHref} data-variant="default" data-size="lg" className={className}>{content}</a>
 			) : (
 				<Link href={resolvedHomeHref} data-variant="default" data-size="lg" className={className}>{content}</Link>

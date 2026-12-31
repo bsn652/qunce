@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useMemo } from "react"
 import { formatEstimatedUsd } from "@alook/shared"
@@ -78,6 +80,7 @@ export function InteractiveUsageChart({
   rawDaysByKey?: Map<string, BotUsageDay>
   ariaLabel: string
 }) {
+  const { t } = useLocale()
   const {
     days,
     total,
@@ -113,10 +116,10 @@ export function InteractiveUsageChart({
 
   const headlineValue = isActiveMode
     ? (selected
-        ? (selected.activeUnavailable ? "No data" : formatActiveDuration(selected.activeMs))
+        ? (selected.activeUnavailable ? t("No data") : formatActiveDuration(selected.activeMs))
         : (hasActiveTimeData ? formatActiveDuration(totalActiveMs) : "—"))
     : (selected
-        ? (selected.unavailable ? "No data" : formatCompactTokens(selected.total))
+        ? (selected.unavailable ? t("No data") : formatCompactTokens(selected.total))
         : (hasKnownData ? formatCompactTokens(total) : "—"))
 
   const exactSelected = !isActiveMode && selected && !selected.unavailable ? formatExactTokens(selected.total) : null
@@ -130,26 +133,26 @@ export function InteractiveUsageChart({
 
   const costDataDays = countEstimatedCostDataDays(days)
   const dailyAvgCostLabel = !isActiveMode && !selected && estimatedCost && estimatedCost.coverage !== "none" && costDataDays > 0
-    ? `~${formatEstimatedUsd(estimatedCost.usd / costDataDays)}${estimatedCost.coverage === "partial" ? "+" : ""}/d`
+    ? `~${formatEstimatedUsd(estimatedCost.usd / costDataDays)}${estimatedCost.coverage === "partial" ? "+" : ""}/${t("d")}`
     : null
 
   const hasModeData = isActiveMode ? hasActiveTimeData : hasKnownData
   const dailyAvgLabel = isActiveMode
-    ? `${formatActiveDuration(dailyAvgActiveMs)}/d`
-    : `${formatCompactTokens(dailyAvg)}/d`
+    ? `${formatActiveDuration(dailyAvgActiveMs)}/${t("d")}`
+    : `${formatCompactTokens(dailyAvg)}/${t("d")}`
   const inlineActiveValue = showActiveTime && !isActiveMode
     ? (selected
         ? (!selected.activeUnavailable && selected.activeMs > 0 ? formatActiveDuration(selected.activeMs) : null)
         : (hasActiveTimeData && totalActiveMs > 0
             ? (activePillDisplay === "daily_avg"
-                ? `${formatActiveDuration(dailyAvgActiveMs)}/d`
+                ? `${formatActiveDuration(dailyAvgActiveMs)}/${t("d")}`
                 : formatActiveDuration(totalActiveMs))
             : null))
     : null
   const inlineTokensLabel = isActiveMode
     ? (selected
-        ? (!selected.unavailable && selected.total > 0 ? `${formatCompactTokens(selected.total)} tokens` : null)
-        : (hasKnownData && total > 0 ? `${formatCompactTokens(total)} tokens` : null))
+        ? (!selected.unavailable && selected.total > 0 ? t("{amount} tokens", { amount: formatCompactTokens(selected.total) }) : null)
+        : (hasKnownData && total > 0 ? t("{amount} tokens", { amount: formatCompactTokens(total) }) : null))
     : null
 
   return (
@@ -171,13 +174,17 @@ export function InteractiveUsageChart({
           {!isActiveMode && <EstimatedCostPill cost={estimatedCost} selectedDay={selected} />}
           {!isActiveMode && inlineActiveValue && (
             <MetricTooltipPill
-              label="Agent time"
+              label={t("Agent time")}
               value={inlineActiveValue}
               tooltip={selected
-                ? "Total active time for this bot and its background tasks on this day (excludes idle time)."
+                ? t("Total active time for this bot and its background tasks on this day (excludes idle time).")
                 : activePillDisplay === "daily_avg"
-                  ? `Average daily active time across ${Math.max(1, activeTimeDataDays)} ${activeTimeDataDays === 1 ? "day" : "days"} with data (${formatActiveDuration(totalActiveMs)} total, including background tasks). Excludes idle time.`
-                  : "Total active time spent working (excludes idle time)."}
+                  ? t("Average daily active time across {count} {unit} with data ({total} total, including background tasks). Excludes idle time.", {
+                    count: Math.max(1, activeTimeDataDays),
+                    unit: activeTimeDataDays === 1 ? t("day") : t("days"),
+                    total: formatActiveDuration(totalActiveMs),
+                  })
+                  : t("Total active time spent working (excludes idle time).")}
             />
           )}
           <span className="text-xs text-muted-foreground">
@@ -185,7 +192,7 @@ export function InteractiveUsageChart({
               <>
                 <span>
                   {selected.period === "in_progress"
-                    ? `${formatUsageDayLabel(selected.day)} · Today`
+                    ? t("{date} · Today", { date: formatUsageDayLabel(selected.day) })
                     : formatUsageDayLabel(selected.day)}
                 </span>
                 {inlineTokensLabel && (
@@ -197,10 +204,10 @@ export function InteractiveUsageChart({
               </>
             ) : (
               <>
-                {showPeriodLabel && <span>Last {windowDays} days</span>}
+                {showPeriodLabel && <span>{t("Last")} {windowDays} {t("days")}</span>}
                 {hasModeData && (
                   <>
-                    <span>{showPeriodLabel ? " · Avg " : "Avg "}</span>
+                    <span>{showPeriodLabel ? t("· Avg") : t("Avg")}</span>
                     <span className="font-mono tabular-nums text-foreground">
                       {dailyAvgLabel}
                     </span>
@@ -230,11 +237,11 @@ export function InteractiveUsageChart({
             onClick={() => onSelectDay(null)}
             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
           >
-            All {windowDays}d
+            {t("All")} {windowDays}{t("d")}
           </Button>
         ) : todayValue ? (
           <span className="inline-flex items-baseline gap-1.5 text-xs text-muted-foreground">
-            <span>Today</span>
+            <span>{t("Today")}</span>
             <span className="font-mono font-medium tabular-nums text-foreground">
               {todayValue}
             </span>
@@ -260,8 +267,8 @@ export function InteractiveUsageChart({
               const rawDay = rawDaysByKey?.get(day.day)
               const dayLabel = formatUsageDayLabel(day.day)
               const label = isActiveMode
-                ? `${dayLabel}: ${day.activeUnavailable ? "No agent time" : `${formatActiveDuration(day.activeMs)} agent time`}`
-                : `${dayLabel}: ${day.unavailable ? "No data" : `${formatCompactTokens(day.total)} tokens`}`
+                ? `${dayLabel}: ${day.activeUnavailable ? t("No agent time") : t("{duration} agent time", { duration: formatActiveDuration(day.activeMs) })}`
+                : `${dayLabel}: ${day.unavailable ? t("No data") : t("{amount} tokens", { amount: formatCompactTokens(day.total) })}`
 
               return (
                 <Tooltip key={day.day}>
@@ -335,7 +342,7 @@ export function InteractiveUsageChart({
 
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{firstDay ? formatUsageDayLabel(firstDay.day) : ""}</span>
-          <span>{lastDay ? (lastDay.period === "in_progress" ? "Today" : formatUsageDayLabel(lastDay.day)) : ""}</span>
+          <span>{lastDay ? (lastDay.period === "in_progress" ? t("Today") : formatUsageDayLabel(lastDay.day)) : ""}</span>
         </div>
       </div>
 

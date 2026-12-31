@@ -1,4 +1,7 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { currentText } from "@/i18n/messages"
+import { useLocale } from "@/i18n/locale"
 
 import {
   formatCodeLanguageLabel,
@@ -28,7 +31,7 @@ function normalizeDisplayedCode(code: string): string {
 }
 
 function formatCodeSheetDescription(lineCount: number): string {
-  return lineCount === 1 ? "1 line" : `${lineCount} lines`
+  return lineCount === 1 ? currentText("1 line") : `${lineCount} lines`
 }
 
 export function CodeBlockSheetBody({
@@ -95,6 +98,7 @@ export function CodeBlockSheet({
   lineNumbers?: boolean
   startLine?: number
 }) {
+  const { t } = useLocale()
   const shikiLanguage = resolveCodeFenceLanguage(language)
   const title = formatCodeLanguageLabel(shikiLanguage, language, "Code")
   const displayCode = normalizeDisplayedCode(code)
@@ -109,13 +113,13 @@ export function CodeBlockSheet({
       fullscreenKind="code"
       title={title}
       description={description}
-      toolbarLabel="Code preview actions"
+      toolbarLabel={t("Code preview actions")}
       wrapTestId={tid.codePreviewWrap}
-      wrapEnabledLabel="Disable line wrap"
-      wrapDisabledLabel="Wrap lines"
+      wrapEnabledLabel={t("Disable line wrap")}
+      wrapDisabledLabel={t("Wrap lines")}
       copyTestId={tid.codePreviewCopy}
-      copyIdleLabel="Copy code"
-      closeLabel="Close code preview"
+      copyIdleLabel={t("Copy code")}
+      closeLabel={t("Close code preview")}
       sourceKey={`code-sheet:${language ?? "plain"}:${code}`}
       defaultWrap
       onCopy={() => copyTextToClipboard(code)}

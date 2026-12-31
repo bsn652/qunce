@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { EmptyState } from "../empty-state"
 import { MessagesSquare, Pin } from "@/components/icons/lucide"
@@ -21,10 +23,11 @@ export function ThreadsPanelList({
   profilesByUserId: ReadonlyMap<string, CommunityProfile>
   onOpenThread: (threadId: string) => void
 }) {
+  const { t } = useLocale()
   const registry = useOptionalCommunityDbRegistry()
   return (
     <>
-      {threadsKnown ? threads.length === 0 ? <EmptyState icon={MessagesSquare} label="No threads yet" /> : <div className="mb-2 text-xs text-muted-foreground">{threads.length} threads</div> : null}
+      {threadsKnown ? threads.length === 0 ? <EmptyState icon={MessagesSquare} label={t("No threads yet")} /> : <div className="mb-2 text-xs text-muted-foreground">{threads.length} {t("threads")}</div> : null}
       <div className="space-y-1">
         {threads.map((thread) => {
           const author = thread.parent.authorId
@@ -47,7 +50,7 @@ export function ThreadsPanelList({
                   {thread.pinnedAt && (
                     <Pin
                       data-testid={tid.threadsPanelPinnedBadge(thread.id)}
-                      aria-label="Pinned"
+                      aria-label={t("Pinned")}
                       className="size-3 shrink-0 text-primary"
                     />
                   )}
@@ -59,7 +62,7 @@ export function ThreadsPanelList({
                   {thread.parent.text}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground" suppressHydrationWarning>
-                  {thread.messageCount} messages · {formatRelativeTime(thread.lastMessageAt)}
+                  {thread.messageCount} {t("messages ·")} {formatRelativeTime(thread.lastMessageAt)}
                 </div>
               </div>
             </button>

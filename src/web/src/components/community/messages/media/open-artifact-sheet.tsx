@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useCallback, useMemo, useRef, useState } from "react"
 import { preconnect } from "react-dom"
@@ -70,6 +72,7 @@ const DEFAULT_ARTIFACT_SHEET_WIDTH = 760
 const MIN_ARTIFACT_SHEET_WIDTH = 420
 
 function DocTocPopover({ headings }: { headings: DocHeading[] }) {
+  const { t } = useLocale()
   const trigger = useRef<HTMLButtonElement>(null)
   const [tocOpen, setTocOpen] = useState(false)
   return (
@@ -84,7 +87,7 @@ function DocTocPopover({ headings }: { headings: DocHeading[] }) {
                   variant="ghost"
                   size="icon-sm"
                   ref={trigger}
-                  aria-label="Contents"
+                  aria-label={t("Contents")}
                   data-testid={tid.docTocTrigger}
                   className="size-11 sm:size-8"
                 />
@@ -94,11 +97,11 @@ function DocTocPopover({ headings }: { headings: DocHeading[] }) {
         >
           <ListFilter className="size-4" aria-hidden="true" />
         </PopoverTrigger>
-        <TooltipContent>Contents</TooltipContent>
+        <TooltipContent>{t("Contents")}</TooltipContent>
       </Tooltip>
       <PopoverContent align="end" className="w-60 p-0">
         <p className="px-4 pt-2.5 pb-2 font-brand text-lg font-bold leading-tight text-primary">
-          On this page
+          {t("On this page")}
         </p>
         <ScrollArea className="max-h-72 rounded-t-none" contentClassName="px-2.5 pb-2.5">
           <ul className="flex flex-col gap-0.5">
@@ -172,6 +175,7 @@ function OpenArtifactSheetContainer({
 }
 
 function PageSharePopover({ pageId }: { pageId: string }) {
+  const { t } = useLocale()
   const {
     open,
     share,
@@ -200,18 +204,18 @@ function PageSharePopover({ pageId }: { pageId: string }) {
         }
       >
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Share</span>
+        <span className="hidden sm:inline">{t("Share")}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-3">
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-foreground">Public link</p>
-              <p className="text-xs text-muted-foreground">Anyone with the link can view</p>
+              <p className="text-xs font-medium text-foreground">{t("Public link")}</p>
+              <p className="text-xs text-muted-foreground">{t("Anyone with the link can view")}</p>
             </div>
             <Switch
               data-testid={tid.openArtifactShareSwitch}
-              aria-label="Public link"
+              aria-label={t("Public link")}
               checked={publicAccess}
               disabled={loading || pending}
               onCheckedChange={(checked) => void handleToggle(checked)}
@@ -219,8 +223,8 @@ function PageSharePopover({ pageId }: { pageId: string }) {
           </div>
 
           {loading && !share && (
-            <div role="status" aria-label="Loading share settings" aria-busy="true" className="flex flex-col gap-2">
-              <span className="sr-only">Loading…</span>
+            <div role="status" aria-label={t("Loading share settings")} aria-busy="true" className="flex flex-col gap-2">
+              <span className="sr-only">{t("Loading…")}</span>
               <Skeleton aria-hidden="true" className="h-8 w-full rounded-md" />
               <Skeleton aria-hidden="true" className="h-8 w-full rounded-md" />
             </div>
@@ -251,14 +255,14 @@ function PageSharePopover({ pageId }: { pageId: string }) {
                   onClick={() => void handleCopy()}
                 >
                   {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                  <span>{copied ? "Copied" : "Copy link"}</span>
+                  <span>{copied ? t("Copied") : t("Copy link")}</span>
                 </Button>
                 <IconButton
                   type="button"
                   size="icon-sm"
                   variant="outline"
                   data-testid={tid.openArtifactShareOpen}
-                  tooltip="Open public link"
+                  tooltip={t("Open public link")}
                   onClick={() => { void openMessageExternalLink({ href: shareUrl }) }}
                 >
                   <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -283,6 +287,7 @@ export function OpenArtifactSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const [fullscreen, setFullscreen] = useState(false)
   const [openSession, setOpenSession] = useState<{ key: string | null; nonce: number }>({
     key: null,
@@ -350,7 +355,7 @@ export function OpenArtifactSheet({
             titleSlot={(title) => (
               <>
                 <SheetTitle className="truncate text-sm font-medium">{title}</SheetTitle>
-                <SheetDescription className="sr-only">Markdown document</SheetDescription>
+                <SheetDescription className="sr-only">{t("Markdown document")}</SheetDescription>
               </>
             )}
             tocTrigger={(headings) => <DocTocPopover headings={headings} />}
@@ -374,7 +379,7 @@ export function OpenArtifactSheet({
                     {title}
                   </span>
                 )}
-                <SheetDescription className="sr-only">Slide deck</SheetDescription>
+                <SheetDescription className="sr-only">{t("Slide deck")}</SheetDescription>
               </>
             )}
             shareTrigger={(pageId) => <PageSharePopover pageId={pageId} />}
@@ -391,7 +396,7 @@ export function OpenArtifactSheet({
             titleSlot={(title) => (
               <>
                 <SheetTitle className="sr-only">{title}</SheetTitle>
-                <SheetDescription className="sr-only">Live dashboard</SheetDescription>
+                <SheetDescription className="sr-only">{t("Live dashboard")}</SheetDescription>
               </>
             )}
             shareTrigger={(pageId) => <PageSharePopover pageId={pageId} />}
@@ -429,6 +434,7 @@ function OpenArtifactSheetSurface({
   onToggleFullscreen: () => void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const owner = useApplicationOwner()
   const { mode: scopedMode } = useThemeScope()
   const [retryNonce, setRetryNonce] = useState(0)
@@ -526,14 +532,14 @@ function OpenArtifactSheetSurface({
 
   return (
     <>
-      <SheetTitle className="sr-only">{page?.title ?? "Page"}</SheetTitle>
+      <SheetTitle className="sr-only">{page?.title ?? t("Page")}</SheetTitle>
       <SheetDescription className="sr-only">{typeInfo.label}</SheetDescription>
 
       <ArtifactCornerActions
         fullscreen={fullscreen}
         onToggleFullscreen={onToggleFullscreen}
         onClose={onClose}
-        closeTooltip="Close page"
+        closeTooltip={t("Close page")}
         leading={page && tokenQuery.data?.canManageShare ? <PageSharePopover pageId={page.id} /> : undefined}
       />
 
@@ -541,7 +547,7 @@ function OpenArtifactSheetSurface({
         {(tokenQuery.isPending || tokenQuery.isFetching) && (
           <PageLoadingOverlay
             compact
-            label={`Opening ${typeInfo.label}…`}
+            label={t("Opening {name}…", { name: typeInfo.label })}
             testId={tid.openArtifactStatus}
           />
         )}
@@ -560,9 +566,9 @@ function OpenArtifactSheetSurface({
               <div data-slot="empty-state-icon" className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
                 <Shield className="size-7" aria-hidden="true" />
               </div>
-              <p className="max-w-65 text-sm font-medium text-foreground">Blocked untrusted page</p>
+              <p className="max-w-65 text-sm font-medium text-foreground">{t("Blocked untrusted page")}</p>
               <p className="-mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                For your safety, Alook can&apos;t open this link because it isn&apos;t hosted on Alook.
+                {t("For your safety, Alook can't open this link because it isn't hosted on Alook.")}
               </p>
             </div>
             <Button
@@ -570,7 +576,7 @@ function OpenArtifactSheetSurface({
               variant="outline"
               onClick={onClose}
             >
-              Close
+              {t("Close")}
             </Button>
           </div>
         )}
@@ -580,7 +586,7 @@ function OpenArtifactSheetSurface({
             {!contentVisible && (
               <PageLoadingOverlay
                 compact
-                label={`Loading ${typeInfo.label}…`}
+                label={t("Loading {name}…", { name: typeInfo.label })}
                 testId={tid.publicPageLoading}
                 className="pointer-events-none absolute inset-0 z-10"
               />
@@ -602,17 +608,17 @@ function OpenArtifactSheetSurface({
               )}
             />
             {pendingSend && (
-              <div role="region" aria-label="Confirm message" data-testid={tid.openArtifactSendBar} className="flex flex-col gap-2.5 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-xs">
+              <div role="region" aria-label={t("Confirm message")} data-testid={tid.openArtifactSendBar} className="flex flex-col gap-2.5 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-xs">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-foreground">{botName ? `Notify ${botName} from this page` : "Send update from this page"}</p>
+                  <p className="text-xs font-medium text-foreground">{botName ? t("Notify {name} from this page", { name: botName }) : t("Send update from this page")}</p>
                   <ScrollArea className="mt-0.5 max-h-32">
                     <p className="whitespace-pre-wrap wrap-break-word text-xs text-muted-foreground">&ldquo;{pendingSend.text}&rdquo;</p>
                   </ScrollArea>
                 </div>
                 <div className="flex shrink-0 items-center justify-end gap-2">
-                  <Button type="button" size="sm" variant="ghost" data-testid={tid.openArtifactSendCancel} disabled={sending} onClick={cancelSend}>Cancel</Button>
+                  <Button type="button" size="sm" variant="ghost" data-testid={tid.openArtifactSendCancel} disabled={sending} onClick={cancelSend}>{t("Cancel")}</Button>
                   <Button type="button" size="sm" data-testid={tid.openArtifactSendConfirm} disabled={sending} onClick={() => void confirmSend(pendingSend.reqId)}>
-                    {sending ? "Sending…" : "Send"}
+                    {sending ? t("Sending…") : t("Send")}
                   </Button>
                 </div>
               </div>

@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual local use.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { useState } from "react"
 import { Bot, ChevronDown, ExternalLink } from "@/components/icons/lucide"
@@ -26,6 +28,7 @@ export function ScheduleBotNotice({
   askingBot?: boolean
   onOpenBots?: () => void
 }) {
+  const { t } = useLocale()
   const [pickerOpen, setPickerOpen] = useState(false)
   const directBot = selectedBot ?? (bots.length === 1 ? bots[0] ?? null : null)
   const zeroBotsConfirmed = bots.length === 0 && !botsLoading
@@ -33,14 +36,14 @@ export function ScheduleBotNotice({
   return (
     <div
       role="note"
-      aria-label="How schedules are managed"
+      aria-label={t("How schedules are managed")}
       className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/50 bg-muted/35 px-4 py-2 dark:bg-white/3 sm:px-6"
     >
       <p className="min-w-0 text-xs leading-relaxed text-muted-foreground">
         <Bot className="mr-1.5 inline-block size-3.5 align-[-0.18em] text-muted-foreground" aria-hidden />
         {zeroBotsConfirmed
-          ? "Schedules are set by your bots. Create a bot first to schedule tasks."
-          : "Schedules are set by your bots — ask a bot to add or update its tasks."}
+          ? t("Schedules are set by your bots. Create a bot first to schedule tasks.")
+          : t("Schedules are set by your bots — ask a bot to add or update its tasks.")}
       </p>
 
       {bots.length === 0 ? (
@@ -53,7 +56,7 @@ export function ScheduleBotNotice({
             onClick={onOpenBots}
             className={NOTICE_ACTION_CLASS}
           >
-            <span>Open My Bots</span>
+            <span>{t("Open My Bots")}</span>
             <ExternalLink className="size-3 shrink-0 text-muted-foreground" aria-hidden />
           </Button>
         ) : null
@@ -69,7 +72,7 @@ export function ScheduleBotNotice({
           className={NOTICE_ACTION_CLASS}
         >
           <ScheduleActorAvatar actor={directBot} size={16} />
-          <span>{askingBot ? "Opening chat…" : `Ask ${directBot.name} to schedule`}</span>
+          <span>{askingBot ? t("Opening chat…") : t("Ask {name} to schedule", { name: directBot.name })}</span>
           <ExternalLink className="size-3 shrink-0 text-muted-foreground" aria-hidden />
         </Button>
       ) : onAskBot ? (
@@ -87,12 +90,12 @@ export function ScheduleBotNotice({
               />
             }
           >
-            <span>{askingBot ? "Opening chat…" : "Ask a bot to schedule"}</span>
+            <span>{askingBot ? t("Opening chat…") : t("Ask a bot to schedule")}</span>
             <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
           </PopoverTrigger>
           <PopoverContent align="end" className="w-56 p-1.5">
             <div className="px-2 py-1 text-2xs font-medium text-muted-foreground">
-              Choose a bot to message
+              {t("Choose a bot to message")}
             </div>
             <div className="flex flex-col gap-0.5">
               {bots.map((bot) => (

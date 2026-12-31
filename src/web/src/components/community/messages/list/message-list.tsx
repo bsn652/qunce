@@ -1,4 +1,6 @@
+// Modified by Qunce for bilingual chat controls.
 "use client"
+import { useLocale } from "@/i18n/locale"
 
 import { messagePreviewText } from "@alook/shared"
 import type { ImagePreview } from "@/lib/community/models/message"
@@ -262,6 +264,7 @@ function MessageListOwner({ variant, initialScrollReady, ...props }: MessageList
   const suppressSkeleton = useSuppressHydratedSkeleton()
   const capsuleHeight = footerSlot?.capsuleHeight ?? 0
   const [virtualizerBridgeProxy] = useState(createVirtualizerBridgeProxy)
+  const { t } = useLocale()
   const controller = useMessageListController(resolvedProps, capsuleHeight, virtualizerBridgeProxy)
   const resolveUserName = props.resolveUserName
   const resolveExtraQuotableMessage = props.resolveExtraQuotableMessage
@@ -347,7 +350,7 @@ function MessageListOwner({ variant, initialScrollReady, ...props }: MessageList
             />
           </MessageSelectionQuoteHostContext.Provider>
         </MessageUpdateMotionContext.Provider>
-      ), footerSlot?.target ?? null, footerSlot?.accessoryTarget ?? null, capsuleHeight, selectionQuoteState, suppressSkeleton, streamRowRef, timelineSlot)}
+      ), footerSlot?.target ?? null, footerSlot?.accessoryTarget ?? null, capsuleHeight, selectionQuoteState, suppressSkeleton, streamRowRef, timelineSlot, t)}
     </MessageOverlayHostProvider>
   )
 }
